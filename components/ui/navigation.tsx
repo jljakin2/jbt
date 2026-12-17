@@ -3,29 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "../logo";
-import { Sheet, SheetContent, SheetTrigger } from "./sheet";
-import { BookOpenText, Menu, Mic, Pickaxe } from "lucide-react";
+import { BookOpenText, Mic, Pickaxe } from "lucide-react";
 import { PlayNavButton } from "./play-nav-button";
-import { useState } from "react";
+
+export const navigationMenu = [
+  { label: "Blog", link: "/blog", icon: <BookOpenText /> },
+  // { label: "Tutorials", link: "/tutorials" },
+  { label: "Tools", link: "/tools", icon: <Pickaxe /> },
+  {
+    label: "Podcast",
+    link: "https://brickxbrick-git-main-jljakin2s-projects.vercel.app/",
+    icon: <Mic />,
+  },
+];
 
 export default function Navigation() {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
-
-  const navigationMenu = [
-    { label: "Blog", link: "/blog", icon: <BookOpenText /> },
-    // { label: "Tutorials", link: "/tutorials" },
-    { label: "Tools", link: "/tools", icon: <Pickaxe /> },
-    {
-      label: "Podcast",
-      link: "https://brickxbrick-git-main-jljakin2s-projects.vercel.app/",
-      icon: <Mic />,
-    },
-  ];
-
-  const handleNavigation = (link: any) => {
-    setIsOpen(false);
-  };
 
   return (
     <nav className="flex items-center w-full">
@@ -36,35 +29,6 @@ export default function Navigation() {
             <Logo className="w-14 h-14" />
           </Link>
         </li>
-        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-          <SheetTrigger className="text-muted-foreground md:hidden">
-            <Menu className="h-5 w-5" />
-          </SheetTrigger>
-          <SheetContent side="left">
-            {navigationMenu.map((item) => (
-              <ul className="flex flex-col w-full" key={item.label}>
-                <li className="w-full py-6 text-lg">
-                  <Link
-                    href={item.link}
-                    className={`${
-                      pathname.includes(item.link)
-                        ? "text-primary font-semibold"
-                        : "text-muted-foreground hover:text-primary transition-colors"
-                    }`}
-                    target={item.label === "Podcast" ? "_blank" : "_self"}
-                    onClick={() => handleNavigation(item.link)}
-                  >
-                    <span className="sr-only">{item.label}</span>
-                    <span className="flex items-center gap-4">
-                      {item.icon}
-                      {item.label}
-                    </span>
-                  </Link>
-                </li>
-              </ul>
-            ))}
-          </SheetContent>
-        </Sheet>
         {navigationMenu.map((item) => (
           <li className="px-2 hidden md:block" key={item.label}>
             <Link
@@ -82,7 +46,7 @@ export default function Navigation() {
           </li>
         ))}
         {/* Play — its own thing, so it keeps its icon instead of a text label */}
-        <li className="px-2">
+        <li className="hidden px-2 md:block">
           <PlayNavButton />
         </li>
         {/* <li className="py-2">

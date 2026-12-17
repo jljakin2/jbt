@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ThemeSwitch } from "./theme-switch";
 import Navigation from "./navigation";
+import MobileNavigation from "./mobile-navigation";
 import { Button } from "@/components/ui/button";
 import { ConfettiSideCannons } from "../confetti-side-cannons";
 
@@ -41,8 +42,11 @@ export default function Header() {
           </form> */}
 
           {/* Light switch */}
-          <ThemeSwitch />
+          <div className="hidden md:block">
+            <ThemeSwitch />
+          </div>
           <ConfettiSideCannons />
+          <MobileNavigation />
 
           {/* Button */}
 
