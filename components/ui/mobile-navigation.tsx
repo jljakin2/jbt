@@ -34,10 +34,11 @@ export default function MobileNavigation() {
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <DrawerTrigger asChild>
+        {/* The negative margin is the icon's inset in the button plus the Menu glyph's 4/24 side bearing, so the lines end on the page margin. */}
         <Button
-          variant="ghost"
+          variant="ghostTouch"
           size="icon"
-          className="relative start-3 size-11 md:hidden"
+          className="relative -me-[calc(theme(spacing.2)+theme(spacing.5)/6)] after:absolute after:-inset-1 md:hidden"
         >
           <Menu aria-hidden="true" className="size-5 text-muted-foreground" />
           <span className="sr-only">Menu</span>

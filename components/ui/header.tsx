@@ -10,7 +10,7 @@ export default function Header() {
     <header className="mb-2">
       <div className="flex items-center justify-between h-20 before:block">
         <Navigation />
-        <div className="grow flex justify-end space-x-2">
+        <div className="flex grow items-center justify-end gap-2">
           {/* Search form */}
           {/* <form className="w-full max-w-[276px]">
             <div className="flex flex-wrap">
