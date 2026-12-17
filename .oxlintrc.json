@@ -1,0 +1,5 @@
+{
+  "extends": ["./node_modules/outtrue/configs/recommended.json"],
+  "settings": { "outtrue": { "primitives": "components/ui" } },
+  "ignorePatterns": [".next", "node_modules", "public", "sanity/**/*.generated.*"]
+}
