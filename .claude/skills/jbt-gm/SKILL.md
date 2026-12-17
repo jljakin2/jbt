@@ -33,7 +33,8 @@ RUNNING THEM
   global styles or the Sanity schema runs alone. At most four at once.
 - The builder loads the skill that owns the work before writing:
   the `better-*` skills for layout, type, colour, accessibility and
-  copy, the `emil` skills for motion, `shadcn` for `components/ui/`.
+  copy, `animate` and the other motion skills (`ask-emil` routes when
+  unsure), `shadcn` for `components/ui/`.
 - When it is done it follows `.claude/skills/jbt-deslop/SKILL.md` on
   its own changes, then runs `npm run lint` and `npm run lint:ui`, and
   fixes every finding on a line it wrote or touched.

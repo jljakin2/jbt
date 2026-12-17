@@ -120,7 +120,7 @@ When creating tutorial docs in `content/docs/`:
 
 ## Interface work
 
-- Before writing or reviewing components, styles, motion or copy, load the skill that owns it: the `better-*` skills from the `interfaces` plugin, the `emil` skills for motion, and `shadcn` for anything in `components/ui/`.
+- Before writing or reviewing components, styles, motion or copy, load the skill in `.claude/skills/` that owns it: the `better-*` skills for layout, type, colour, accessibility, polish and copy; `animate`, `review-animations` and the other motion skills (`ask-emil` routes when unsure); and `shadcn` for anything in `components/ui/`.
 
 ## Boundaries
 
