@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
-import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { ArrowUpRight, Menu, Palette, X } from "lucide-react";
+import { ArrowUpRight, Menu, Palette } from "lucide-react";
 
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
+import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "./drawer";
 import { navigationMenu } from "./navigation";
 import { Separator } from "./separator";
 import { Switch } from "./switch";
@@ -20,12 +20,6 @@ const menuItems = [
 
 const rowClassName =
   "flex min-h-11 touch-manipulation select-none items-center gap-3 rounded-md px-3 text-base";
-
-const iconSwapClassName =
-  "absolute size-5 text-muted-foreground transition-[opacity,transform,filter] duration-200 [transition-timing-function:cubic-bezier(0.2,0,0,1)] motion-reduce:transition-opacity";
-
-const iconHiddenClassName =
-  "scale-[0.25] opacity-0 blur-sm motion-reduce:scale-100 motion-reduce:blur-none";
 
 export default function MobileNavigation() {
   const pathname = usePathname();
@@ -41,38 +35,24 @@ export default function MobileNavigation() {
   }, []);
 
   return (
-    <PopoverPrimitive.Root open={isOpen} onOpenChange={setIsOpen} modal>
-      <PopoverPrimitive.Trigger asChild>
+    <Drawer open={isOpen} onOpenChange={setIsOpen}>
+      <DrawerTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
           className="relative start-3 size-11 md:hidden"
         >
-          <Menu
-            aria-hidden="true"
-            className={cn(iconSwapClassName, isOpen && iconHiddenClassName)}
-          />
-          <X
-            aria-hidden="true"
-            className={cn(iconSwapClassName, !isOpen && iconHiddenClassName)}
-          />
+          <Menu aria-hidden="true" className="size-5 text-muted-foreground" />
           <span className="sr-only">Menu</span>
         </Button>
-      </PopoverPrimitive.Trigger>
-      <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Content
-          align="end"
-          alignOffset={12}
-          sideOffset={8}
-          collisionPadding={16}
-          ref={contentRef}
-          aria-label="Menu"
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            contentRef.current?.focus();
-          }}
-          className="z-50 max-h-[var(--radix-popover-content-available-height)] w-60 origin-[var(--radix-popover-content-transform-origin)] overflow-y-auto overscroll-contain rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-lg outline-none [animation-timing-function:cubic-bezier(0.23,1,0.32,1)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:duration-200 data-[state=closed]:duration-150 motion-reduce:data-[state=open]:zoom-in-100 motion-reduce:data-[state=closed]:zoom-out-100 md:hidden"
-        >
+      </DrawerTrigger>
+      <DrawerContent
+        ref={contentRef}
+        aria-describedby={undefined}
+        onOpenAutoFocus={() => contentRef.current?.focus()}
+      >
+        <DrawerTitle className="sr-only">Menu</DrawerTitle>
+        <div className="overflow-y-auto overscroll-contain px-3 pb-3 pt-2">
           <nav aria-label="Main">
             <ul className="flex flex-col gap-0.5">
               {menuItems.map((item) => {
@@ -129,8 +109,8 @@ export default function MobileNavigation() {
               }
             />
           </label>
-        </PopoverPrimitive.Content>
-      </PopoverPrimitive.Portal>
-    </PopoverPrimitive.Root>
+        </div>
+      </DrawerContent>
+    </Drawer>
   );
 }
