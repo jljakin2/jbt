@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import MainPlant from "./main-plant";
+import BackButton, { focusOnMount } from "./back-button";
 import { Play, Pause, RotateCcw, CircleCheck } from "lucide-react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 interface BrewingStep {
   time: number;
@@ -65,6 +67,7 @@ function getBrewingSteps(people: number): BrewingStep[] {
 }
 
 interface BrewingProcessProps {
+  onBack: () => void;
   onRestart: () => void;
   people: number;
 }
@@ -90,13 +93,18 @@ const stepTransition = {
   duration: 0.5,
 };
 
-export default function BrewingProcess({ onRestart, people }: BrewingProcessProps) {
+export default function BrewingProcess({
+  onBack,
+  onRestart,
+  people,
+}: BrewingProcessProps) {
   const brewingSteps = getBrewingSteps(people);
   const [time, setTime] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
+  const [isEntering, setIsEntering] = useState(false);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -128,21 +136,31 @@ export default function BrewingProcess({ onRestart, people }: BrewingProcessProp
   };
 
   const handleStart = () => {
-    setIsRunning(true);
+    setIsEntering(true);
     setHasStarted(true);
   };
 
-  const handleStop = () => setIsRunning(false);
-  const handleResume = () => setIsRunning(true);
-
-  const handleReset = () => {
+  const resetTimer = () => {
     setIsRunning(false);
+    setIsEntering(false);
     setTime(0);
     setCurrentStep(0);
     setIsFinished(false);
-    setHasStarted(false);
-    onRestart();
   };
+
+  const handleBack = () => {
+    resetTimer();
+    setHasStarted(false);
+  };
+
+  const handleEntered = (definition: unknown) => {
+    if (definition === "in" && isEntering) {
+      setIsEntering(false);
+      setIsRunning(true);
+    }
+  };
+
+  const isCounting = isRunning || isEntering;
 
   return (
     <div className="w-full max-w-md mx-auto max-h-[90vh] flex flex-col">
@@ -150,9 +168,19 @@ export default function BrewingProcess({ onRestart, people }: BrewingProcessProp
         <MainPlant className="absolute left-1/2 -translate-x-1/2 -top-52 w-80 z-10" />
         <Card className="bg-white rounded-3xl shadow-xl overflow-hidden relative z-50 h-full flex flex-col">
           <ScrollArea className="p-8 relative flex-grow">
+            {hasStarted && <BackButton onClick={handleBack} />}
             {!hasStarted ? (
-              <div className="text-center">
-                <h2 className="text-3xl font-bold mb-4 text-[#4a4a4a]">
+              <section
+                ref={focusOnMount}
+                tabIndex={-1}
+                aria-labelledby="v60-ready-title"
+                className="pt-5 text-center outline-none"
+              >
+                <BackButton onClick={onBack} />
+                <h2
+                  id="v60-ready-title"
+                  className="text-3xl font-bold mb-4 text-[#4a4a4a]"
+                >
                   Ready to go?
                 </h2>
                 <p className="mb-6 text-[#6c6c6c]">
@@ -181,7 +209,7 @@ export default function BrewingProcess({ onRestart, people }: BrewingProcessProp
                   <CircleCheck className="w-4 h-4 mr-2" />
                   I'm ready
                 </Button>
-              </div>
+              </section>
             ) : (
               <AnimatePresence mode="wait">
                 <motion.div
@@ -191,10 +219,15 @@ export default function BrewingProcess({ onRestart, people }: BrewingProcessProp
                   exit="out"
                   variants={stepVariants}
                   transition={stepTransition}
+                  onAnimationComplete={handleEntered}
                 >
                   {isFinished ? (
-                    <div className="text-center">
-                      <h3 className="text-xl font-semibold mb-2 text-[#4a4a4a]">
+                    <div className="pt-5 text-center">
+                      <h3
+                        ref={focusOnMount}
+                        tabIndex={-1}
+                        className="text-xl text-balance font-semibold mb-2 text-[#4a4a4a] outline-none"
+                      >
                         All done. Have a great day 👋
                       </h3>
 
@@ -209,7 +242,7 @@ export default function BrewingProcess({ onRestart, people }: BrewingProcessProp
                       </div>
                       <Button
                         className="bg-[#8FA967] hover:bg-[#8fa967e0] text-white rounded-lg transition-all duration-300 ease-in-out mt-8"
-                        onClick={handleReset}
+                        onClick={onRestart}
                       >
                         Make another cup
                       </Button>
@@ -252,26 +285,38 @@ export default function BrewingProcess({ onRestart, people }: BrewingProcessProp
                       </AnimatePresence>
 
                       <div className="flex justify-center space-x-8">
-                        {isRunning ? (
-                          <Button
-                            className="bg-[#c97064] hover:bg-[#a85a50] text-white p-6"
-                            onClick={handleStop}
-                          >
-                            <Pause className="w-6 h-6" />
-                          </Button>
-                        ) : (
-                          <Button
-                            className="bg-[#7ca982] hover:bg-[#5a7d60] text-white p-6"
-                            onClick={handleResume}
-                          >
-                            <Play className="w-6 h-6" />
-                          </Button>
-                        )}
                         <Button
-                          className="bg-[#6c6c6c] hover:bg-[#4a4a4a] text-white p-6"
-                          onClick={handleReset}
+                          ref={focusOnMount}
+                          aria-label={
+                            isCounting
+                              ? "Pause timer"
+                              : time === 0
+                                ? "Start timer"
+                                : "Resume timer"
+                          }
+                          className={cn(
+                            "text-white p-6",
+                            isCounting
+                              ? "bg-[#c97064] hover:bg-[#a85a50]"
+                              : "bg-[#7ca982] hover:bg-[#5a7d60]"
+                          )}
+                          onClick={() => {
+                            setIsEntering(false);
+                            setIsRunning(!isCounting);
+                          }}
                         >
-                          <RotateCcw className="w-6 h-6" />
+                          {isCounting ? (
+                            <Pause className="size-6" aria-hidden="true" />
+                          ) : (
+                            <Play className="size-6" aria-hidden="true" />
+                          )}
+                        </Button>
+                        <Button
+                          aria-label="Reset timer"
+                          className="bg-[#6c6c6c] hover:bg-[#4a4a4a] text-white p-6"
+                          onClick={resetTimer}
+                        >
+                          <RotateCcw className="size-6" aria-hidden="true" />
                         </Button>
                       </div>
                     </>

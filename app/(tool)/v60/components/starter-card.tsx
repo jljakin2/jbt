@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import BrewingProcess from "./brewing-process";
+import BackButton, { focusOnMount } from "./back-button";
 import MainPlant from "./main-plant";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -16,8 +17,8 @@ import Cup from "./illustrations/cup";
 import { Coffee, ThumbsUp, Minus, Plus } from "lucide-react";
 
 export default function StarterCard() {
-  const [showInventory, setShowInventory] = useState(false);
-  const [startBrewing, setStartBrewing] = useState(false);
+  const [step, setStep] = useState<"intro" | "inventory" | "brewing">("intro");
+  const [hasMoved, setHasMoved] = useState(false);
   const [isScrollable, setIsScrollable] = useState(false);
   const [people, setPeople] = useState(2);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -51,16 +52,24 @@ export default function StarterCard() {
     checkScrollable();
     window.addEventListener("resize", checkScrollable);
     return () => window.removeEventListener("resize", checkScrollable);
-  }, [showInventory]);
+  }, [step]);
 
-  const handleRestart = () => {
-    setShowInventory(false);
-    setStartBrewing(false);
+  const goTo = (nextStep: typeof step) => {
+    setStep(nextStep);
+    setHasMoved(true);
   };
 
-  if (startBrewing) {
-    return <BrewingProcess onRestart={handleRestart} people={people} />;
+  if (step === "brewing") {
+    return (
+      <BrewingProcess
+        onBack={() => goTo("inventory")}
+        onRestart={() => goTo("intro")}
+        people={people}
+      />
+    );
   }
+
+  const showInventory = step === "inventory";
 
   return (
     <div className="w-full max-w-md mx-auto max-h-[90vh] flex flex-col">
@@ -75,8 +84,12 @@ export default function StarterCard() {
           >
             {!showInventory && (
               <>
-                <h1 className="text-3xl font-bold mb-6 text-center text-[#4a4a4a]">
-                  It's coffee time 😄
+                <h1
+                  ref={hasMoved ? focusOnMount : undefined}
+                  tabIndex={-1}
+                  className="text-3xl font-bold mb-6 text-center text-balance text-[#4a4a4a] outline-none"
+                >
+                  It’s coffee time 😄
                 </h1>
                 <p className="mb-8 text-center text-[#6c6c6c]">
                   Craft the perfect v60 pour-over based on this{" "}
@@ -120,7 +133,7 @@ export default function StarterCard() {
               <div className="flex justify-center">
                 <Button
                   className="bg-[#8FA967] hover:bg-[#8fa967e0] text-white rounded-lg transition-all duration-300 ease-in-out"
-                  onClick={() => setShowInventory(true)}
+                  onClick={() => goTo("inventory")}
                   size="lg"
                 >
                   <Coffee className="w-4 h-4 mr-2" />
@@ -128,9 +141,18 @@ export default function StarterCard() {
                 </Button>
               </div>
             ) : (
-              <div>
-                <h2 className="text-2xl text-center font-semibold mb-8 text-[#4a4a4a]">
-                  You're gonna need some stuff
+              <section
+                ref={focusOnMount}
+                tabIndex={-1}
+                aria-labelledby="v60-inventory-title"
+                className="pt-5 outline-none"
+              >
+                <BackButton className="top-1" onClick={() => goTo("intro")} />
+                <h2
+                  id="v60-inventory-title"
+                  className="text-2xl text-center text-balance font-semibold mb-8 text-[#4a4a4a]"
+                >
+                  You’re gonna need some stuff
                 </h2>
                 <div className="grid grid-cols-3 gap-4 my-12">
                   {inventoryItems.slice(0, 3).map((item, index) => (
@@ -158,14 +180,14 @@ export default function StarterCard() {
                 <div className="flex justify-center">
                   <Button
                     className="bg-[#8FA967] hover:bg-[#8fa967e0] text-white rounded-lg transition-all duration-300 ease-in-out"
-                    onClick={() => setStartBrewing(true)}
+                    onClick={() => goTo("brewing")}
                     size="lg"
                   >
                     <ThumbsUp className="w-4 h-4 mr-2" />
                     Got all my stuff
                   </Button>
                 </div>
-              </div>
+              </section>
             )}
           </ScrollArea>
         </Card>
