@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import BrewingProcess from "./brewing-process";
 import BackButton, { focusOnMount } from "./back-button";
+import { getBrewPlan } from "../brew-plan";
 import MainPlant from "./main-plant";
 import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -22,18 +23,21 @@ export default function StarterCard() {
   const [isScrollable, setIsScrollable] = useState(false);
   const [people, setPeople] = useState(2);
   const contentRef = useRef<HTMLDivElement>(null);
+  const plan = getBrewPlan(people);
 
   const inventoryItems = [
     {
-      name: "V60 dripper and filter paper",
+      name: plan.needsLargeDripper
+        ? "Size 03 V60 dripper and filter paper"
+        : "V60 dripper and filter paper",
       icon: <V60 className="w-12 h-12" />,
     },
     {
-      name: `${people * 15}g of medium ground coffee`,
+      name: `${plan.schedule.coffee}g of medium ground coffee`,
       icon: <Beans className="w-12 h-12" />,
     },
     {
-      name: `${people * 250}ml of hot water in kettle`,
+      name: `${plan.schedule.water}ml of hot water in kettle`,
       icon: <Kettle className="w-12 h-12" />,
     },
     { name: "Food scale", icon: <Scale className="w-12 h-12" /> },
@@ -123,8 +127,11 @@ export default function StarterCard() {
                       <Plus className="w-4 h-4" />
                     </button>
                   </div>
-                  <p className="text-xs text-[#9c9c9c] mt-2">
-                    {people * 15}g coffee · {people * 250}ml water
+                  <p className="text-xs text-pretty text-[#6c6c6c] mt-2">
+                    {plan.totalCoffee}g coffee · {plan.totalWater}ml water
+                    {plan.rounds > 1
+                      ? ` · ${plan.rounds} rounds`
+                      : plan.needsLargeDripper && " · 03 dripper"}
                   </p>
                 </div>
               </>
@@ -154,6 +161,16 @@ export default function StarterCard() {
                 >
                   You’re gonna need some stuff
                 </h2>
+                {plan.needsLargeDripper && (
+                  <p className="-my-4 text-sm text-center text-pretty text-[#6c6c6c]">
+                    {plan.rounds > 1
+                      ? `Too much for one brew, so we’ll do ${plan.rounds} rounds. Amounts are per round. `
+                      : "Big batch! "}
+                    Grab the larger 03 dripper and grind{" "}
+                    {plan.schedule.coffee >= 60 ? "noticeably" : "a touch"}{" "}
+                    coarser.
+                  </p>
+                )}
                 <div className="grid grid-cols-3 gap-4 my-12">
                   {inventoryItems.slice(0, 3).map((item, index) => (
                     <div key={index} className="flex flex-col items-center">
