@@ -138,3 +138,10 @@
     /* Firefox */
   }
 }
+
+/* Theme sweep: a clip-path circle replaces the default cross-fade */
+html[data-theme-sweep]::view-transition-old(root),
+html[data-theme-sweep]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

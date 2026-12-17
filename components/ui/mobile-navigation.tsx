@@ -3,15 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useTheme } from "next-themes";
 import { ArrowUpRight, Menu, Palette } from "lucide-react";
 
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "./drawer";
 import { navigationMenu } from "./navigation";
-import { Separator } from "./separator";
-import { Switch } from "./switch";
+import { ThemeSweep } from "./theme-sweep";
 
 const menuItems = [
   ...navigationMenu,
@@ -25,7 +23,6 @@ export default function MobileNavigation() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
-  const { resolvedTheme, setTheme } = useTheme();
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 768px)");
@@ -52,7 +49,8 @@ export default function MobileNavigation() {
         onOpenAutoFocus={() => contentRef.current?.focus()}
       >
         <DrawerTitle className="sr-only">Menu</DrawerTitle>
-        <div className="overflow-y-auto overscroll-contain px-3 pb-3 pt-2">
+        <ThemeSweep className="absolute end-3 top-1 size-11" />
+        <div className="mt-8 overflow-y-auto overscroll-contain px-3 pb-6 pt-0.5">
           <nav aria-label="Main">
             <ul className="flex flex-col gap-0.5">
               {menuItems.map((item) => {
@@ -92,23 +90,6 @@ export default function MobileNavigation() {
               })}
             </ul>
           </nav>
-          <Separator className="my-1.5" />
-          <label
-            htmlFor="mobile-nav-dark-mode"
-            className={cn(
-              rowClassName,
-              "justify-between text-muted-foreground",
-            )}
-          >
-            Dark mode
-            <Switch
-              id="mobile-nav-dark-mode"
-              checked={resolvedTheme === "dark"}
-              onCheckedChange={(checked) =>
-                setTheme(checked ? "dark" : "light")
-              }
-            />
-          </label>
         </div>
       </DrawerContent>
     </Drawer>
