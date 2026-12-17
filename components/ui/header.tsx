@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ThemeSwitch } from "./theme-switch";
 import Navigation from "./navigation";
+import MobileNavigation from "./mobile-navigation";
 import { Button } from "@/components/ui/button";
 import { ConfettiSideCannons } from "../confetti-side-cannons";
 
@@ -9,7 +10,7 @@ export default function Header() {
     <header className="mb-2">
       <div className="flex items-center justify-between h-20 before:block">
         <Navigation />
-        <div className="grow flex justify-end space-x-2">
+        <div className="flex grow items-center justify-end gap-2">
           {/* Search form */}
           {/* <form className="w-full max-w-[276px]">
             <div className="flex flex-wrap">
@@ -41,8 +42,11 @@ export default function Header() {
           </form> */}
 
           {/* Light switch */}
-          <ThemeSwitch />
+          <div className="hidden md:block">
+            <ThemeSwitch />
+          </div>
           <ConfettiSideCannons />
+          <MobileNavigation />
 
           {/* Button */}
 
