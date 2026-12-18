@@ -307,20 +307,3 @@
     opacity: 0;
   }
 }
-
-/* The wings mask: actors show where it is white. */
-.maskShown {
-  stop-color: white;
-}
-
-.maskPaint {
-  fill: white;
-}
-
-/* Laid over the paint's own outline, each narrower than the last, so an
-   actor thins out toward its edge. */
-.maskFeather {
-  fill: none;
-  stroke: black;
-  stroke-linejoin: round;
-}

@@ -2,8 +2,7 @@
    front of it: every colour sits close to the wall, and only the leaves
    and the guitar carry any strength. */
 .room {
-  --hero-room-wall: #f1ece4;
-  --hero-room-glow: #fbf8f3;
+  --hero-room-wall: #ede6db;
   --hero-room-trim: #fdfcfa;
   --hero-room-shade: #e2dacd;
   --hero-room-sky: #d5e8f3;
@@ -13,10 +12,7 @@
   --hero-room-sun: #fbe3a4;
   --hero-room-star: transparent;
   --hero-room-wood: #c9ac93;
-  --hero-room-pool: #d9c9b2;
-  --hero-room-paper: hsl(var(--background));
-  --hero-room-recess: #e8e0d4;
-  --hero-room-casing: #f4efe8;
+  --hero-room-recess: #e4dbce;
   --hero-room-book-a: #a9bfcc;
   --hero-room-book-b: #d9c5a8;
   --hero-room-book-c: #b9aa9b;
@@ -30,16 +26,21 @@
   --hero-room-guitar-neck: #7b5642;
   --hero-room-guitar-fret: #d8cdbd;
   --hero-room-stand: #6f737c;
+  --hero-room-camera: #3f424b;
+  --hero-room-camera-top: #c3c7ce;
+  --hero-room-camera-glass: #7f93a8;
+  --hero-room-rover: #e9b96e;
+  --hero-room-rover-wheel: #4b4e58;
+  --hero-room-rover-far: #8b8e97;
   --hero-room-pot: #dcdfe3;
   --hero-room-leaf: #6cc3b5;
   --hero-room-leaf-shade: #4da396;
 }
 
-/* At night the wall is a little lighter than the page, the window is the
-   night outside and the glow is the lamp-light the laptop throws back. */
+/* At night the wall is a little lighter than the page and the window is
+   the night outside. */
 :global(.dark) .room {
   --hero-room-wall: #1a2850;
-  --hero-room-glow: #2b3554;
   --hero-room-trim: #2a3448;
   --hero-room-shade: #070d19;
   --hero-room-sky: #101d3d;
@@ -49,9 +50,7 @@
   --hero-room-sun: #e6e3cf;
   --hero-room-star: #aab6d3;
   --hero-room-wood: #3b2c25;
-  --hero-room-pool: #2d4079;
   --hero-room-recess: #0a1120;
-  --hero-room-casing: #232c40;
   --hero-room-book-a: #25405a;
   --hero-room-book-b: #4a3f31;
   --hero-room-book-c: #2c3345;
@@ -65,45 +64,15 @@
   --hero-room-guitar-neck: #3d2b22;
   --hero-room-guitar-fret: #7d7a78;
   --hero-room-stand: #4b5263;
+  --hero-room-camera: #2c3448;
+  --hero-room-camera-top: #7d8597;
+  --hero-room-camera-glass: #4a6079;
+  --hero-room-rover: #8f6c3d;
+  --hero-room-rover-wheel: #4a5570;
+  --hero-room-rover-far: #2a3145;
   --hero-room-pot: #4a5060;
   --hero-room-leaf: #2f8579;
   --hero-room-leaf-shade: #226a62;
-}
-
-.paint {
-  fill: var(--hero-room-wall);
-}
-
-.pool {
-  stroke: var(--hero-room-pool);
-}
-
-.bloom {
-  fill: var(--hero-room-glow);
-  opacity: 0.4;
-  stroke: var(--hero-room-pool);
-  stroke-width: 1.8;
-  stroke-opacity: 0.5;
-  stroke-dasharray: 34 22 60 30;
-}
-
-.dryCore {
-  stop-color: var(--hero-room-paper);
-  stop-opacity: 0.5;
-}
-
-.dryEdge {
-  stop-color: var(--hero-room-paper);
-  stop-opacity: 0;
-}
-
-.glowCore {
-  stop-color: var(--hero-room-glow);
-}
-
-.glowEdge {
-  stop-color: var(--hero-room-glow);
-  stop-opacity: 0;
 }
 
 .skyTop {

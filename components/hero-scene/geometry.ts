@@ -34,11 +34,9 @@ export const MUG = {
 export const MIRROR_X = STAGE.width;
 
 /**
- * How far the wall's paint runs past the frame at its widest. Actors are
- * seen only against the paint, so nobody shows further out than this.
+ * How far the room runs past the frame at its widest before it has faded
+ * into the page. Nobody shows further out than this.
  */
 export const PAINTED = 41;
-/** The id of that paint's outline, which the room draws once. */
-export const WALL_EDGE_ID = "hero-wall-edge";
 
 export type Side = "left" | "right";

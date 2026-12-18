@@ -9,7 +9,8 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { STAGE, WALL_EDGE_ID, type Side } from "./geometry";
+import { WALL_SHAPE } from "./backdrop/wall-shape";
+import { STAGE, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { poseJeff, restJeff, type JeffPose } from "./jeff";
 
@@ -147,6 +148,41 @@ export function Stage({ label, children }: StageProps) {
       aria-label={label}
     >
       <StageContext.Provider value={stage}>{children}</StageContext.Provider>
+      {/* The page, laid back over the room and everyone in it where the
+          wall's shape runs out, so the picture and the people walking into
+          it fade away together. It stops at the desk, which keeps its
+          edges. It is one still picture, so it costs a scene nothing. */}
+      <mask
+        id={FADE_ID}
+        maskUnits="userSpaceOnUse"
+        x={WALL_SHAPE.x}
+        y={WALL_SHAPE.y}
+        width={WALL_SHAPE.width}
+        height={STAGE.deskTop + 1 - WALL_SHAPE.y}
+      >
+        <image
+          href={WALL_SHAPE.href}
+          x={WALL_SHAPE.x}
+          y={WALL_SHAPE.y}
+          width={WALL_SHAPE.width}
+          height={WALL_SHAPE.height}
+          preserveAspectRatio="none"
+        />
+      </mask>
+      <rect
+        x={WALL_SHAPE.x}
+        y={WALL_SHAPE.y}
+        width={WALL_SHAPE.width}
+        height={STAGE.deskTop + 1 - WALL_SHAPE.y}
+        fill="hsl(var(--background))"
+        mask={`url(#${FADE_ID})`}
+      />
+      {/* Beside the desk's two ends, where someone cut off at the desk's
+          top edge would otherwise leave a hairline. */}
+      <path
+        d={`M${WALL_SHAPE.x} ${STAGE.deskTop}H${DESK.from}v3H${WALL_SHAPE.x}ZM${DESK.to} ${STAGE.deskTop}H${WALL_SHAPE.x + WALL_SHAPE.width}v3H${DESK.to}Z`}
+        fill="hsl(var(--background))"
+      />
     </svg>
   );
 }
@@ -154,62 +190,33 @@ export function Stage({ label, children }: StageProps) {
 /** Milliseconds: as long as his head takes to come back from a break. */
 const HAND_OVER = 650;
 
-const WINGS_ID = "hero-stage-wings";
+/** Where the desk starts and stops: just short of the frame at either end. */
+const DESK = { from: 2, to: 464 };
+const FADE_ID = "hero-stage-fade";
+const IN_SIGHT_ID = "hero-stage-in-sight";
 const BEHIND_DESK_ID = "hero-stage-behind-desk";
 
-/** Room for the wall's paint, which runs past the frame on three sides. */
-const SIGHT = { x: -60, y: -40, width: STAGE.width + 120 };
-/** The desk stops just short of the frame at either end. */
-const DESK_END = 2;
-/** How far in from the edge of the paint an actor is all there. */
-const FEATHER = 13;
-/** How many steps they thin out in on the way to it: too fine to see. */
-const STEPS = 9;
-/** How far in from a desk end someone standing behind it is all there. */
-const DESK_FADE = 8;
+/** As far out as an actor is drawn: just inside the page laid over them. */
+const SIGHT = {
+  x: WALL_SHAPE.x + 4,
+  y: WALL_SHAPE.y + 4,
+  width: WALL_SHAPE.width - 8,
+};
 
-// Actors are seen where the wall is painted, and thin out with the paint at
-// its ragged edge, so they come and go where the picture does. Behind the
-// desk they are all there whether the paint reaches or not, fading only at
-// the desk's two ends, and the desk's top is the line they stop at. All of
-// it is only ever applied to actors, so the base artwork keeps its edges.
+// Where actors are drawn at all. Anyone behind the desk stops at its top
+// edge. Out past the frame they fade with the room, under the page the
+// stage lays over it, and are cut off once they are under all of it.
 export function StageWings() {
-  const fade = DESK_FADE / (STAGE.width - 2 * DESK_END);
   return (
     <defs>
-      <linearGradient id={`${WINGS_ID}-desk`}>
-        <stop offset="0" className={styles.maskShown} stopOpacity="0" />
-        <stop offset={fade} className={styles.maskShown} />
-        <stop offset={1 - fade} className={styles.maskShown} />
-        <stop offset="1" className={styles.maskShown} stopOpacity="0" />
-      </linearGradient>
-      <mask
-        id={WINGS_ID}
-        maskUnits="userSpaceOnUse"
-        x={SIGHT.x}
-        y={SIGHT.y}
-        width={SIGHT.width}
-        height={STAGE.height - SIGHT.y}
-      >
-        <use href={`#${WALL_EDGE_ID}`} className={styles.maskPaint} />
-        {/* Each stroke lies half inside the paint and takes an equal share
-            of what is left, so the last and narrowest leaves nothing. */}
-        {Array.from({ length: STEPS }, (_, step) => (
-          <use
-            key={step}
-            href={`#${WALL_EDGE_ID}`}
-            className={styles.maskFeather}
-            strokeWidth={(2 * FEATHER * (STEPS - step)) / STEPS}
-            strokeOpacity={1 / (STEPS - step)}
-          />
-        ))}
+      <clipPath id={IN_SIGHT_ID}>
         <rect
-          x={DESK_END}
-          width={STAGE.width - 2 * DESK_END}
-          height={STAGE.deskTop + 1}
-          fill={`url(#${WINGS_ID}-desk)`}
+          x={SIGHT.x}
+          y={SIGHT.y}
+          width={SIGHT.width}
+          height={STAGE.height - SIGHT.y}
         />
-      </mask>
+      </clipPath>
       <clipPath id={BEHIND_DESK_ID}>
         <rect
           x={SIGHT.x}
@@ -227,9 +234,9 @@ type SlotProps = {
   children: React.ReactNode;
 };
 
-// Puts an actor's part into one of the stage's layers, behind the wings.
-// Anything behind the desk ends inside it, so nothing shows underneath. The
-// frame's label already describes the picture, so actors stay out of it.
+// Puts an actor's part into one of the stage's layers. Anything behind the
+// desk ends inside it, so nothing shows underneath. The frame's label
+// already describes the picture, so actors stay out of it.
 export function Slot({ layer, children }: SlotProps) {
   const { frame } = useStage();
   const target = frame?.querySelector(`[data-layer="${layer}"]`);
@@ -237,8 +244,7 @@ export function Slot({ layer, children }: SlotProps) {
   return createPortal(
     <g
       aria-hidden="true"
-      mask={`url(#${WINGS_ID})`}
-      clipPath={layer === "downstage" ? undefined : `url(#${BEHIND_DESK_ID})`}
+      clipPath={`url(#${layer === "downstage" ? IN_SIGHT_ID : BEHIND_DESK_ID})`}
     >
       {children}
     </g>,
