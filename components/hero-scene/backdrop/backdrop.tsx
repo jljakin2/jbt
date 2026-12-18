@@ -117,7 +117,7 @@ export function Backdrop() {
         </g>
       </g>
 
-      <g data-part="window">
+      <g data-part="window" mask={`url(#${ID}-sides-mask)`}>
         <rect
           x="332"
           y="30"
