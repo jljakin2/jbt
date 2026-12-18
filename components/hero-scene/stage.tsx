@@ -162,11 +162,13 @@ const IN_SIGHT = PAINTED + EDGE_FADE;
 const SIGHT = { x: -IN_SIGHT, width: STAGE.width + 2 * IN_SIGHT };
 /** The desk stops just short of the frame at either end. */
 const DESK_END = 2;
+/** How far above the desk's line someone past its ends starts to thin out. */
+const FEATHER = 10;
 
 // The soft edge actors pass through beyond the wall's paint at either side,
 // and the line where anyone standing behind the desk stops. Past the ends of
-// the desk there is nothing to stop them at, so there they thin out toward
-// that line. All of it is only ever applied to actors, so the base artwork
+// the desk there is nothing to stop them at, so there the line they end on
+// is a soft one. All of it is only ever applied to actors, so the base artwork
 // keeps its hard edges.
 export function StageWings() {
   const edge = EDGE_FADE / SIGHT.width;
@@ -183,10 +185,10 @@ export function StageWings() {
         <stop offset={1 - edge} className={styles.maskShown} />
         <stop offset="1" className={styles.maskHidden} />
       </linearGradient>
-      <radialGradient id={`${WINGS_ID}-foot`}>
-        <stop offset="0.5" className={styles.maskHidden} />
-        <stop offset="1" className={styles.maskHidden} stopOpacity="0" />
-      </radialGradient>
+      <linearGradient id={`${WINGS_ID}-foot`} x2="0" y2="1">
+        <stop offset="0" className={styles.maskHidden} stopOpacity="0" />
+        <stop offset="1" className={styles.maskHidden} />
+      </linearGradient>
       <mask
         id={WINGS_ID}
         maskUnits="userSpaceOnUse"
@@ -201,13 +203,13 @@ export function StageWings() {
           height={STAGE.height}
           fill={`url(#${WINGS_ID}-sides)`}
         />
-        {[DESK_END - 42, STAGE.width - DESK_END + 42].map((cx) => (
-          <ellipse
-            key={cx}
-            cx={cx}
-            cy={STAGE.deskTop + 10}
-            rx="44"
-            ry="30"
+        {[SIGHT.x, STAGE.width - DESK_END].map((x) => (
+          <rect
+            key={x}
+            x={x}
+            y={STAGE.deskTop - FEATHER}
+            width={IN_SIGHT + DESK_END}
+            height={FEATHER + 2}
             fill={`url(#${WINGS_ID}-foot)`}
           />
         ))}

@@ -1,5 +1,5 @@
 import { KIDS, type KidPose, type KidSpec } from "../../actors/kid-rig";
-import { STAGE, type Side } from "../../geometry";
+import { EDGE_FADE, PAINTED, STAGE, type Side } from "../../geometry";
 
 // A chase in two passes behind Jeff. First the littlest runs across from
 // one side to the other, looking back and laughing, with his brothers after
@@ -7,12 +7,15 @@ import { STAGE, type Side } from "../../geometry";
 // the big two running for it and the little one after them. Everything is
 // blocked for a first pass from the left, and mirrored for the other way.
 
-/** Far enough off either side that a whole boy, arms and all, is out. */
-const OFFSTAGE = 140;
+/**
+ * A boy this far past the frame is out of sight: the picture shows people out
+ * to where its soft edge ends, beyond the wall's paint.
+ */
+export const GONE = PAINTED + EDGE_FADE + 50;
+/** Where each boy waits and where he stops: an arm's reach further out. */
+const OFFSTAGE = GONE + 35;
 const FROM = -OFFSTAGE;
 const TO = STAGE.width + OFFSTAGE;
-/** A boy this far past the frame is out of sight, bar a trailing hand. */
-const GONE = 60;
 
 type Role = { speed: number; cadence: number; starts: [number, number] };
 // For each boy: how fast he runs across in stage units a second, how many
@@ -20,12 +23,12 @@ type Role = { speed: number; cadence: number; starts: [number, number] };
 // one has a start on the way out and is well behind on the way back, and
 // the big ones are just quick enough that they never quite catch him.
 const ROLES: Record<string, Role> = {
-  two: { speed: 285, cadence: 2.2, starts: [0.1, 3.43] },
-  seven: { speed: 320, cadence: 1.7, starts: [0.55, 2.91] },
-  four: { speed: 308, cadence: 1.85, starts: [0.68, 3.11] },
+  two: { speed: 285, cadence: 2.2, starts: [0.1, 3.83] },
+  seven: { speed: 320, cadence: 1.7, starts: [0.55, 3.31] },
+  four: { speed: 308, cadence: 1.85, starts: [0.68, 3.51] },
 };
 /** After the last boy is gone Jeff looks after them, then back to work. */
-const LINGER = { hold: 0.2, back: 0.55 };
+const LINGER = { hold: 0.05, back: 0.55 };
 
 type Pass = { from: number; until: number; gone: number; way: 1 | -1 };
 type Run = { spec: KidSpec; role: Role; passes: [Pass, Pass] };
@@ -57,7 +60,6 @@ export const BEAT = {
   ),
 };
 
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const inOut = (u: number) =>
   u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
 type Key = [time: number, value: number];
@@ -112,10 +114,10 @@ const ACTING: Record<
       [2.75, 0],
     ],
     back: [
-      [3.5, 0],
-      [3.9, 1],
-      [4.2, 1],
-      [4.6, 0],
+      [3.93, 0],
+      [4.33, 1],
+      [4.63, 1],
+      [5.03, 0],
     ],
     laugh: [
       [SWAP.from, 0.3],
@@ -141,8 +143,10 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
   const flip = enter === "left" ? 1 : -1;
 
   const kids = RUNS.map(({ spec, role, passes }) => {
-    const pass = t < passes[0].until ? passes[0] : passes[1];
-    const run = clamp((t - pass.from) / (pass.until - pass.from));
+    const pass = t < passes[1].from ? passes[0] : passes[1];
+    // He waits where he first comes in from, and once past the far side he
+    // keeps going until it is time to come back.
+    const run = Math.max(0, (t - pass.from) / (pass.until - pass.from));
     const travelled = run * (TO - FROM);
     const blocked = pass.way === 1 ? FROM + travelled : TO - travelled;
     const acting = ACTING[spec.id];

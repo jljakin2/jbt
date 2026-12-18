@@ -4,7 +4,7 @@
 // jumping, and Jeff back at work when it is over. Run it with:
 //   npx esbuild components/hero-scene/vignettes/kids-run/timeline.check.ts --bundle --platform=node | node
 import { STAGE, type Side } from "../../geometry";
-import { DURATION, frameAt } from "./timeline";
+import { DURATION, frameAt, GONE } from "./timeline";
 
 const FPS = 240;
 /** The most anything may change in one sample, as a rate per second. */
@@ -15,9 +15,11 @@ const BEAT = [0.35, 0.7];
 const EMPTY = 0.2;
 /** The least room between the little one and whoever is nearest him. */
 const APART = 55;
-const LENGTH = [6, 7];
+const LENGTH = [6, 7.1];
 
 const inFrame = (x: number) => x > 0 && x < STAGE.width;
+// The picture shows people some way past the frame itself.
+const inSight = (x: number) => x > -GONE && x < STAGE.width + GONE;
 const worst = { x: 0, acting: 0, glance: 0, apart: Infinity };
 const failures: string[] = [];
 const fail = (side: Side, t: number, what: string) =>
@@ -26,7 +28,7 @@ const fail = (side: Side, t: number, what: string) =>
 (["left", "right"] as Side[]).forEach((enter) => {
   const out = enter === "left" ? 1 : -1;
   let before: ReturnType<typeof frameAt> | null = null;
-  /** Stretches with nobody in the frame, once someone has been. */
+  /** Stretches with nobody in sight, once someone has been. */
   const lulls: { from: number; until: number }[] = [];
   let emptySince: number | null = null;
   let begun = false;
@@ -37,8 +39,21 @@ const fail = (side: Side, t: number, what: string) =>
     const frame = frameAt(t, enter);
     const seen = frame.kids.filter(({ pose }) => inFrame(pose.x));
 
-    if ((i === 0 || t === DURATION) && seen.length) {
-      fail(enter, t, `${seen[0].spec.id} is in the frame`);
+    const sighted = frame.kids.filter(({ pose }) => inSight(pose.x));
+
+    if ((i === 0 || t === DURATION) && sighted.length) {
+      fail(enter, t, `${sighted[0].spec.id} is in sight`);
+    }
+
+    // The room is empty only when nobody shows at all, past the frame or in.
+    if (sighted.length) {
+      if (emptySince !== null && begun) {
+        lulls.push({ from: emptySince, until: t });
+      }
+      emptySince = null;
+      begun = true;
+    } else if (emptySince === null) {
+      emptySince = t;
     }
 
     if (seen.length) {
@@ -65,14 +80,6 @@ const fail = (side: Side, t: number, what: string) =>
           );
         }
       });
-
-      if (emptySince !== null && begun) {
-        lulls.push({ from: emptySince, until: t });
-      }
-      emptySince = null;
-      begun = true;
-    } else if (emptySince === null) {
-      emptySince = t;
     }
 
     if (before) {

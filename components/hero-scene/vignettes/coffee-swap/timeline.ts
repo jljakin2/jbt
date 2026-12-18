@@ -41,12 +41,12 @@ export const HALF_WIDTH = 70;
 
 // Where she stands at the desk: far enough out from Jeff that the arm at her
 // side shows between him and the cup, with the cup's handle in front of her.
-const STAND = { x: 56, y: 133 };
+const STAND = { x: 52, y: 133 };
 /** From the base of her neck down to her hips, which is where she bends. */
 const HIP = 152;
 /** Both far enough that all of her is past the soft edge, beyond the wall. */
-const WALK_ON = 200;
-const WALK_OFF = 198;
+const WALK_ON = 196;
+const WALK_OFF = 194;
 /**
  * Steps she takes to cross the wing, each way: she comes into view part of
  * the way through one, and her last step lands her at the desk.
@@ -63,7 +63,8 @@ const PITCH = 0.8;
 /** Degrees her free arm swings either way, and its hang at rest. */
 const ARM_SWING = 13;
 const FAR_HANG = { upper: -3, fore: -4 };
-const CLEAR = 6;
+/** At the desk it bends to bring that hand to her hip, by this much. */
+const CLEAR = { upper: 12, fore: -108 };
 /** Her head follows the lean of her body this many seconds late. */
 const HEAD_LAG = 0.09;
 /** Her resting face: lips closed, with the corners just turned up. */
@@ -71,14 +72,16 @@ const AT_EASE = 0.32;
 
 // Her fist relative to the shoulder when the arm is not working at the desk:
 // hanging all but straight at her side; bringing a full cup, held by its
-// handle at her waist with her forearm level; and taking an empty one away,
-// low at her side.
+// handle at her waist with her forearm level; and taking an empty one away
+// at arm's length, low at her side.
 const HANG = { x: -8, y: 104 };
 const CARRY_IN = { x: 44, y: 54 };
-const CARRY_OUT = { x: -12, y: 96 };
+const CARRY_OUT = { x: -2, y: 105 };
+/** How much closer in she holds the fresh cup as she comes into sight. */
+const HELD_IN = 17;
 /** How far her empty hand swings ahead of and behind where it hangs. */
 const HAND_SWING = 15;
-/** How much of each step's rise her arm takes up to keep a cup level. */
+/** How much of each step's rise her arm takes up to keep a full cup level. */
 const STEADY = 0.85;
 /** How far she bends over the cup, and how far that drops her shoulder. */
 const BOW = 9;
@@ -353,11 +356,7 @@ function pickUp(s: number): Blocking {
     smile: AT_EASE,
     carried: {
       x: lerp(HANG.x + HAND_SWING * step.swing, CARRY_OUT.x, toCarry),
-      y: lerp(
-        HANG.y - 3 * Math.abs(step.swing),
-        CARRY_OUT.y + STEADY * step.rise,
-        toCarry,
-      ),
+      y: lerp(HANG.y - 3 * Math.abs(step.swing), CARRY_OUT.y, toCarry),
     },
     // Her hand comes round over the handle from her own side of the cup and
     // down onto it, elbow first. She lifts the cup straight up before
@@ -550,7 +549,19 @@ function setDown(s: number): Blocking {
       s,
     ),
     carried: {
-      x: lerp(CARRY_IN.x, HANG.x + HAND_SWING * step.swing, toHang),
+      x: lerp(
+        // Held in against her until she is through the soft edge, so the
+        // cup is never in the picture before she is.
+        track(
+          [
+            [0.4, CARRY_IN.x - HELD_IN],
+            [0.82, CARRY_IN.x],
+          ],
+          s,
+        ),
+        HANG.x + HAND_SWING * step.swing,
+        toHang,
+      ),
       y: lerp(
         CARRY_IN.y + STEADY * step.rise,
         HANG.y - 3 * Math.abs(step.swing),
@@ -665,17 +676,25 @@ export function poseAt(t: number, from: Side): Pose {
   return {
     ...blocked,
     head: { ...blocked.head, y: blocked.head.y + 0.3 * BOW * bow },
-    // Square to the desk, the arm at her side hangs clear of the cup.
+    // Square to the desk, her other hand comes to rest on her hip, clear of
+    // the cup.
     far: {
       ...blocked.far,
-      upper: blocked.far.upper + CLEAR * (1 - Math.abs(turn)),
+      upper: blocked.far.upper + CLEAR.upper * (1 - Math.abs(turn)),
+      fore: blocked.far.fore + CLEAR.fore * (1 - Math.abs(turn)),
     },
     root,
     side,
     fist,
     shoulder: shoulderDrop,
-    // Going, her elbow points back the way she came, like the rest of her.
-    arm: solveArm(root, fist, shoulderDrop, turn <= -TURNED_FROM ? -1 : 1),
+    // Going empty-handed, her elbow points back the way she came, like the
+    // rest of her. With a cup in her hand it stays as it was.
+    arm: solveArm(
+      root,
+      fist,
+      shoulderDrop,
+      turn <= -TURNED_FROM && !blocked.holding ? -1 : 1,
+    ),
   };
 }
 

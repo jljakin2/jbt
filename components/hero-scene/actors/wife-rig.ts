@@ -127,6 +127,8 @@ function turnedMouthPath(smile: number) {
 export const TURNED_FROM = 0.5;
 /** Shoulders seen three-quarters on, as a share of their full width. */
 export const TURNED_WIDTH = 0.7;
+/** How much narrower she is drawn at the moment the drawings change over. */
+const SQUASH = 0.16;
 
 /** The transform, opacity and outline of every moving part for a pose. */
 export function rigAttributes(pose: WifePose) {
@@ -142,7 +144,12 @@ export function rigAttributes(pose: WifePose) {
   // Three-quarters on she is one drawing, flipped for the way she faces.
   const turned = Math.abs(turn) >= TURNED_FROM;
   const way = turn < 0 ? -1 : 1;
-  const faced = `scale(${way} 1)`;
+  // Either side of the frame where one drawing gives way to the other she is
+  // drawn narrower, as someone edge-on is.
+  const edgeOn =
+    1 - SQUASH * Math.max(0, 1 - Math.abs(Math.abs(turn) - TURNED_FROM) / 0.16);
+  const faced = `scale(${n(way * edgeOn)} 1)`;
+  const square = `scale(${n(edgeOn)} 1)`;
   const turnedHeadAt = `translate(${n(way * head.x)} ${n(head.y)}) rotate(${n(way * head.tilt)}) scale(${HEAD_SCALE})`;
   const show = (on: boolean) => (on ? "inline" : "none");
   const upper = `translate(${n(shoulderX)} ${n(shoulderY)}) rotate(${n(arm.upper)})`;
@@ -163,6 +170,8 @@ export function rigAttributes(pose: WifePose) {
       neck: `matrix(1 0 ${n(-head.x / 60)} ${n((-20 - head.y) / 30)} 0 14)`,
       features: `translate(${n(look.x + 12 * turn)} ${n(look.y)})`,
       eyes: `translate(0 -1.5) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1.5)`,
+      frontBody: square,
+      frontHead: square,
       turnedBody: faced,
       turnedTorso: `scale(${n(root.width / TURNED_WIDTH)} 1)`,
       turnedHairBack: `${turnedHeadAt} rotate(${n(way * pose.hair)} 0 -30)`,

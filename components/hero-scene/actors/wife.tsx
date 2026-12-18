@@ -115,7 +115,11 @@ export function WifeBody({ at }: PartProps) {
       <g data-rig="armBehind" display={at.display.armBehind}>
         <WorkingArm at={at} behind />
       </g>
-      <g data-rig="frontBody" display={at.display.frontBody}>
+      <g
+        data-rig="frontBody"
+        transform={t.frontBody}
+        display={at.display.frontBody}
+      >
         <g data-rig="hairBack" transform={t.hairBack}>
           <path
             d="M-38 -12C-42 -48 -22 -60 2 -60C29 -60 45 -44 41 -12C42 -2 54 4 54 17C54 28 44 32 46 43C48 54 58 58 55 70C52 82 38 90 27 86C19 84 14 79 12 72L-12 72C-14 79 -19 84 -27 86C-38 90 -52 82 -55 70C-58 58 -48 54 -46 43C-44 32 -54 28 -54 17C-54 4 -39 -2 -38 -12Z"
@@ -154,12 +158,20 @@ export function WifeBody({ at }: PartProps) {
       >
         <g data-rig="turnedHairBack" transform={t.turnedHairBack}>
           <path
-            d="M-24 -58C-46 -54 -52 -24 -46 0C-44 12 -55 20 -52 34C-50 46 -59 55 -55 69C-52 83 -38 91 -26 86C-16 83 -10 76 -8 68L8 62L12 20L2 -42Z"
+            d="M-24 -58C-48 -54 -55 -26 -47 -3C-43 9 -59 15 -58 31C-57 44 -45 46 -48 59C-51 71 -62 74 -57 86C-52 96 -35 97 -25 90C-16 84 -10 77 -8 68L8 62L12 20L2 -42Z"
             fill={HAIR}
           />
           <path
-            d="M29 -28C39 -18 34 -2 37 12C40 26 33 38 36 50C38 62 32 73 25 79C20 71 23 60 21 50L19 8Z"
+            d="M29 -28C41 -18 35 -4 40 8C45 22 35 31 39 44C42 56 48 62 43 75C39 85 28 87 22 80C18 72 23 60 21 50L19 8Z"
             fill={HAIR}
+          />
+          <path
+            d="M-45 22C-52 33 -45 44 -47 55C-49 66 -43 74 -36 82C-46 76 -54 66 -52 55C-50 44 -54 33 -45 22Z"
+            fill={HAIR_LIGHT}
+          />
+          <path
+            d="M36 14C41 25 36 33 38 43C40 53 43 61 37 72C44 63 46 53 43 43C40 33 42 25 36 14Z"
+            fill={HAIR_LIGHT}
           />
         </g>
         <g data-rig="turnedNeck" transform={t.turnedNeck}>
@@ -183,7 +195,11 @@ export function WifeBody({ at }: PartProps) {
         </g>
       </g>
       <FarArm at={at} />
-      <g data-rig="frontHead" display={at.display.frontHead}>
+      <g
+        data-rig="frontHead"
+        transform={t.frontHead}
+        display={at.display.frontHead}
+      >
         <g data-rig="head" transform={t.head}>
           <path
             d="M-31 -8C-31 -38 -18 -46 0 -46C18 -46 31 -38 31 -8C31 16 18 43 0 43C-18 43 -31 16 -31 -8Z"
