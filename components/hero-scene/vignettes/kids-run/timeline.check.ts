@@ -1,187 +1,141 @@
-// Samples the whole run, both ways round, and fails if a boy ever pops,
-// shows where he should be hidden, stops where he cannot be seen or leaves
-// the stage empty for long. Run it with:
+// Samples the whole chase, both ways round, and fails if it is not the
+// scene it is meant to be: the little one chased across, an empty room for
+// a moment, then the big two chased back the other way; nobody popping or
+// jumping, and Jeff back at work when it is over. Run it with:
 //   npx esbuild components/hero-scene/vignettes/kids-run/timeline.check.ts --bundle --platform=node | node
-import { FACE, kidFigure } from "../../actors/kid-rig";
-import { EDGE_FADE, STAGE, type Side } from "../../geometry";
-import { DURATION, PEEK_X, frameAt } from "./timeline";
+import { STAGE, type Side } from "../../geometry";
+import { DURATION, frameAt } from "./timeline";
 
 const FPS = 240;
-/** The widest any boy is, either side of his neck, arms out. */
-const HALF_WIDTH = 70;
-// Jeff: the outside of his upper arms, his shoulders at their highest, and
-// the stretch where a boy's head would show beside Jeff's own.
-const JEFF = { left: 127, right: 360, shoulders: 192, behind: [170, 317] };
 /** The most anything may change in one sample, as a rate per second. */
-const LIMITS = { x: 200, y: 560, look: 60, chinUp: 30, hands: 400, glance: 20 };
-/** The longest the stage may stand empty between the first boy and the last. */
-const EMPTY = 0.4;
-/** How long each runner must be seen upright, either side of Jeff. */
-const UPRIGHT = 0.54;
+const LIMITS = { x: 340, acting: 8, glance: 8 };
+/** How long the room stands empty between the passes. */
+const BEAT = [0.35, 0.7];
+/** The longest it may stand empty at any other time once the scene is on. */
+const EMPTY = 0.2;
+/** The least room between the little one and whoever is nearest him. */
+const APART = 55;
+const LENGTH = [6, 7];
 
-const worst = {
-  x: 0,
-  y: 0,
-  look: 0,
-  chinUp: 0,
-  hands: 0,
-  glance: 0,
-  cover: Infinity,
-  empty: 0,
-  upright: Infinity,
-};
-const stops: Record<string, number> = {};
+const inFrame = (x: number) => x > 0 && x < STAGE.width;
+const worst = { x: 0, acting: 0, glance: 0, apart: Infinity };
 const failures: string[] = [];
 const fail = (side: Side, t: number, what: string) =>
   failures.push(`${side} ${t.toFixed(3)}s: ${what}`);
 
 (["left", "right"] as Side[]).forEach((enter) => {
-  const duration = DURATION[enter];
-  const upright: Record<string, { before: number; after: number }> = {};
+  const out = enter === "left" ? 1 : -1;
   let before: ReturnType<typeof frameAt> | null = null;
-  let seenAt: number | null = null;
-  let stopped = 0;
+  /** Stretches with nobody in the frame, once someone has been. */
+  const lulls: { from: number; until: number }[] = [];
+  let emptySince: number | null = null;
+  let begun = false;
+  const passes: number[] = [];
 
-  for (let i = 0; i <= Math.ceil(duration * FPS); i++) {
-    const t = Math.min(i / FPS, duration);
+  for (let i = 0; i <= Math.ceil(DURATION * FPS); i++) {
+    const t = Math.min(i / FPS, DURATION);
     const frame = frameAt(t, enter);
-    let anyoneSeen = false;
+    const seen = frame.kids.filter(({ pose }) => inFrame(pose.x));
 
-    frame.kids.forEach(({ spec, pose }, k) => {
-      const figure = kidFigure(spec);
-      const y = figure.neckY + figure.duck * pose.duck;
-      const face = FACE * figure.headScale;
-      const top = y - 6 + figure.headY * 0.985 - 36 * figure.headScale;
+    if ((i === 0 || t === DURATION) && seen.length) {
+      fail(enter, t, `${seen[0].spec.id} is in the frame`);
+    }
 
-      const offstage =
-        pose.x + HALF_WIDTH <= 0 || pose.x - HALF_WIDTH >= STAGE.width;
-      if (t === duration && !offstage) {
-        fail(enter, t, `${spec.id} is on stage at x ${pose.x.toFixed(1)}`);
+    if (seen.length) {
+      const way = seen[0].pose.direction;
+      if (seen.some(({ pose }) => pose.direction !== way)) {
+        fail(enter, t, "they are running both ways at once");
       }
+      if (passes[passes.length - 1] !== way) passes.push(way);
 
-      // Beside Jeff's head, the top of his hair stays under Jeff's shoulders.
-      if (pose.x >= JEFF.behind[0] && pose.x <= JEFF.behind[1]) {
-        worst.cover = Math.min(worst.cover, top - JEFF.shoulders);
-        if (top < JEFF.shoulders) {
-          fail(enter, t, `${spec.id} shows beside Jeff's head`);
+      // On the way out the little one is in front of everyone in the frame;
+      // on the way back he is behind them. Nobody runs through him.
+      const little = frame.kids.find(({ spec }) => spec.gait === "toddle")!;
+      frame.kids.forEach(({ spec, pose }) => {
+        if (spec === little.spec || !inFrame(pose.x)) return;
+        if (pose.direction !== little.pose.direction) return;
+        const ahead = (little.pose.x - pose.x) * way;
+        worst.apart = Math.min(worst.apart, Math.abs(ahead));
+        const chased = way === out;
+        if (chased ? ahead < APART : ahead > -APART) {
+          fail(
+            enter,
+            t,
+            `${spec.id} is ${ahead.toFixed(0)} behind the toddler`,
+          );
         }
-      }
+      });
 
-      // Seen: the middle of his face inside the soft edges, and not behind
-      // Jeff.
-      const inFrame = pose.x > EDGE_FADE && pose.x < STAGE.width - EDGE_FADE;
-      const behindJeff =
-        pose.x + face > JEFF.left &&
-        pose.x - face < JEFF.right &&
-        top > JEFF.shoulders;
-      const seen = inFrame && !behindJeff;
-      if (i === 0 && seen)
-        fail(enter, t, `${spec.id} is in sight at the start`);
-      // The little one never goes near the cup: he stays on the far side.
-      if (
-        spec.gait === "toddle" &&
-        seen &&
-        (pose.x - STAGE.width / 2) * pose.direction < 0
-      ) {
-        fail(enter, t, `${spec.id} is in sight on the cup's side`);
+      if (emptySince !== null && begun) {
+        lulls.push({ from: emptySince, until: t });
       }
-      if (seen) anyoneSeen = true;
+      emptySince = null;
+      begun = true;
+    } else if (emptySince === null) {
+      emptySince = t;
+    }
 
-      // Upright counts from where the edge shows him at half strength.
-      const halfShown =
-        pose.x > EDGE_FADE / 2 && pose.x < STAGE.width - EDGE_FADE / 2;
-      if (spec.gait === "run" && halfShown && pose.duck < 0.05) {
-        const sides = (upright[spec.id] ??= { before: 0, after: 0 });
-        const passed = (pose.x - STAGE.width / 2) * pose.direction > 0;
-        sides[passed ? "after" : "before"] += 1 / FPS;
-      }
-
-      if (pose.effort === 0 && seen) {
-        stopped++;
-        stops[`${enter} ${spec.id}`] = pose.x;
-        const clear =
-          pose.x - face >= EDGE_FADE &&
-          pose.x + face <= STAGE.width - EDGE_FADE &&
-          (pose.x + face <= JEFF.left || pose.x - face >= JEFF.right);
-        if (!clear) fail(enter, t, `${spec.id} stops with his face covered`);
-        if (figure.duck * pose.duck > 0.5)
-          fail(enter, t, `${spec.id} stops ducked`);
-      } else if (pose.lid > 0 && seen) {
-        fail(enter, t, `${spec.id} blinks on the run`);
-      }
-
-      if (before) {
-        const was = before.kids[k].pose;
-        const wasY = figure.neckY + figure.duck * was.duck;
-        const forward = (pose.x - was.x) * pose.direction;
-        if (forward < -1e-9) fail(enter, t, `${spec.id} goes backwards`);
-        const steps = {
-          x: Math.abs(pose.x - was.x),
-          y: Math.abs(y - wasY),
-          look: Math.hypot(pose.look.x - was.look.x, pose.look.y - was.look.y),
-          chinUp: Math.abs(pose.chinUp - was.chinUp),
-          hands: Math.max(
-            Math.abs(pose.hands.lead - was.hands.lead),
-            Math.abs(pose.hands.trail - was.hands.trail),
-          ),
+    if (before) {
+      frame.kids.forEach(({ spec, pose }, k) => {
+        const was = before!.kids[k].pose;
+        // Between the passes he is taken round to the other side, off stage.
+        const parked = !inFrame(pose.x) && !inFrame(was.x);
+        const rates = {
+          x: parked ? 0 : Math.abs(pose.x - was.x) * FPS,
+          acting:
+            Math.max(
+              Math.abs(pose.back - was.back),
+              Math.abs(pose.reach - was.reach),
+              Math.abs(pose.laugh - was.laugh),
+            ) * FPS,
         };
-        (Object.keys(steps) as (keyof typeof steps)[]).forEach((part) => {
-          const rate = steps[part] * FPS;
-          worst[part] = Math.max(worst[part], rate);
-          if (rate > LIMITS[part]) {
-            fail(enter, t, `${spec.id} ${part} moves at ${rate.toFixed(0)}/s`);
+        (Object.keys(rates) as (keyof typeof rates)[]).forEach((part) => {
+          worst[part] = Math.max(worst[part], rates[part]);
+          if (rates[part] > LIMITS[part]) {
+            fail(enter, t, `${spec.id} ${part} at ${rates[part].toFixed(0)}/s`);
           }
         });
-      }
-    });
-
-    if (anyoneSeen) {
-      if (seenAt !== null) {
-        worst.empty = Math.max(worst.empty, t - seenAt);
-        if (t - seenAt > EMPTY + 1 / FPS) {
-          fail(enter, t, `nobody was in sight for ${(t - seenAt).toFixed(2)}s`);
-        }
-      }
-      seenAt = t;
-    }
-
-    const { across, down, turned, typing } = frame.jeff;
-    if (before) {
-      const rate =
+      });
+      const glance =
         Math.hypot(
-          across - before.jeff.across,
-          down - before.jeff.down,
-          turned - before.jeff.turned,
+          frame.jeff.across - before.jeff.across,
+          frame.jeff.down - before.jeff.down,
         ) * FPS;
-      worst.glance = Math.max(worst.glance, rate);
-      if (rate > LIMITS.glance) fail(enter, t, "Jeff's eyes jump");
+      worst.glance = Math.max(worst.glance, glance);
+      if (glance > LIMITS.glance) fail(enter, t, "Jeff's eyes jump");
     }
-    if ((i === 0 || t === duration) && (across || down || turned || !typing)) {
+
+    const { across, down, typing } = frame.jeff;
+    if ((i === 0 || t === DURATION) && (across || down || !typing)) {
       fail(enter, t, "Jeff is not back at work");
     }
+    if (seen.length && typing) fail(enter, t, "Jeff types through it");
     before = frame;
   }
 
-  Object.entries(upright).forEach(([id, sides]) => {
-    worst.upright = Math.min(worst.upright, sides.before, sides.after);
-    console.log(
-      `${enter} ${id} upright in sight: ${sides.before.toFixed(2)}s before Jeff, ${sides.after.toFixed(2)}s after`,
-    );
-    if (Math.min(sides.before, sides.after) < UPRIGHT) {
-      fail(enter, 0, `${id} is not upright for ${UPRIGHT}s each side`);
+  if (passes.length !== 2 || passes[0] !== out || passes[1] !== -out) {
+    fail(enter, 0, `the passes run ${passes.join(", ")}`);
+  }
+  const beat = lulls.filter(({ from, until }) => until - from > EMPTY);
+  lulls.forEach(({ from, until }) => {
+    const long = until - from;
+    if (long > EMPTY && (long < BEAT[0] || long > BEAT[1])) {
+      fail(enter, from, `the room is empty for ${long.toFixed(2)}s`);
     }
   });
-  if (!stopped) fail(enter, 0, "nobody stops by Jeff");
-  const want = PEEK_X[enter === "left" ? "right" : "left"];
-  const got = stops[`${enter} two`];
-  if (got === undefined || Math.abs(got - want) > 0.5) {
-    fail(enter, 0, `the toddler stops at ${got}, not ${want}`);
-  }
+  if (beat.length !== 1) fail(enter, 0, `${beat.length} beats, not one`);
+  console.log(
+    enter,
+    "beat",
+    beat.map(({ from, until }) => `${from.toFixed(2)} to ${until.toFixed(2)}s`),
+  );
 });
 
-console.log("duration", DURATION);
+if (DURATION < LENGTH[0] || DURATION > LENGTH[1]) {
+  failures.push(`the scene is ${DURATION.toFixed(2)}s long`);
+}
+console.log("duration", DURATION.toFixed(2));
 console.log("worst", worst);
-console.log("stops", stops);
 if (failures.length) {
   console.error(failures.slice(0, 20).join("\n"));
   console.error(`${failures.length} failures`);

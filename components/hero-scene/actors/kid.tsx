@@ -6,7 +6,7 @@ import type { KidAttributes, KidSpec } from "./kid-rig";
 // Jeff's own variables.
 
 /** His shirt runs on well past the desk; the slot clips it there. */
-const TORSO = 150;
+const TORSO = 190;
 
 type KidProps = {
   spec: KidSpec;
@@ -19,50 +19,66 @@ type ArmProps = {
   at: KidAttributes;
 };
 
+// An arm hangs from the shoulder it is drawn at: a short sleeve with the
+// arm coming out of it, bent at the elbow, and a fist.
 function Arm({ rig, spec, at }: ArmProps) {
   const { arm, hand } = at.figure;
   const w = arm.width;
-  const sleeve = arm.upper * 0.55;
+  const cuff = arm.upper * 0.44;
   return (
     <g data-rig={`arm${rig}`} transform={at.transform[`arm${rig}`]}>
-      <g data-rig={`fore${rig}`} transform={at.transform[`fore${rig}`]}>
-        <path
-          d={`M${-w + 1} 0H${w - 1}L${w - 2.5} ${arm.fore}H${-w + 2.5}Z`}
-          fill="var(--hero-skin)"
-        />
-        <circle cy={arm.fore + hand * 0.5} r={hand} fill="var(--hero-skin)" />
-        <circle r={w - 1} fill="var(--hero-skin)" />
+      <g strokeLinecap="round" stroke="var(--hero-skin)">
+        <g data-rig={`fore${rig}`} transform={at.transform[`fore${rig}`]}>
+          <path d={`M0 0V${arm.fore}`} strokeWidth={w - 3} />
+          <circle
+            cy={arm.fore + hand * 0.45}
+            r={hand}
+            fill="var(--hero-skin)"
+            stroke="none"
+          />
+        </g>
+        <path d={`M0 ${cuff - 4}V${arm.upper}`} strokeWidth={w} />
       </g>
       <path
-        d={`M${-w} 0H${w}L${w - 0.5} ${arm.upper}H${-w + 0.5}Z`}
-        fill="var(--hero-skin)"
-      />
-      <path
-        d={`M${-w - 1} 0H${w + 1}L${w + 0.5} ${sleeve}H${-w - 0.5}Z`}
+        d={`M${-w / 2 - 2.5} 0L${-w / 2 - 4} ${cuff}H${w / 2 + 4}L${w / 2 + 2.5} 0Z`}
         fill={spec.top}
       />
-      <circle r={w + 1} fill={spec.top} />
+      <circle r={w / 2 + 2.5} fill={spec.top} />
+      <g style={{ mixBlendMode: "multiply" }} opacity="0.35">
+        <path
+          d={`M${-w / 2 - 4} ${cuff}H${w / 2 + 4}L${w / 2 + 3.6} ${cuff - 4}H${-w / 2 - 3.6}Z`}
+          fill={spec.top}
+        />
+      </g>
     </g>
   );
 }
 
 export function Kid({ spec, at }: KidProps) {
   const t = at.transform;
-  const { chest: s } = at.figure;
+  const { shoulder: s, neck, grown } = at.figure;
+  // Half the width of his neck, and how far down his shoulders slope.
+  const k = 8 + 3 * grown;
+  const drop = s * 0.3 + 3;
   return (
     <g data-rig="body" transform={t.body}>
-      <Arm rig="Trail" spec={spec} at={at} />
-      <path d="M-8 -12H8L9 4H-9Z" fill="var(--hero-skin)" />
+      <Arm rig="Lead" spec={spec} at={at} />
+      {/* His T-shirt: a round collar, shoulders that slope away from it,
+          the far one narrower, and a chest that is fuller in front. */}
+      <path
+        d={`M${-k - 2} -2C${-k + 2} 6 ${k - 2} 6 ${k + 2} -2C${s * 0.5} 0 ${s * 0.8} ${drop * 0.4} ${s * 0.86} ${drop + 3}C${s * 0.96} ${drop + 26} ${s * 0.84} 70 ${s * 0.8} ${TORSO}H${-s * 0.8}C${-s * 0.84} 70 ${-s * 1.04} ${drop + 30} ${-s} ${drop + 4}C${-s} ${drop * 0.3} ${-s * 0.55} 0 ${-k - 2} -2Z`}
+        fill={spec.top}
+      />
+      <path
+        d={`M${-k} ${-neck - 8}H${k}V1C${k - 4} 6 ${-k + 4} 6 ${-k} 1Z`}
+        fill="var(--hero-skin)"
+      />
       <g style={{ mixBlendMode: "multiply" }} opacity="0.5">
         <path
-          d="M-8 -10H8L8.5 -1C3 3 -4 2 -8.5 -4Z"
+          d={`M${-k} ${-neck - 8}H${k}V${-neck + 3}C${k * 0.4} ${-neck + 8} ${-k * 0.5} ${-neck + 7} ${-k} ${-neck + 1}Z`}
           fill="var(--hero-skin-shade)"
         />
       </g>
-      <path
-        d={`M-10 -3C-4 5 4 5 10 -3C${s * 0.55} -3 ${s - 3} 0 ${s} 11L${s - 2} ${TORSO}H${-s + 2}L${-s} 11C${-s + 3} 0 ${-s * 0.55} -3 -10 -3Z`}
-        fill={spec.top}
-      />
       <g data-rig="head" transform={t.head}>
         {/* The ear on the side he is running away from. */}
         <path
@@ -101,7 +117,11 @@ export function Kid({ spec, at }: KidProps) {
             <circle cx="-12.5" cy="3" r="2.9" fill="var(--hero-eye)" />
             <circle cx="12.5" cy="3" r="2.9" fill="var(--hero-eye)" />
           </g>
-          <g style={{ mixBlendMode: "multiply" }}>
+          <g
+            data-rig="mouth"
+            transform={t.mouth}
+            style={{ mixBlendMode: "multiply" }}
+          >
             <path
               d="M-8.5 13.500C-3 15 3 15 8.5 13.500C8 20 4 23.5 0 23.500C-4 23.5 -8 20 -8.5 13.500Z"
               fill="var(--hero-skin-shade)"
@@ -109,7 +129,7 @@ export function Kid({ spec, at }: KidProps) {
           </g>
         </g>
       </g>
-      <Arm rig="Lead" spec={spec} at={at} />
+      <Arm rig="Trail" spec={spec} at={at} />
     </g>
   );
 }
