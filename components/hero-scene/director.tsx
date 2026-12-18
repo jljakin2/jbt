@@ -41,7 +41,7 @@ export function Director({
   vignettes = VIGNETTES,
   timing: givenTiming = TIMING,
 }: DirectorProps) {
-  const { playing } = useStage();
+  const { playing, setDirected } = useStage();
   const [timing, setTiming] = useState(givenTiming);
   const [onStage, setOnStage] = useState<{ Scene: Scene } | "loading" | null>(
     null,
@@ -77,6 +77,12 @@ export function Director({
       if (wait.current !== null) wait.current -= performance.now() - started;
     };
   }, [playing, onStage, timing, putOn]);
+
+  const showing = onStage !== null && onStage !== "loading";
+  useEffect(() => {
+    setDirected(showing);
+    return () => setDirected(false);
+  }, [showing, setDirected]);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") return;

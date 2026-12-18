@@ -1,0 +1,69 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { poseJeff, restJeff, type JeffPose } from "./jeff";
+import { useStage } from "./stage";
+
+/** Milliseconds, each wait drawn at random between its two ends. */
+const TYPING = [5_000, 15_000];
+const BREAK = [1_500, 3_000];
+
+// The small breaks he takes from typing. `toCup` is 1 for the side of the
+// desk the mug is on and -1 for the other.
+const BREAKS: ((toCup: number) => JeffPose)[] = [
+  // Up and away to one side, thinking.
+  () => ({ gaze: { x: -4.6, y: -2.4 }, tilt: -5, lift: 1 }),
+  // The other way, with less of a tilt.
+  () => ({ gaze: { x: 4.6, y: -2.2 }, tilt: 3.6, lift: 1 }),
+  // A look at the coffee.
+  (toCup) => ({ gaze: { x: 6 * toCup, y: 3 }, tilt: 3 * toCup }),
+  // Sits up and looks straight over the screen.
+  () => ({ gaze: { x: 0.5, y: -2 }, lift: 2.6 }),
+  // Head down, reading back what he just wrote.
+  () => ({ gaze: { x: -2, y: 3 }, tilt: 2, lift: -1.6 }),
+];
+
+const between = ([min, max]: number[]) => min + Math.random() * (max - min);
+
+// Jeff's own life between vignettes: he types for a while, stops to think,
+// and goes back to it. It costs one timer, and it stands down whenever the
+// stage is not playing or a vignette has him.
+export function JeffIdle() {
+  const { frame, playing, directed, mug } = useStage();
+  const last = useRef(-1);
+  const cupSide = useRef(mug.side);
+  cupSide.current = mug.side;
+
+  useEffect(() => {
+    if (!frame || !playing || directed) return;
+
+    let timer: number;
+    const type = () => {
+      restJeff(frame);
+      delete frame.dataset.jeff;
+      timer = window.setTimeout(think, between(TYPING));
+    };
+    const think = () => {
+      // Any break but the one he took last.
+      const pick = Math.floor(Math.random() * (BREAKS.length - 1));
+      last.current = pick >= last.current ? pick + 1 : pick;
+      frame.dataset.jeff = "break";
+      poseJeff(frame, {
+        tilt: 0,
+        lift: 0,
+        ...BREAKS[last.current](cupSide.current === "right" ? 1 : -1),
+        typing: false,
+      });
+      timer = window.setTimeout(type, between(BREAK));
+    };
+    type();
+
+    return () => {
+      window.clearTimeout(timer);
+      restJeff(frame);
+      delete frame.dataset.jeff;
+    };
+  }, [frame, playing, directed]);
+
+  return null;
+}

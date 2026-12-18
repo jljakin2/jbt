@@ -52,31 +52,39 @@
 @media (prefers-reduced-motion: reduce) {
   .stage * {
     animation: none !important;
+    transition: none !important;
   }
 }
 
 /* Idle life. Durations are deliberately unrelated to each other so the scene
    never visibly loops. */
 .stage[data-stage]
-  :is(.forearmLeft, .forearmRight, .eyes, .steamSway, .steamRise) {
+  :is(
+    .forearmLeft,
+    .forearmRight,
+    .eyes,
+    .eyeScan,
+    .headSway,
+    .steamSway,
+    .steamRise
+  ) {
   transform-box: fill-box;
   animation-iteration-count: infinite;
 }
 
-/* Each forearm pivots on the elbow it rests on the desk, so a keystroke
-   lifts the wrist end, which is hidden behind the laptop. */
+/* Each arm, sleeve and all, pivots on the wrist it rests behind the laptop,
+   so a keystroke shows as the elbow lifting off the desk. */
 .stage[data-stage] .forearmLeft {
-  transform-origin: 0% 100%;
+  transform-origin: 100% 100%;
   animation-name: type-left;
-  animation-duration: 5.3s;
-  animation-delay: 1.4s;
+  animation-duration: 7.3s;
   animation-timing-function: ease-in-out;
 }
 
 .stage[data-stage] .forearmRight {
-  transform-origin: 100% 100%;
+  transform-origin: 0% 100%;
   animation-name: type-right;
-  animation-duration: 6.7s;
+  animation-duration: 8.9s;
   animation-timing-function: ease-in-out;
 }
 
@@ -85,6 +93,53 @@
   animation-name: blink;
   animation-duration: 11.3s;
   animation-timing-function: ease-in-out;
+}
+
+/* His eyes follow what he types along the line and jump back for the next,
+   and his head is never quite still. Both are a pixel or two. */
+.stage[data-stage] .eyeScan {
+  animation-name: eye-scan;
+  animation-duration: 9.7s;
+  animation-timing-function: ease-in-out;
+}
+
+.stage[data-stage] .headSway {
+  transform-box: view-box;
+  transform-origin: 246px 158px;
+  animation-name: head-sway;
+  animation-duration: 13.7s;
+  animation-timing-function: ease-in-out;
+}
+
+/* Where Jeff looks and how he holds his head, beyond the loops above. The
+   stage sets these from an idle break or for a vignette; see jeff.ts. A break
+   eases in and out, and a vignette moves him frame by frame itself. */
+.eyes {
+  translate: var(--jeff-gaze-x, 0px) var(--jeff-gaze-y, 0px);
+  transition: translate 520ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.head {
+  transform-box: view-box;
+  transform-origin: 246px 158px;
+  rotate: var(--jeff-tilt, 0deg);
+  translate: 0 var(--jeff-lift, 0px);
+  transition:
+    rotate 620ms cubic-bezier(0.77, 0, 0.175, 1),
+    translate 620ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.stage[data-jeff="break"] .eyes {
+  transition-duration: 380ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.stage[data-jeff="directed"] :is(.eyes, .head) {
+  transition: none;
+}
+
+.stage[data-jeff-typing="paused"] :is(.forearmLeft, .forearmRight, .eyeScan) {
+  animation-play-state: paused;
 }
 
 .stage[data-stage] .steamSway {
@@ -101,83 +156,212 @@
   animation-timing-function: linear;
 }
 
+/* Typing is bursts of quick keystrokes with rests between, and the two hands
+   keep different time. Generated: a burst is a run of taps 0.2 to 0.34s
+   apart, each one a lift of 2.5, 3.5 or 4.5 degrees and back. */
 @keyframes type-left {
   0%,
-  27%,
-  46%,
-  58%,
+  2.47%,
+  32.62%,
+  35.34%,
+  52.53%,
+  57.26%,
+  90.73%,
   100% {
     transform: rotate(0deg);
   }
-  3% {
-    transform: rotate(-3.2deg);
+  3.36%,
+  5.07%,
+  7.91%,
+  9.63%,
+  11.9%,
+  13.61%,
+  16.22%,
+  17.93%,
+  19.66%,
+  21.37%,
+  24.14%,
+  25.85%,
+  26.95%,
+  28.67%,
+  36.23%,
+  37.95%,
+  39.15%,
+  40.86%,
+  42%,
+  43.71%,
+  46.56%,
+  48.27%,
+  58.15%,
+  59.86%,
+  60.99%,
+  62.7%,
+  63.81%,
+  65.53%,
+  67.11%,
+  68.82%,
+  70.89%,
+  72.6%,
+  74.7%,
+  76.41%,
+  77.64%,
+  79.35%,
+  81.09%,
+  82.8%,
+  84.91%,
+  86.63% {
+    transform: rotate(0.6deg);
   }
-  6% {
-    transform: rotate(-0.5deg);
+  12.66%,
+  16.97%,
+  20.41%,
+  42.75%,
+  47.31%,
+  81.85% {
+    transform: rotate(2.5deg);
   }
-  9% {
-    transform: rotate(-2.7deg);
+  4.11%,
+  24.9%,
+  36.99%,
+  61.74%,
+  64.57%,
+  67.86%,
+  71.64%,
+  75.45%,
+  78.39%,
+  85.67% {
+    transform: rotate(3.5deg);
   }
-  12% {
-    transform: rotate(0deg);
-  }
-  17% {
-    transform: rotate(-3.5deg);
-  }
-  20% {
-    transform: rotate(-0.8deg);
-  }
-  23% {
-    transform: rotate(-3deg);
-  }
-  49% {
-    transform: rotate(-3.2deg);
-  }
-  52% {
-    transform: rotate(-0.3deg);
-  }
-  55% {
-    transform: rotate(-2.4deg);
+  8.67%,
+  27.71%,
+  39.9%,
+  58.9% {
+    transform: rotate(4.5deg);
   }
 }
 
 @keyframes type-right {
   0%,
-  8%,
+  16.99%,
   20%,
-  31%,
-  37%,
-  62%,
-  80%,
+  47.5%,
+  54.83%,
+  66.37%,
+  71.69%,
+  95.45%,
   100% {
     transform: rotate(0deg);
   }
-  11% {
-    transform: rotate(3deg);
+  0.51%,
+  1.91%,
+  4.11%,
+  5.52%,
+  7.07%,
+  8.48%,
+  9.61%,
+  11.01%,
+  12.85%,
+  14.25%,
+  20.73%,
+  22.13%,
+  23.2%,
+  24.61%,
+  26.38%,
+  27.79%,
+  30.15%,
+  31.55%,
+  33.38%,
+  34.78%,
+  35.72%,
+  37.12%,
+  39.35%,
+  40.75%,
+  42.82%,
+  44.22%,
+  55.56%,
+  56.97%,
+  58.63%,
+  60.03%,
+  61.66%,
+  63.06%,
+  72.42%,
+  73.82%,
+  75.3%,
+  76.71%,
+  78.66%,
+  80.07%,
+  82.1%,
+  83.51%,
+  84.4%,
+  85.8%,
+  87.27%,
+  88.68%,
+  90.13%,
+  91.53% {
+    transform: rotate(-0.6deg);
   }
-  14% {
-    transform: rotate(0.5deg);
+  23.82%,
+  33.99%,
+  39.97%,
+  62.28%,
+  75.92%,
+  85.01%,
+  90.75% {
+    transform: rotate(-2.5deg);
   }
-  17% {
-    transform: rotate(3.2deg);
+  7.69%,
+  13.47%,
+  21.35%,
+  30.77%,
+  36.34%,
+  43.44%,
+  56.18%,
+  59.24%,
+  73.03%,
+  79.28%,
+  82.72%,
+  87.89% {
+    transform: rotate(-3.5deg);
   }
-  34% {
-    transform: rotate(2.7deg);
+  1.12%,
+  4.73%,
+  10.23%,
+  27% {
+    transform: rotate(-4.5deg);
   }
-  65% {
-    transform: rotate(3.5deg);
+}
+
+/* Two lines read across, the second shorter, then a look at one spot. */
+@keyframes eye-scan {
+  0%,
+  78%,
+  100% {
+    transform: translateX(-2px);
   }
-  68% {
-    transform: rotate(0.8deg);
+  30% {
+    transform: translateX(2.6px);
+  }
+  33% {
+    transform: translateX(-2.2px);
+  }
+  56% {
+    transform: translateX(1.4px);
+  }
+  59% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes head-sway {
+  0%,
+  100% {
+    transform: rotate(-0.8deg);
+  }
+  42% {
+    transform: rotate(0.9deg);
   }
   71% {
-    transform: rotate(2.7deg);
-  }
-  74% {
-    transform: rotate(0.5deg);
-  }
-  77% {
-    transform: rotate(3deg);
+    transform: rotate(-0.2deg);
   }
 }
 

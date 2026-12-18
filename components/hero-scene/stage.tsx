@@ -11,6 +11,7 @@ import {
 import { createPortal } from "react-dom";
 import { EDGE_FADE, STAGE, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
+import { poseJeff, restJeff, type JeffPose } from "./jeff";
 
 type StageProps = {
   label: string;
@@ -36,6 +37,14 @@ type StageState = {
   reducedMotion: boolean;
   mug: MugState;
   setMug: (change: Partial<MugState>) => void;
+  /** True while a vignette is on: Jeff takes no breaks of his own. */
+  directed: boolean;
+  setDirected: (directed: boolean) => void;
+  /**
+   * For a vignette to move Jeff while it is on: his gaze, his head and
+   * whether he types. He goes back to work by himself when it ends.
+   */
+  directJeff: (pose: JeffPose) => void;
 };
 
 const StageContext = createContext<StageState | null>(null);
@@ -59,6 +68,13 @@ export function Stage({ label, children }: StageProps) {
     design: 0,
     fresh: false,
   });
+  const [directed, setDirected] = useState(false);
+  const directJeff = useCallback(
+    (pose: JeffPose) => {
+      if (frame) poseJeff(frame, pose);
+    },
+    [frame],
+  );
   const setMug = useCallback(
     (change: Partial<MugState>) => setMugState((m) => ({ ...m, ...change })),
     [],
@@ -92,9 +108,29 @@ export function Stage({ label, children }: StageProps) {
     };
   }, [frame]);
 
+  // While a vignette has Jeff it moves him frame by frame, so his own eased
+  // moves are off; when it lets go he is put back exactly as he was.
+  useEffect(() => {
+    if (!frame || !directed) return;
+    frame.dataset.jeff = "directed";
+    return () => {
+      restJeff(frame);
+      delete frame.dataset.jeff;
+    };
+  }, [frame, directed]);
+
   const stage = useMemo(
-    () => ({ frame, playing, reducedMotion, mug, setMug }),
-    [frame, playing, reducedMotion, mug, setMug],
+    () => ({
+      frame,
+      playing,
+      reducedMotion,
+      mug,
+      setMug,
+      directed,
+      setDirected,
+      directJeff,
+    }),
+    [frame, playing, reducedMotion, mug, setMug, directed, directJeff],
   );
 
   return (
