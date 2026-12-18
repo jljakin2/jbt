@@ -1,0 +1,174 @@
+// Samples the whole swap, both ways round, and fails if her arm or the mug
+// ever does something an arm or a mug cannot. Run it with:
+//   npx esbuild components/hero-scene/vignettes/coffee-swap/timeline.check.ts --bundle --platform=node | node
+import {
+  ARM,
+  FIST,
+  HAIR_TOP,
+  HEAD_SCALE,
+  rotate,
+  shoulderOf,
+} from "../../actors/wife-rig";
+import { EDGE_FADE, MUG, STAGE, type Side } from "../../geometry";
+import { CUES, DURATION, OFFSTAGE, poseAt, stageX } from "./timeline";
+
+const FPS = 240;
+/** Shoulder to the middle of the fist with the arm straight. */
+const REACH = ARM.upper + ARM.fore + FIST;
+/** Half the width of the mug's body, which is as wide as its rim. */
+const MUG_HALF_WIDTH = 40.2136 / 2;
+const FACE_HALF_WIDTH = 31 * HEAD_SCALE;
+/** Stretches of each run where she stands still at the desk. */
+const HOLDS: [number, number][] = [
+  [1.85, 2.05],
+  [5.3 + 1.9, 5.3 + 2.75],
+  [5.3 + 3.3, 5.3 + 3.9],
+];
+
+const worst = {
+  reachError: 0,
+  spanMax: 0,
+  spanMin: Infinity,
+  restSpan: Infinity,
+  elbowMin: Infinity,
+  elbowMax: -Infinity,
+  handover: 0,
+  fistStep: 0,
+  elbowStep: 0,
+  faceInset: Infinity,
+  headroom: Infinity,
+};
+const failures: string[] = [];
+
+function joints(from: Side, t: number) {
+  const pose = poseAt(t, from);
+  const { root, arm } = pose;
+  const shoulder = shoulderOf(root);
+  const upperAngle = root.lean + arm.upper;
+  const u = rotate({ x: 0, y: ARM.upper }, upperAngle);
+  const f = rotate({ x: 0, y: ARM.fore + FIST }, upperAngle + arm.fore);
+  const elbow = { x: shoulder.x + u.x, y: shoulder.y + u.y };
+  const fist = { x: elbow.x + f.x, y: elbow.y + f.y };
+  return { pose, shoulder, elbow, fist };
+}
+
+const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.hypot(a.x - b.x, a.y - b.y);
+
+(["right", "left"] as Side[]).forEach((from) => {
+  let before: ReturnType<typeof joints> | null = null;
+  for (let i = 0; i <= DURATION * FPS; i++) {
+    const t = i / FPS;
+    const now = joints(from, t);
+    const { pose, shoulder, elbow, fist } = now;
+
+    // Forward kinematics from the solved angles must land on the target. The
+    // arm is always drawn at its full length, so a target it cannot reach, or
+    // one that folds it flat, would show as the fist missing it. The held mug
+    // is drawn from the target, so the same number is how far its handle is
+    // from her fist.
+    worst.reachError = Math.max(worst.reachError, dist(fist, pose.fist));
+    const span = dist(shoulder, pose.fist) / REACH;
+    worst.spanMax = Math.max(worst.spanMax, span);
+    worst.spanMin = Math.min(worst.spanMin, span);
+    const [restFrom, restTo] = HOLDS[2];
+    if (t >= restFrom + 0.1 && t <= restTo - 0.2)
+      worst.restSpan = Math.min(worst.restSpan, span);
+    worst.elbowMin = Math.min(worst.elbowMin, pose.arm.fore);
+    worst.elbowMax = Math.max(worst.elbowMax, pose.arm.fore);
+    worst.headroom = Math.min(
+      worst.headroom,
+      pose.root.y + pose.head.y - HAIR_TOP * HEAD_SCALE,
+    );
+
+    if (pose.holding && pose.grip < 0.999)
+      failures.push(`${from} ${t}: holding with an open hand`);
+
+    // No part of an empty fist goes above the rim while it is over the cup.
+    // Whenever she is not holding it, the cup is on the desk on her side.
+    if (
+      !pose.holding &&
+      Math.abs(pose.fist.x - MUG.cx) <= MUG_HALF_WIDTH + FIST &&
+      pose.fist.y - FIST < MUG.top
+    )
+      failures.push(`${from} ${t}: empty hand over the rim`);
+
+    if (before) {
+      if (before.pose.side === pose.side) {
+        worst.fistStep = Math.max(worst.fistStep, dist(fist, before.fist));
+        worst.elbowStep = Math.max(worst.elbowStep, dist(elbow, before.elbow));
+      } else {
+        // She changes sides only while out of the picture.
+        [before, now].forEach(({ pose: p }) => {
+          const nearEdge = stageX(p.root.x - 76, p.side);
+          if (nearEdge > 0 && nearEdge < STAGE.width)
+            failures.push(`${from} ${t}: changed sides in view`);
+        });
+      }
+    }
+    before = now;
+
+    if (HOLDS.some(([a, b]) => t >= a && t <= b)) {
+      const head = rotate(pose.head, pose.root.lean);
+      const centre = stageX(pose.root.x + head.x, pose.side);
+      const inset = Math.min(
+        centre - FACE_HALF_WIDTH - EDGE_FADE,
+        STAGE.width - EDGE_FADE - (centre + FACE_HALF_WIDTH),
+      );
+      worst.faceInset = Math.min(worst.faceInset, inset);
+    }
+  }
+
+  // At each handover the held mug must be exactly where the desk draws it.
+  [CUES.pickUp, CUES.setDown].forEach((t) => {
+    const { pose } = joints(from, t);
+    worst.handover = Math.max(worst.handover, dist(pose.fist, MUG.handle));
+  });
+
+  // She starts and ends out of the picture.
+  [...OFFSTAGE, DURATION].forEach((t) => {
+    const { root, side } = poseAt(t, from);
+    const nearEdge = stageX(root.x - 76, side);
+    if (nearEdge > 0 && nearEdge < STAGE.width)
+      failures.push(`${from} ${t}: still in the picture`);
+  });
+});
+
+const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
+  [
+    "reachError",
+    "fist, and the held mug's handle, to its target (units)",
+    (v) => v < 0.01,
+  ],
+  ["spanMax", "shoulder to fist, most (of the arm's length)", (v) => v < 0.99],
+  ["spanMin", "shoulder to fist, least (of the arm's length)", (v) => v > 0.4],
+  [
+    "restSpan",
+    "shoulder to fist with her arm at her side after the set-down",
+    (v) => v >= 0.9,
+  ],
+  ["elbowMin", "elbow bend, most (deg)", (v) => v > -150],
+  ["elbowMax", "elbow bend, least (deg)", (v) => v < -5],
+  [
+    "handover",
+    "mug off its resting place at a handover (units)",
+    (v) => v < 0.01,
+  ],
+  ["fistStep", `fist travel per 1/${FPS}s (units)`, (v) => v < 1.5],
+  ["elbowStep", `elbow travel per 1/${FPS}s (units)`, (v) => v < 1.5],
+  ["faceInset", "face inside the soft edge at holds (units)", (v) => v >= 0],
+  [
+    "headroom",
+    "top of her hair below the top of the frame (units)",
+    (v) => v >= 0,
+  ],
+];
+
+limits.forEach(([key, label, ok]) => {
+  const pass = ok(worst[key]);
+  if (!pass) failures.push(label);
+  console.log(`${pass ? "ok  " : "FAIL"} ${label}: ${worst[key].toFixed(3)}`);
+});
+console.log(`mug top ${MUG.top}, ${2 * (DURATION * FPS + 1)} samples`);
+failures.forEach((f) => console.log(`FAIL ${f}`));
+process.exit(failures.length ? 1 : 0);

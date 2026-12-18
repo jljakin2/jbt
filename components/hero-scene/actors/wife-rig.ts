@@ -1,0 +1,164 @@
+import { MIRROR_X, MUG, type Side } from "../geometry";
+
+// One rig, posed by numbers. Positions are blocked for the right of the desk
+// and the whole figure is mirrored for the left, so her tucked ear and the
+// arm she works with always face Jeff.
+
+/** Shoulder pivot relative to the base of her neck, then two bones. */
+export const ARM = {
+  shoulder: { x: -54, y: 26 },
+  upper: 52,
+  fore: 44,
+} as const;
+/** From her wrist to the middle of her fist, which is what holds things. */
+export const FIST = 12;
+
+export const HEAD_SCALE = 1.15;
+/** Top of her hair above the head's centre, before the head is scaled. */
+export const HAIR_TOP = 60;
+
+export type WifePose = {
+  /** Which side of the desk she is working; left is the mirrored layout. */
+  side: Side;
+  /** Base of the neck, and the lean of everything above the desk. */
+  root: { x: number; y: number; lean: number };
+  /** Head centre relative to the root. */
+  head: { x: number; y: number; tilt: number };
+  /** How far the features slide across the face to turn the gaze. */
+  look: { x: number; y: number };
+  /** 0 is eyes open, 1 is shut. Only a blink closes them. */
+  lid: number;
+  smile: number;
+  /** Joint rotations in degrees, each relative to its parent. */
+  arm: { upper: number; fore: number };
+  /** Where the middle of her fist was asked to be, before the arm was solved. */
+  fist: { x: number; y: number };
+  /** 0 is an open hand, 1 is a fist closed on the mug's handle. */
+  grip: number;
+  holding: boolean;
+};
+
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const deg = (r: number) => (r * 180) / Math.PI;
+
+export function rotate(p: { x: number; y: number }, degrees: number) {
+  const a = rad(degrees);
+  return {
+    x: p.x * Math.cos(a) - p.y * Math.sin(a),
+    y: p.x * Math.sin(a) + p.y * Math.cos(a),
+  };
+}
+
+export function shoulderOf(root: WifePose["root"]) {
+  const s = rotate(ARM.shoulder, root.lean);
+  return { x: root.x + s.x, y: root.y + s.y };
+}
+
+// Two-bone arm from the shoulder to the fist; the hand stays in line with
+// the forearm. The elbow always bends away from her body.
+export function solveArm(
+  root: WifePose["root"],
+  fist: { x: number; y: number },
+): WifePose["arm"] {
+  const upper = ARM.upper;
+  const fore = ARM.fore + FIST;
+  const shoulder = shoulderOf(root);
+  const dx = fist.x - shoulder.x;
+  const dy = fist.y - shoulder.y;
+  const d = Math.min(Math.hypot(dx, dy), upper + fore - 0.1);
+  const bend = Math.acos(
+    (upper * upper + d * d - fore * fore) / (2 * upper * d),
+  );
+  const upperAngle = Math.atan2(-dx, dy) + bend;
+  const elbow = {
+    x: shoulder.x - upper * Math.sin(upperAngle),
+    y: shoulder.y + upper * Math.cos(upperAngle),
+  };
+  const foreAngle = Math.atan2(-(fist.x - elbow.x), fist.y - elbow.y);
+
+  return {
+    upper: deg(upperAngle) - root.lean,
+    fore: deg(foreAngle - upperAngle),
+  };
+}
+
+const n = (v: number) => String(Math.round(v * 100) / 100);
+
+export type RigAttributes = ReturnType<typeof rigAttributes>;
+
+// Closed lips: a level line at rest, which the smile bows downward and
+// widens.
+function mouthPath(smile: number) {
+  const half = 8 + 2 * smile;
+  const top = 19.4 - 0.9 + 4.7 * smile;
+  const bottom = 19.4 + 0.9 + 7.1 * smile;
+  return `M${n(-half)} 19.4C${n(-half / 3)} ${n(top)} ${n(half / 3)} ${n(top)} ${n(half)} 19.4C${n(half / 2)} ${n(bottom)} ${n(-half / 2)} ${n(bottom)} ${n(-half)} 19.4Z`;
+}
+
+/** The transform, opacity and outline of every moving part for a pose. */
+export function rigAttributes(pose: WifePose) {
+  const { root, head, look, arm, fist, grip } = pose;
+  const mirror =
+    pose.side === "left" ? `translate(${n(MIRROR_X)} 0) scale(-1 1)` : "";
+  const placed = `${mirror} translate(${n(root.x)} ${n(root.y)}) rotate(${n(root.lean)})`;
+  const headAt = `translate(${n(head.x)} ${n(head.y)}) rotate(${n(head.tilt)}) scale(${HEAD_SCALE})`;
+  // The thumb only comes out once the fingers are most of the way closed.
+  const thumbOut = Math.max(0, 2 * grip - 1);
+
+  return {
+    transform: {
+      body: placed,
+      armRoot: placed,
+      stage: mirror,
+      hairBack: headAt,
+      head: headAt,
+      // The neck keeps its base on the shoulders and its top under the chin.
+      neck: `matrix(1 0 ${n(-head.x / 60)} ${n((-20 - head.y) / 30)} 0 14)`,
+      features: `translate(${n(look.x)} ${n(look.y)})`,
+      eyes: `translate(0 -1.5) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1.5)`,
+      upper: `translate(${ARM.shoulder.x} ${ARM.shoulder.y}) rotate(${n(arm.upper)})`,
+      fore: `translate(0 ${ARM.upper}) rotate(${n(arm.fore)})`,
+      // Fingers curl by getting shorter, until they are inside the fist.
+      fingers: `translate(0 ${FIST + 3}) scale(1 ${n(1 - 0.8 * grip)}) translate(0 ${-FIST - 3})`,
+      // The thumb lies along the top of whatever she holds, however the
+      // forearm is turned, and tucks behind the palm when the hand is open.
+      thumb: `translate(0 ${FIST}) rotate(${n(-root.lean - arm.upper - arm.fore)}) translate(0 ${n(8 * (1 - thumbOut))})`,
+      // The held mug hangs upright from her fist by its handle.
+      mug: `translate(${n(fist.x - MUG.handle.x)} ${n(fist.y - MUG.handle.y)})`,
+    },
+    opacity: {
+      mug: pose.holding ? 1 : 0,
+    },
+    d: { mouth: mouthPath(pose.smile) },
+  };
+}
+
+export type RigParts = Partial<
+  Record<
+    | keyof RigAttributes["transform"]
+    | keyof RigAttributes["opacity"]
+    | keyof RigAttributes["d"],
+    Element
+  >
+>;
+
+export function collectRig(...roots: (Element | null)[]) {
+  const parts: Record<string, Element> = {};
+  roots.forEach((root) =>
+    root?.querySelectorAll("[data-rig]").forEach((el) => {
+      parts[el.getAttribute("data-rig")!] = el;
+    }),
+  );
+  return parts as RigParts;
+}
+
+export function poseRig(parts: RigParts, pose: WifePose) {
+  const { transform, opacity, d } = rigAttributes(pose);
+  (Object.keys(transform) as (keyof typeof transform)[]).forEach((part) =>
+    parts[part]?.setAttribute("transform", transform[part]),
+  );
+  (Object.keys(opacity) as (keyof typeof opacity)[]).forEach((part) =>
+    parts[part]?.setAttribute("opacity", n(opacity[part])),
+  );
+  parts.mouth?.setAttribute("d", d.mouth);
+}

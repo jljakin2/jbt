@@ -1,0 +1,251 @@
+/* The frame fills the box its parent gives it and takes its height from the
+   viewBox. Isolating it keeps the multiply layers blending inside the picture,
+   as they did when it was an image, instead of with the page behind. */
+.stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  isolation: isolate;
+
+  /* The illustration's palette, shared by everyone who walks on. */
+  --hero-ink: #18181b;
+  --hero-skin: #ffdec2;
+  --hero-skin-shade: #ffc192;
+  --hero-hair: #995802;
+  --hero-hair-light: #c97c1f;
+  --hero-eye: #48466d;
+  --hero-desk: #875a42;
+  --hero-mug: #0ea5e9;
+  --hero-coffee: #995802;
+  --hero-white: white;
+  --hero-pot: #d1d5db;
+  --hero-pale: #f7f9fa;
+  --hero-leaf: #49baac;
+  --hero-leaf-shade: #338a84;
+  --hero-laptop: #71717a;
+  --hero-laptop-base: #424242;
+  --hero-wife-skin: #fbd5b4;
+  --hero-wife-hair: #4a2b17;
+  --hero-wife-hair-light: #6b4023;
+  --hero-wife-hair-deep: #3a2010;
+  --hero-wife-top: #27272a;
+  --hero-wife-gold: #e2a93b;
+}
+
+/* Dark brown hair needs a lift to stand off the dark page. */
+:global(.dark) .stage {
+  --hero-wife-hair: #5e3a20;
+  --hero-wife-hair-light: #7e5030;
+  --hero-wife-hair-deep: #472a16;
+}
+
+/* Motion. Nothing animates until Stage marks the frame after hydration.
+   Whatever is on the stage, these two rules hold it still: while the stage is
+   paused, and always for someone who asked for reduced motion. */
+.stage[data-stage="paused"] * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    animation: none !important;
+  }
+}
+
+/* Idle life. Durations are deliberately unrelated to each other so the scene
+   never visibly loops. */
+.stage[data-stage]
+  :is(.forearmLeft, .forearmRight, .eyes, .steamSway, .steamRise) {
+  transform-box: fill-box;
+  animation-iteration-count: infinite;
+}
+
+/* Each forearm pivots on the elbow it rests on the desk, so a keystroke
+   lifts the wrist end, which is hidden behind the laptop. */
+.stage[data-stage] .forearmLeft {
+  transform-origin: 0% 100%;
+  animation-name: type-left;
+  animation-duration: 5.3s;
+  animation-delay: 1.4s;
+  animation-timing-function: ease-in-out;
+}
+
+.stage[data-stage] .forearmRight {
+  transform-origin: 100% 100%;
+  animation-name: type-right;
+  animation-duration: 6.7s;
+  animation-timing-function: ease-in-out;
+}
+
+.stage[data-stage] .eyes {
+  transform-origin: 50% 50%;
+  animation-name: blink;
+  animation-duration: 11.3s;
+  animation-timing-function: ease-in-out;
+}
+
+.stage[data-stage] .steamSway {
+  transform-origin: 50% 100%;
+  animation-name: steam-sway;
+  animation-duration: 8.3s;
+  animation-timing-function: ease-in-out;
+}
+
+.stage[data-stage] .steamRise {
+  transform-origin: 50% 100%;
+  animation-name: steam-rise;
+  animation-duration: 6.1s;
+  animation-timing-function: linear;
+}
+
+@keyframes type-left {
+  0%,
+  27%,
+  46%,
+  58%,
+  100% {
+    transform: rotate(0deg);
+  }
+  3% {
+    transform: rotate(-3.2deg);
+  }
+  6% {
+    transform: rotate(-0.5deg);
+  }
+  9% {
+    transform: rotate(-2.7deg);
+  }
+  12% {
+    transform: rotate(0deg);
+  }
+  17% {
+    transform: rotate(-3.5deg);
+  }
+  20% {
+    transform: rotate(-0.8deg);
+  }
+  23% {
+    transform: rotate(-3deg);
+  }
+  49% {
+    transform: rotate(-3.2deg);
+  }
+  52% {
+    transform: rotate(-0.3deg);
+  }
+  55% {
+    transform: rotate(-2.4deg);
+  }
+}
+
+@keyframes type-right {
+  0%,
+  8%,
+  20%,
+  31%,
+  37%,
+  62%,
+  80%,
+  100% {
+    transform: rotate(0deg);
+  }
+  11% {
+    transform: rotate(3deg);
+  }
+  14% {
+    transform: rotate(0.5deg);
+  }
+  17% {
+    transform: rotate(3.2deg);
+  }
+  34% {
+    transform: rotate(2.7deg);
+  }
+  65% {
+    transform: rotate(3.5deg);
+  }
+  68% {
+    transform: rotate(0.8deg);
+  }
+  71% {
+    transform: rotate(2.7deg);
+  }
+  74% {
+    transform: rotate(0.5deg);
+  }
+  77% {
+    transform: rotate(3deg);
+  }
+}
+
+/* One blink, then a pause, then a double. */
+@keyframes blink {
+  0%,
+  22%,
+  23.6%,
+  58%,
+  59.6%,
+  61%,
+  62.6%,
+  100% {
+    transform: scaleY(1);
+  }
+  22.8%,
+  58.8%,
+  61.8% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes steam-sway {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  35% {
+    transform: skewX(-4deg);
+  }
+  70% {
+    transform: skewX(3deg);
+  }
+}
+
+/* The wisp lifts and thins out, then a new one forms at the lid. */
+@keyframes steam-rise {
+  0%,
+  100% {
+    opacity: 0.74;
+    transform: translateY(0) scaleY(1);
+  }
+  55% {
+    opacity: 0.26;
+    transform: translateY(-5px) scaleY(1.08);
+  }
+  70% {
+    opacity: 0;
+    transform: translateY(-7px) scaleY(1.1);
+  }
+  71% {
+    opacity: 0;
+    transform: translateY(2px) scaleY(0.8);
+  }
+}
+
+/* The mug's steam leaves when the mug is picked up and comes back a moment
+   after a fresh one is set down. */
+.steamSway {
+  transition: opacity 600ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.steamGone {
+  opacity: 0;
+}
+
+/* The wings mask: actors show where it is white. */
+.maskShown {
+  stop-color: white;
+}
+
+.maskHidden {
+  stop-color: black;
+}
