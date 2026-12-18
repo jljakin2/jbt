@@ -23,7 +23,7 @@ export const MUG = {
   /** Middle of the cup's body. */
   cx: 75,
   /** Rim of the tallest cup. */
-  top: 239.6,
+  top: 250,
   /**
    * Where a hand closes on the handle: on its outer bar, so the loop still
    * shows above, below and inside the fist.
