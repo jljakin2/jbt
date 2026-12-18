@@ -206,6 +206,19 @@ export function setWings(frame: SVGSVGElement | null, fade: number) {
     ?.setAttribute("offset", String(1 - Number(edge)));
 }
 
+/**
+ * For a vignette to say which side of Jeff someone is standing behind, so
+ * the code coming off his laptop is not drawn across them.
+ */
+export function setCompany(
+  frame: SVGSVGElement | null,
+  side: Side | "both" | null,
+) {
+  if (!frame || frame.dataset.company === (side ?? undefined)) return;
+  if (side) frame.dataset.company = side;
+  else delete frame.dataset.company;
+}
+
 type SlotProps = {
   layer: "backstage" | "midstage" | "downstage";
   children: React.ReactNode;

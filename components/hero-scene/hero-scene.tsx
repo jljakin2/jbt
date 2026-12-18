@@ -39,6 +39,9 @@ const GLYPHS: {
   { shape: "brace", x: 180, color: "var(--hero-mug)", at: 5.4, slow: true },
 ];
 
+/** Where his left ends and his right begins, for the code either side. */
+const MIDDLE = 246;
+
 type HeroSceneProps = {
   className?: string;
   /** Actors behind Jeff: the far side of the room. */
@@ -236,7 +239,11 @@ export default function HeroScene({
             strokeLinejoin="round"
           >
             {GLYPHS.map(({ shape, x, color, at, slow }) => (
-              <g key={at} transform={`translate(${x} 192) scale(1.5)`}>
+              <g
+                key={at}
+                className={x < MIDDLE ? styles.codeLeft : styles.codeRight}
+                transform={`translate(${x} 192) scale(1.5)`}
+              >
                 <path
                   className={
                     slow ? `${styles.glyph} ${styles.glyphSlow}` : styles.glyph

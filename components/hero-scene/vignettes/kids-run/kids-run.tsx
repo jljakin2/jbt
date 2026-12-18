@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Kid } from "../../actors/kid";
 import {
   collectKid,
@@ -9,7 +9,7 @@ import {
   type KidParts,
 } from "../../actors/kid-rig";
 import type { Side } from "../../geometry";
-import { Slot, useStage } from "../../stage";
+import { setCompany, Slot, useStage } from "../../stage";
 import { useTimeline } from "../use-timeline";
 import { DURATION, frameAt } from "./timeline";
 
@@ -21,7 +21,7 @@ const TURN = 2;
 // The boys run through behind Jeff. They come in on the cup's side, so the
 // little one stops on the other, where he can be seen.
 export function KidsRun({ onEnd }: { onEnd: () => void }) {
-  const { mug, directJeff } = useStage();
+  const { frame, mug, directJeff } = useStage();
   const enter = useRef<Side>(mug.side).current;
   const toward = enter === "left" ? 1 : -1;
 
@@ -49,6 +49,12 @@ export function KidsRun({ onEnd }: { onEnd: () => void }) {
     },
     onEnd,
   );
+
+  // They pass behind him on both sides.
+  useEffect(() => {
+    setCompany(frame, "both");
+    return () => setCompany(frame, null);
+  }, [frame]);
 
   // Drawn back to front: the runners, then the little one in front of them.
   const offstage = frameAt(0, enter).kids;

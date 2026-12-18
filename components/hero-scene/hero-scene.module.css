@@ -178,6 +178,18 @@
   opacity: 0;
 }
 
+/* The code is in front of Jeff, so it would also be in front of anyone
+   standing behind him. It stops on the side where somebody is. */
+.codeLeft,
+.codeRight {
+  transition: opacity 200ms ease-out;
+}
+
+.stage:is([data-company="left"], [data-company="both"]) .codeLeft,
+.stage:is([data-company="right"], [data-company="both"]) .codeRight {
+  opacity: 0;
+}
+
 .stage[data-stage] .steamSway {
   transform-origin: 50% 100%;
   animation-name: steam-sway;
