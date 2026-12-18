@@ -177,14 +177,11 @@ export function rigAttributes(pose: WifePose) {
       // narrower as well, so the two are not counted twice.
       torso: `scale(${n(root.width * mix(1, 1 / TURNED_WIDTH, by))} 1)`,
       hairBack: `${headAt} rotate(${n(pose.hair)} 0 -30)`,
-      locks: `rotate(${n(1.3 * pose.hair)} 0 -20)`,
       head: headAt,
       // The neck keeps its base on the shoulders and its top under the chin.
       neck: `matrix(1 0 ${n(-head.x / 60)} ${n((-20 - head.y) / 30)} 0 14)`,
       features: `translate(${n(mix(look.x + 12 * turn, 0.35 * look.x, by))} ${n(look.y)})`,
       eyes: `translate(0 -1.5) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1.5)`,
-      strandsBack: sided,
-      strandsLock: sided,
       earShade: sided,
       upper,
       upperBehind: upper,
@@ -206,10 +203,6 @@ export function rigAttributes(pose: WifePose) {
     },
     opacity: {
       mug: pose.holding ? 1 : 0,
-      hairDeep: 1 - by,
-      strands: 1 - by,
-      strandsBack: by,
-      strandsLock: by,
       earShade: by,
       // Facing the wings it is her other ear, and its hoop, that show.
       otherEar: way < 0 ? 1 : 0,

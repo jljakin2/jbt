@@ -12,25 +12,13 @@ const TURNED_BROWS = {
   near: "M0 -10.4C3.5 -13.2 9.5 -13.2 13.5 -10.8C9.5 -11.9 3.5 -11.7 0 -10.4Z",
   far: "M19 -10.9C21.5 -13 25.5 -13 28 -11C25.5 -11.9 21.5 -11.9 19 -10.9Z",
 };
-// The lock that falls over her far shoulder as she walks hangs behind her
-// chest; this much of it shows, under her jaw and past her neck.
-const FAR_LOCK =
-  "M29 -28C41 -18 35 -4 40 8C45 22 35 31 39 44C42 56 48 62 43 75C39 85 28 87 22 80C18 72 23 60 21 50L19 8Z";
-const FAR_LOCK_SHOWING =
-  "M31 22C36 22 38 27 39 32C40 37 38 41 39 44L30 46L22 41Z";
-const NEAR_LOCK =
-  "M-22 2C-33 12 -27 26 -31 39C-35 52 -27 62 -31 74C-32 83 -26 89 -19 86C-13 82 -15 72 -14 62C-12 50 -17 40 -15 28C-14 18 -16 10 -19 6Z";
-/** Between the two sides of her hair, behind her neck. */
-export const HAIR_BEHIND_NECK = "M-13 40H13L12 74H-12Z";
-
 export const SHAPES = {
+  // One mass from her crown down her back, behind her shoulders.
   hairMass: morph(
-    "M-38 -12C-42 -48 -22 -60 2 -60C29 -60 45 -44 41 -12C42 -2 54 4 54 17C54 28 44 32 46 43C48 54 58 58 55 70C52 82 38 90 27 86C19 84 14 79 12 72L-12 72C-14 79 -19 84 -27 86C-38 90 -52 82 -55 70C-58 58 -48 54 -46 43C-44 32 -54 28 -54 17C-54 4 -39 -2 -38 -12Z",
-    "M-24 -58C-48 -54 -55 -26 -47 -3C-43 9 -59 15 -58 31C-57 44 -45 46 -48 59C-51 71 -62 74 -57 86C-52 96 -35 97 -25 90C-16 84 -10 77 -8 68L8 62L12 20L2 -42Z",
+    "M-37 -14C-41 -46 -23 -59 2 -59C28 -59 43 -45 39 -14C39 8 45 30 45 50C45 66 41 78 33 86C20 90 -20 90 -33 86C-41 78 -45 66 -45 50C-45 30 -38 8 -37 -14Z",
+    "M-20 -54C-42 -50 -49 -28 -45 -4C-44 12 -50 30 -50 50C-50 66 -46 80 -39 90C-29 96 -14 92 -8 80L8 62L12 20L2 -42Z",
     { points: 96 },
   ),
-  // Square on it is out of sight behind her neck.
-  farLock: morph(HAIR_BEHIND_NECK, FAR_LOCK, { points: 48 }),
   throat: morph("M-13 -30H13L15 0H-15Z", "M-11 -30H13L16 0H-13Z", {
     points: 24,
   }),
@@ -65,10 +53,11 @@ export const SHAPES = {
     away: mirror(TURNED_EAR),
     points: 24,
   }),
-  // One mass swept across the forehead from the tucked side.
+  // Parted on the tucked side and swept across her forehead, then down
+  // the other side of her face.
   fringe: morph(
-    "M-31 0C-37 -32 -22 -56 3 -56C28 -56 42 -40 38 -10C37 -4 35 -3 33 -4C31 -10 28 -14 23 -17C12 -23 -2 -32 -17 -33C-24 -30 -30 -16 -31 0Z",
-    "M-21 -4C-36 -6 -50 -30 -38 -48C-26 -62 8 -62 24 -52C34 -45 36 -34 32 -24C26 -30 18 -33 10 -31C-2 -28 -10 -20 -15 -10C-17 -6 -18 -4 -21 -4Z",
+    "M-31 2C-37 -30 -23 -56 3 -56C28 -56 42 -40 38 -10C37 0 36 8 34 14C33 4 31 -8 26 -15C14 -22 -2 -31 -15 -36C-23 -32 -30 -16 -31 2Z",
+    "M-21 -4C-34 -6 -46 -26 -38 -42C-28 -56 6 -58 20 -50C27 -45 31 -38 29 -29C23 -33 16 -34 10 -31C-2 -28 -10 -20 -15 -10C-17 -6 -18 -4 -21 -4Z",
     { points: 96 },
   ),
   browLeft: morph(
@@ -80,17 +69,5 @@ export const SHAPES = {
     "M20.5 -10.4C17 -13.2 11 -13.2 7.5 -10.6C11 -11.7 17 -11.7 20.5 -10.4Z",
     TURNED_BROWS.far,
     { away: mirror(TURNED_BROWS.near), points: 24 },
-  ),
-  // What falls in front of her: a lock over the far shoulder and one inside
-  // the near shoulder, clear of the arm.
-  lockRight: morph(
-    "M30 -10C35 2 29 13 33 24C37 35 29 43 31 53C33 63 28 73 21 81C30 90 48 88 55 72C58 60 48 54 46 43C44 32 54 28 54 17C54 4 42 -2 41 -12C38 -22 32 -18 30 -10Z",
-    FAR_LOCK_SHOWING,
-    { away: mirror(NEAR_LOCK) },
-  ),
-  lockLeft: morph(
-    "M-31 34C-36 42 -30 50 -33 59C-36 68 -30 76 -24 82C-20 88 -10 84 -12 77C-18 70 -20 62 -18 54C-16 46 -20 40 -20 34Z",
-    NEAR_LOCK,
-    { away: mirror(FAR_LOCK_SHOWING) },
   ),
 };
