@@ -92,19 +92,19 @@
 }
 
 .stage[data-stage] .forearmLeft {
-  --tap: 1.6deg;
+  --tap: 1.9deg;
   transform-box: view-box;
   transform-origin: 176.25px 294px;
 }
 
 .stage[data-stage] .forearmRight {
-  --tap: 1.6deg;
+  --tap: 1.9deg;
   transform-box: view-box;
   transform-origin: 307.5px 294px;
 }
 
 .stage[data-stage] :is(.lidLeft, .lidRight) {
-  --tap: -0.14deg;
+  --tap: -0.18deg;
   transform-box: view-box;
   transform-origin: 246px 290px;
 }
