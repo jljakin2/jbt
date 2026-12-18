@@ -1,6 +1,7 @@
-// How anything other than his own loops moves Jeff. It is all written on the
-// frame: where his eyes go, how he holds his head, and whether he is typing.
-// The styles read it from there, so nothing here touches his artwork.
+// How anything other than his own loops moves Jeff: where his eyes go, how
+// he holds his head, and whether he is typing. His eyes and his head are each
+// given their own numbers to read, so a move restyles those and nothing else.
+// The styles turn the numbers into the move; see hero-scene.module.css.
 
 export type JeffPose = {
   /** How far his eyes are from the screen, in stage units. */
@@ -13,32 +14,42 @@ export type JeffPose = {
   typing?: boolean;
 };
 
-// A vignette calls this every frame with a pose that seldom changes, and each
-// write restyles the whole picture, so only what is new is written.
-function set(frame: SVGSVGElement, property: string, value: string) {
-  if (frame.style.getPropertyValue(property) !== value)
-    frame.style.setProperty(property, value);
+const parts = new WeakMap<SVGSVGElement, (SVGElement | null)[]>();
+function partsOf(frame: SVGSVGElement) {
+  if (!parts.has(frame))
+    parts.set(
+      frame,
+      ["eyes", "head"].map((part) =>
+        frame.querySelector<SVGElement>(`[data-part="${part}"]`),
+      ),
+    );
+  return parts.get(frame)!;
+}
+
+// A vignette calls this every frame with a pose that seldom changes, so only
+// what is new is written.
+function set(part: SVGElement | null, property: string, value: string) {
+  if (part && part.style.getPropertyValue(property) !== value)
+    part.style.setProperty(property, value);
 }
 
 export function poseJeff(frame: SVGSVGElement, pose: JeffPose) {
   const { gaze, tilt, lift, typing } = pose;
+  const [eyes, head] = partsOf(frame);
   if (gaze) {
-    set(frame, "--jeff-gaze-x", `${gaze.x}px`);
-    set(frame, "--jeff-gaze-y", `${gaze.y}px`);
+    set(eyes, "--jeff-gaze-x", `${gaze.x}px`);
+    set(eyes, "--jeff-gaze-y", `${gaze.y}px`);
   }
-  if (tilt !== undefined) set(frame, "--jeff-tilt", `${tilt}deg`);
-  if (lift !== undefined) set(frame, "--jeff-lift", `${-lift}px`);
+  if (tilt !== undefined) set(head, "--jeff-tilt", `${tilt}deg`);
+  if (lift !== undefined) set(head, "--jeff-lift", `${-lift}px`);
   if (typing !== undefined && typing === "jeffTyping" in frame.dataset) {
     if (typing) delete frame.dataset.jeffTyping;
     else frame.dataset.jeffTyping = "paused";
   }
 }
 
-/** Back to work, with nothing left on the frame. */
+/** Back to work, with nothing left behind. */
 export function restJeff(frame: SVGSVGElement) {
-  ["--jeff-gaze-x", "--jeff-gaze-y", "--jeff-tilt", "--jeff-lift"].forEach(
-    (property) => frame.style.removeProperty(property),
-  );
+  partsOf(frame).forEach((part) => part?.removeAttribute("style"));
   delete frame.dataset.jeffTyping;
-  if (!frame.getAttribute("style")) frame.removeAttribute("style");
 }

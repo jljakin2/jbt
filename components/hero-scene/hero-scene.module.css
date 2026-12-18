@@ -133,8 +133,9 @@
 }
 
 /* Where Jeff looks and how he holds his head, beyond the loops above. The
-   stage sets these from an idle break or for a vignette; see jeff.ts. A break
-   eases in and out, and a vignette moves him frame by frame itself. */
+   stage sets these on each of the two, from an idle break or for a vignette;
+   see jeff.ts. A break eases in and out, and a vignette moves him frame by
+   frame itself. */
 .eyes {
   translate: var(--jeff-gaze-x, 0px) var(--jeff-gaze-y, 0px);
   transition: translate 520ms cubic-bezier(0.77, 0, 0.175, 1);
