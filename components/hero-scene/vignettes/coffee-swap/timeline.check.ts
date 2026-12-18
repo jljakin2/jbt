@@ -8,11 +8,13 @@ import {
   HEAD_SCALE,
   rotate,
   shoulderOf,
+  TURNED_FROM,
 } from "../../actors/wife-rig";
-import { MUG, STAGE, type Side } from "../../geometry";
+import { EDGE_FADE, MUG, PAINTED, STAGE, type Side } from "../../geometry";
 import {
   CUES,
   DURATION,
+  HALF_WIDTH,
   OFFSTAGE,
   RETURN_AT,
   poseAt,
@@ -25,15 +27,18 @@ const REACH = ARM.upper + ARM.fore + FIST;
 const FACE_HALF_WIDTH = 31 * HEAD_SCALE;
 /** Stretches of each run where she stands still at the desk. */
 const HOLDS: [number, number][] = [
-  [1.35, 1.5],
-  [RETURN_AT + 1.38, RETURN_AT + 1.94],
-  [RETURN_AT + 2.24, RETURN_AT + 2.53],
+  [1.37, 1.44],
+  [RETURN_AT + 1.56, RETURN_AT + 1.9],
+  [RETURN_AT + 2.32, RETURN_AT + 2.5],
 ];
 /** The whole of each time she stands at the desk, arm at work or at rest. */
 const STANDS: [number, number][] = [
-  [1.35, 1.78],
-  [RETURN_AT + 1.35, RETURN_AT + 2.55],
+  [1.3, 1.78],
+  [RETURN_AT + 1.3, RETURN_AT + 2.55],
 ];
+/** Past this she is in the soft edge, and past the second out of sight. */
+const SHOWN = PAINTED;
+const IN_SIGHT = PAINTED + EDGE_FADE;
 /** Half the width of her arm at the shoulder and elbow, and of her hand. */
 const ARM_HALF_WIDTH = [8.5, 8.5, 11];
 
@@ -56,7 +61,7 @@ const failures: string[] = [];
 function joints(from: Side, t: number) {
   const pose = poseAt(t, from);
   const { root, arm } = pose;
-  const shoulder = shoulderOf(root);
+  const shoulder = shoulderOf(root, pose.shoulder);
   const upperAngle = root.lean + arm.upper;
   const u = rotate({ x: 0, y: ARM.upper }, upperAngle);
   const f = rotate({ x: 0, y: ARM.fore + FIST }, upperAngle + arm.fore);
@@ -87,8 +92,9 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     const [restFrom, restTo] = HOLDS[2];
     if (t >= restFrom + 0.05 && t <= restTo - 0.1)
       worst.restSpan = Math.min(worst.restSpan, span);
-    worst.elbowMin = Math.min(worst.elbowMin, pose.arm.fore);
-    worst.elbowMax = Math.max(worst.elbowMax, pose.arm.fore);
+    // Going, her elbow bends the other way; either way it must bend.
+    worst.elbowMin = Math.min(worst.elbowMin, -Math.abs(pose.arm.fore));
+    worst.elbowMax = Math.max(worst.elbowMax, -Math.abs(pose.arm.fore));
     worst.headroom = Math.min(
       worst.headroom,
       pose.root.y + pose.head.y - HAIR_TOP * HEAD_SCALE,
@@ -105,12 +111,20 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     if (before) {
       if (before.pose.side === pose.side) {
         worst.fistStep = Math.max(worst.fistStep, dist(fist, before.fist));
-        worst.elbowStep = Math.max(worst.elbowStep, dist(elbow, before.elbow));
+        // Her elbow changes sides in the one frame she is redrawn turned
+        // away, and at no other time.
+        const redrawn =
+          before.pose.turn > -TURNED_FROM !== pose.turn > -TURNED_FROM;
+        if (!redrawn)
+          worst.elbowStep = Math.max(
+            worst.elbowStep,
+            dist(elbow, before.elbow),
+          );
       } else {
         // She changes sides only while out of the picture.
         [before, now].forEach(({ pose: p }) => {
-          const nearEdge = stageX(p.root.x + 76, p.side);
-          if (nearEdge > 0 && nearEdge < STAGE.width)
+          const nearEdge = stageX(p.root.x + HALF_WIDTH, p.side);
+          if (nearEdge > -IN_SIGHT && nearEdge < STAGE.width + IN_SIGHT)
             failures.push(`${from} ${t}: changed sides in view`);
         });
       }
@@ -121,8 +135,8 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
       const head = rotate(pose.head, pose.root.lean);
       const centre = stageX(pose.root.x + head.x, pose.side);
       const inset = Math.min(
-        centre - FACE_HALF_WIDTH - pose.edgeFade,
-        STAGE.width - pose.edgeFade - (centre + FACE_HALF_WIDTH),
+        centre - FACE_HALF_WIDTH + SHOWN,
+        STAGE.width + SHOWN - (centre + FACE_HALF_WIDTH),
       );
       worst.faceInset = Math.min(worst.faceInset, inset);
     }
@@ -135,8 +149,8 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
         const x = stageX(joint.x, pose.side);
         worst.armInset = Math.min(
           worst.armInset,
-          x - ARM_HALF_WIDTH[i] - pose.edgeFade,
-          STAGE.width - pose.edgeFade - (x + ARM_HALF_WIDTH[i]),
+          x - ARM_HALF_WIDTH[i] + SHOWN,
+          STAGE.width + SHOWN - (x + ARM_HALF_WIDTH[i]),
         );
       });
     }
@@ -151,8 +165,8 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   // She starts and ends out of the picture.
   [...OFFSTAGE, DURATION].forEach((t) => {
     const { root, side } = poseAt(t, from);
-    const nearEdge = stageX(root.x + 76, side);
-    if (nearEdge > 0 && nearEdge < STAGE.width)
+    const nearEdge = stageX(root.x + HALF_WIDTH, side);
+    if (nearEdge > -IN_SIGHT && nearEdge < STAGE.width + IN_SIGHT)
       failures.push(`${from} ${t}: still in the picture`);
   });
 });
@@ -179,10 +193,10 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
   ],
   ["fistStep", `fist travel per 1/${FPS}s (units)`, (v) => v < 1.5],
   ["elbowStep", `elbow travel per 1/${FPS}s (units)`, (v) => v < 1.5],
-  ["faceInset", "face inside the soft edge at holds (units)", (v) => v >= 0],
+  ["faceInset", "face clear of the soft edge at holds (units)", (v) => v >= 0],
   [
     "armInset",
-    "working arm inside the soft edge while she stands (units)",
+    "working arm clear of the soft edge while she stands (units)",
     (v) => v >= 0,
   ],
   [

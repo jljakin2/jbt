@@ -6,6 +6,8 @@
   width: 100%;
   height: auto;
   isolation: isolate;
+  /* The wall's paint runs past the frame, and people walk in across it. */
+  overflow: visible;
 
   /* The illustration's palette, shared by everyone who walks on. */
   --hero-ink: #18181b;

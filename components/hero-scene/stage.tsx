@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { EDGE_FADE, STAGE, type Side } from "./geometry";
+import { EDGE_FADE, PAINTED, STAGE, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { poseJeff, restJeff, type JeffPose } from "./jeff";
 
@@ -157,53 +157,66 @@ const HAND_OVER = 650;
 const WINGS_ID = "hero-stage-wings";
 const BEHIND_DESK_ID = "hero-stage-behind-desk";
 
-// The soft edge actors pass through at the sides of the frame, and the line
-// where anyone standing behind the desk stops. Both are only ever applied to
-// actors, so the base artwork keeps its hard edges.
+/** How far outside the frame an actor can still be seen. */
+const IN_SIGHT = PAINTED + EDGE_FADE;
+const SIGHT = { x: -IN_SIGHT, width: STAGE.width + 2 * IN_SIGHT };
+/** The desk stops just short of the frame at either end. */
+const DESK_END = 2;
+
+// The soft edge actors pass through beyond the wall's paint at either side,
+// and the line where anyone standing behind the desk stops. Past the ends of
+// the desk there is nothing to stop them at, so there they thin out toward
+// that line. All of it is only ever applied to actors, so the base artwork
+// keeps its hard edges.
 export function StageWings() {
-  const edge = EDGE_FADE / STAGE.width;
+  const edge = EDGE_FADE / SIGHT.width;
   return (
     <defs>
-      <linearGradient id={`${WINGS_ID}-sides`}>
+      <linearGradient
+        id={`${WINGS_ID}-sides`}
+        gradientUnits="userSpaceOnUse"
+        x1={SIGHT.x}
+        x2={SIGHT.x + SIGHT.width}
+      >
         <stop offset="0" className={styles.maskHidden} />
-        <stop data-wing="left" offset={edge} className={styles.maskShown} />
-        <stop
-          data-wing="right"
-          offset={1 - edge}
-          className={styles.maskShown}
-        />
+        <stop offset={edge} className={styles.maskShown} />
+        <stop offset={1 - edge} className={styles.maskShown} />
         <stop offset="1" className={styles.maskHidden} />
       </linearGradient>
+      <radialGradient id={`${WINGS_ID}-foot`}>
+        <stop offset="0.5" className={styles.maskHidden} />
+        <stop offset="1" className={styles.maskHidden} stopOpacity="0" />
+      </radialGradient>
       <mask
         id={WINGS_ID}
         maskUnits="userSpaceOnUse"
-        x="0"
+        x={SIGHT.x}
         y="0"
-        width={STAGE.width}
+        width={SIGHT.width}
         height={STAGE.height}
       >
         <rect
-          width={STAGE.width}
+          x={SIGHT.x}
+          width={SIGHT.width}
           height={STAGE.height}
           fill={`url(#${WINGS_ID}-sides)`}
         />
+        {[DESK_END - 42, STAGE.width - DESK_END + 42].map((cx) => (
+          <ellipse
+            key={cx}
+            cx={cx}
+            cy={STAGE.deskTop + 10}
+            rx="44"
+            ry="30"
+            fill={`url(#${WINGS_ID}-foot)`}
+          />
+        ))}
       </mask>
       <clipPath id={BEHIND_DESK_ID}>
-        <rect width={STAGE.width} height={STAGE.deskTop + 1} />
+        <rect x={SIGHT.x} width={SIGHT.width} height={STAGE.deskTop + 1} />
       </clipPath>
     </defs>
   );
-}
-
-/** For a vignette to change how wide the soft edge is while it is on. */
-export function setWings(frame: SVGSVGElement | null, fade: number) {
-  const edge = String(Math.round((fade / STAGE.width) * 1e4) / 1e4);
-  const left = frame?.querySelector('[data-wing="left"]');
-  if (!left || left.getAttribute("offset") === edge) return;
-  left.setAttribute("offset", edge);
-  frame
-    ?.querySelector('[data-wing="right"]')
-    ?.setAttribute("offset", String(1 - Number(edge)));
 }
 
 /**

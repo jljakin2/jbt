@@ -9,8 +9,8 @@ export const STAGE = {
   ground: 321,
 } as const;
 
-// Off-stage space either side of the frame. The frame clips at its edges, so
-// an actor parked here is out of sight until it walks on.
+// Off-stage space either side of the frame, out past the soft edge, so an
+// actor parked here is out of sight until it walks on.
 export const WINGS = {
   left: { from: -160, to: 0 },
   right: { from: STAGE.width, to: STAGE.width + 160 },
@@ -34,11 +34,11 @@ export const MUG = {
 export const MIRROR_X = STAGE.width;
 
 /**
- * Width of the soft edge actors pass through at either side of the frame,
- * and what it draws in to once someone has stopped near the edge, so that
- * all of them shows.
+ * How far the wall's paint runs past the frame at either side. Actors are
+ * seen as far out as that, and come and go through a soft edge of this width
+ * beyond it.
  */
+export const PAINTED = 39;
 export const EDGE_FADE = 26;
-export const EDGE_FADE_SETTLED = 8;
 
 export type Side = "left" | "right";

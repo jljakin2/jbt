@@ -10,7 +10,7 @@ import {
   type RigParts,
 } from "../../actors/wife-rig";
 import { CUP_COUNT } from "../../mug";
-import { setWings, Slot, useStage } from "../../stage";
+import { Slot, useStage } from "../../stage";
 import { useTimeline } from "../use-timeline";
 import { CUES, DURATION, poseAt } from "./timeline";
 
@@ -20,7 +20,7 @@ const GLANCE = { x: 5.5, y: 2.4 };
 // She takes the finished cup away and brings a fresh one, in a different cup,
 // back on the other side.
 export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
-  const { frame, mug, setMug, directJeff } = useStage();
+  const { mug, setMug, directJeff } = useStage();
   const from = useRef(mug.side).current;
   const to = from === "right" ? "left" : "right";
   const fresh = useRef(
@@ -63,7 +63,6 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
 
       const pose = poseAt(t, from);
       poseRig(rig.current, pose);
-      setWings(frame, pose.edgeFade);
 
       // Jeff only spends his eyes on it, and stops typing while he looks.
       const toward = to === "left" ? -1 : 1;
