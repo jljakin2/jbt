@@ -15,17 +15,17 @@ import {
 // hand reaches it without ever crossing the cup.
 
 /** When the second half starts: she re-enters on the other side. */
-const RETURN_AT = 5.3;
-export const DURATION = RETURN_AT + 6.5;
+export const RETURN_AT = 3.3;
+export const DURATION = RETURN_AT + 3.75;
 
 /** Moments the mug changes hands. */
 export const CUES = {
-  pickUp: 1.94,
-  setDown: RETURN_AT + 2.62,
+  pickUp: 1.42,
+  setDown: RETURN_AT + 1.85,
 } as const;
 
 /** When she is out of the picture: between the halves, and at the end. */
-export const OFFSTAGE = [0, 4, RETURN_AT, RETURN_AT + 5.45] as const;
+export const OFFSTAGE = [0, 2.85, RETURN_AT, RETURN_AT + 3.6] as const;
 
 // Where she stands at the desk: beside Jeff and a little behind him, far
 // enough in that her working arm, elbow and all, is clear of the soft edge.
@@ -34,11 +34,14 @@ const STAND_X = 102;
 const STAND_Y = 133;
 const WALK_ON = 180;
 const WALK_OFF = 182;
-/** Steps she takes to cross the wing, each way. */
-const STEPS = 3;
+/**
+ * Steps she takes to cross the wing, each way: she comes into view part of
+ * the way through one, and her last step lands her at the desk.
+ */
+const STEPS = 2.5;
 /** She steps a little past her spot and settles back onto it. */
 const OVERSHOOT = 2.5;
-const SETTLE = 0.4;
+const SETTLE = 0.3;
 /** How far her body rises between one footfall and the next. */
 const BOB = 6;
 /** How far each step carries her ahead of, then behind, a steady pace. */
@@ -122,7 +125,7 @@ type Walk = {
 function walk(s: number, arrive: number, leave: number, gone: number): Walk {
   if (s < arrive) {
     const u = Math.max(s, 0) / arrive;
-    const step = STEPS * u;
+    const step = Math.ceil(STEPS) - STEPS * (1 - u);
     return {
       x:
         STAND_X -
@@ -203,16 +206,16 @@ type Blocking = Omit<WifePose, "side" | "arm" | "fist" | "root"> & {
 };
 
 function pickUp(s: number): Blocking {
-  const walkAt = (when: number) => walk(when, 1.45, 2.5, 4);
+  const walkAt = (when: number) => walk(when, 1.05, 1.78, 2.85);
   const step = walkAt(s);
   const { x, rise } = step;
   // Turned the way she is going, square to the desk while she is at it.
   const turn = track(
     [
-      [1.0, 1],
-      [1.6, 0],
-      [2.3, 0],
-      [2.75, -1],
+      [0.72, 1],
+      [1.16, 0],
+      [1.65, 0],
+      [1.96, -1],
     ],
     s,
   );
@@ -220,28 +223,28 @@ function pickUp(s: number): Blocking {
   const lean = (at: number) =>
     track(
       [
-        [0.9, 3],
-        [1.6, -4, out],
-        [1.9, -6],
-        [2.05, -6],
-        [2.6, -3],
-        [3.2, -5],
-        [4, -6],
+        [0.65, 3],
+        [1.16, -4, out],
+        [1.39, -6],
+        [1.49, -6],
+        [1.85, -3],
+        [2.28, -5],
+        [2.85, -6],
       ],
       at,
     );
 
   const toCarry = track(
     [
-      [2.1, 0],
-      [2.98, 1],
+      [1.52, 0],
+      [2.4, 1],
     ],
     s,
   );
   const leaveDesk = track(
     [
-      [2.3, 0],
-      [3.08, 1],
+      [1.65, 0],
+      [2.19, 1],
     ],
     s,
   );
@@ -252,10 +255,10 @@ function pickUp(s: number): Blocking {
       y:
         track(
           [
-            [0.95, STAND_Y],
-            [1.6, STAND_Y + 3],
-            [2.05, STAND_Y + 3],
-            [2.65, STAND_Y],
+            [0.69, STAND_Y],
+            [1.16, STAND_Y + 3],
+            [1.49, STAND_Y + 3],
+            [1.89, STAND_Y],
           ],
           s,
         ) - rise,
@@ -265,30 +268,30 @@ function pickUp(s: number): Blocking {
       x:
         track(
           [
-            [0.75, 0],
-            [1.45, -5],
-            [2.1, -5],
-            [2.6, 0],
+            [0.54, 0],
+            [1.05, -5],
+            [1.52, -5],
+            [1.85, 0],
           ],
           s,
         ) +
         HEAD_TURN * turn,
       y: track(
         [
-          [0.75, -58],
-          [1.45, -54],
-          [2.1, -54],
-          [2.6, -58],
+          [0.54, -58],
+          [1.05, -54],
+          [1.52, -54],
+          [1.85, -58],
         ],
         s,
       ),
       tilt:
         track(
           [
-            [0.65, 1],
-            [1.4, -4],
-            [2.1, -4],
-            [2.6, -1],
+            [0.47, 1],
+            [1.01, -4],
+            [1.52, -4],
+            [1.85, -1],
           ],
           s,
         ) +
@@ -300,28 +303,28 @@ function pickUp(s: number): Blocking {
     look: {
       x: track(
         [
-          [0.55, FACING],
-          [0.95, -3.5],
-          [2.2, -3.5],
-          [2.45, -FACING],
+          [0.4, FACING],
+          [0.69, -3.5],
+          [1.59, -3.5],
+          [1.75, -FACING],
         ],
         s,
       ),
       y: track(
         [
-          [0.5, 0.5],
-          [0.9, 3],
-          [2.2, 3],
-          [2.38, 0.5],
+          [0.36, 0.5],
+          [0.65, 3],
+          [1.59, 3],
+          [1.7, 0.5],
         ],
         s,
       ),
     },
     lid: track(
       [
-        [2.18, 0],
-        [2.28, 1],
-        [2.42, 0],
+        [1.57, 0],
+        [1.64, 1],
+        [1.73, 0],
       ],
       s,
     ),
@@ -344,8 +347,8 @@ function pickUp(s: number): Blocking {
       x: 0,
       y: track(
         [
-          [1.96, 0],
-          [2.42, -15],
+          [1.43, 0],
+          [1.73, -15],
         ],
         s,
       ),
@@ -354,8 +357,8 @@ function pickUp(s: number): Blocking {
       x:
         track(
           [
-            [1.3, 0],
-            [1.72, 1, settle],
+            [0.94, 0],
+            [1.25, 1, settle],
           ],
           s,
         ) *
@@ -363,8 +366,8 @@ function pickUp(s: number): Blocking {
       y:
         track(
           [
-            [1.3, 0],
-            [1.72, 1, settle],
+            [0.94, 0],
+            [1.25, 1, settle],
           ],
           s,
         ) *
@@ -372,10 +375,10 @@ function pickUp(s: number): Blocking {
     },
     grip: track(
       [
-        [0.9, 0.6],
-        [1.35, 0.1],
-        [1.66, 0.1],
-        [1.94, 1],
+        [0.65, 0.6],
+        [0.98, 0.1],
+        [1.21, 0.1],
+        [1.42, 1],
       ],
       s,
     ),
@@ -390,30 +393,30 @@ function pickUp(s: number): Blocking {
 }
 
 function setDown(s: number): Blocking {
-  const walkAt = (when: number) => walk(when, 1.4, 3.95, 5.45);
+  const walkAt = (when: number) => walk(when, 1.05, 2.55, 3.6);
   const step = walkAt(s);
   const { x, rise } = step;
   const turn = track(
     [
-      [1.0, 1],
-      [1.6, 0],
-      [3.7, 0],
-      [4.15, -1],
+      [0.75, 1],
+      [1.18, 0],
+      [2.43, 0],
+      [2.69, -1],
     ],
     s,
   );
   const lean = (at: number) =>
     track(
       [
-        [1.05, 3],
-        [1.55, -3, out],
-        [1.6, -3],
-        [2.05, -6],
-        [2.75, -6],
-        [3.3, -2],
-        [3.9, -2],
-        [4.55, -4],
-        [5.45, -5],
+        [0.79, 3],
+        [1.15, -3, out],
+        [1.18, -3],
+        [1.48, -6],
+        [1.94, -6],
+        [2.24, -2],
+        [2.53, -2],
+        [2.97, -4],
+        [3.6, -5],
       ],
       at,
     );
@@ -423,15 +426,15 @@ function setDown(s: number): Blocking {
   // hold of the cup, so the hand leaves the handle outward.
   const toHang = track(
     [
-      [2.15, 0],
-      [2.6, 1],
+      [1.54, 0],
+      [1.84, 1],
     ],
     s,
   );
   const leaveDesk = track(
     [
-      [2.8, 0],
-      [3.4, 1],
+      [1.98, 0],
+      [2.29, 1],
     ],
     s,
   );
@@ -442,12 +445,12 @@ function setDown(s: number): Blocking {
       y:
         track(
           [
-            [1.15, STAND_Y],
-            [1.9, STAND_Y + 3],
-            [2.75, STAND_Y + 3],
-            [3.3, STAND_Y + 1],
-            [3.9, STAND_Y + 1],
-            [4.5, STAND_Y],
+            [0.86, STAND_Y],
+            [1.38, STAND_Y + 3],
+            [1.94, STAND_Y + 3],
+            [2.24, STAND_Y + 1],
+            [2.53, STAND_Y + 1],
+            [2.93, STAND_Y],
           ],
           s,
         ) - rise,
@@ -457,36 +460,36 @@ function setDown(s: number): Blocking {
       x:
         track(
           [
-            [1, 0],
-            [1.7, -5],
-            [2.75, -5],
-            [3.25, 3],
-            [3.9, 3],
-            [4.5, 0],
+            [0.75, 0],
+            [1.25, -5],
+            [1.94, -5],
+            [2.22, 3],
+            [2.53, 3],
+            [2.93, 0],
           ],
           s,
         ) +
         HEAD_TURN * turn,
       y: track(
         [
-          [1, -58],
-          [1.7, -54],
-          [2.75, -54],
-          [3.25, -57],
-          [3.9, -57],
-          [4.5, -58],
+          [0.75, -58],
+          [1.25, -54],
+          [1.94, -54],
+          [2.22, -57],
+          [2.53, -57],
+          [2.93, -58],
         ],
         s,
       ),
       tilt:
         track(
           [
-            [0.9, 1],
-            [1.6, -4],
-            [2.75, -4],
-            [3.2, 4],
-            [3.9, 4],
-            [4.35, -1],
+            [0.68, 1],
+            [1.18, -4],
+            [1.94, -4],
+            [2.19, 4],
+            [2.53, 4],
+            [2.83, -1],
           ],
           s,
         ) +
@@ -497,42 +500,42 @@ function setDown(s: number): Blocking {
     look: {
       x: track(
         [
-          [0.8, FACING],
-          [1.2, -3.5],
-          [2.85, -3.5],
-          [3.05, 6],
-          [3.72, 6],
-          [3.95, -FACING],
+          [0.6, FACING],
+          [0.9, -3.5],
+          [2.01, -3.5],
+          [2.12, 6],
+          [2.44, 6],
+          [2.55, -FACING],
         ],
         s,
       ),
       y: track(
         [
-          [0.8, 0.5],
-          [1.2, 3],
-          [2.85, 3],
-          [3.05, 0.5],
+          [0.6, 0.5],
+          [0.9, 3],
+          [2.01, 3],
+          [2.12, 0.5],
         ],
         s,
       ),
     },
     lid: track(
       [
-        [2.84, 0],
-        [2.93, 1],
-        [3.06, 0],
-        [3.7, 0],
-        [3.8, 1],
-        [3.94, 0],
+        [2.01, 0],
+        [2.06, 1],
+        [2.13, 0],
+        [2.43, 0],
+        [2.48, 1],
+        [2.55, 0],
       ],
       s,
     ),
     smile: track(
       [
-        [3, AT_EASE],
-        [3.35, 1],
-        [3.75, 1],
-        [4.3, AT_EASE],
+        [2.1, AT_EASE],
+        [2.26, 1],
+        [2.45, 1],
+        [2.79, AT_EASE],
       ],
       s,
     ),
@@ -544,8 +547,8 @@ function setDown(s: number): Blocking {
       // It lands a little short, and she slides it over to him.
       x: track(
         [
-          [2.3, -4],
-          [2.58, 0],
+          [1.64, -4],
+          [1.82, 0],
         ],
         s,
       ),
@@ -557,8 +560,8 @@ function setDown(s: number): Blocking {
       x:
         track(
           [
-            [1.3, 0],
-            [2.15, 1],
+            [0.98, 0],
+            [1.54, 1],
           ],
           s,
         ) *
@@ -566,8 +569,8 @@ function setDown(s: number): Blocking {
       y:
         track(
           [
-            [1.15, 0],
-            [2.15, 1, settle],
+            [0.86, 0],
+            [1.54, 1, settle],
           ],
           s,
         ) *
@@ -575,12 +578,12 @@ function setDown(s: number): Blocking {
     },
     grip: track(
       [
-        [2.62, 1],
-        [2.9, 0.1],
-        [3.1, 0.1],
-        [3.6, 0.45],
-        [3.95, 0.45],
-        [4.5, 0.6],
+        [1.85, 1],
+        [2.05, 0.1],
+        [2.15, 0.1],
+        [2.38, 0.45],
+        [2.55, 0.45],
+        [2.93, 0.6],
       ],
       s,
     ),
@@ -589,21 +592,21 @@ function setDown(s: number): Blocking {
     hair: hairTrail((when) => walkAt(when).x, s),
     turn,
     swing: step.swing,
-    // He looks up at the cup as it arrives, and once more when she has gone.
+    // He looks up at the cup as it arrives, and once more as she goes.
     jeffGlance: track(
       [
-        [2.9, 0],
-        [3.15, 1],
-        [3.7, 1],
-        [4.05, 0],
-        [5.6, 0],
-        [5.8, 0.8],
-        [6.15, 0.8],
-        [6.42, 0],
+        [2.05, 0],
+        [2.17, 1],
+        [2.43, 1],
+        [2.62, 0],
+        [3.15, 0],
+        [3.32, 0.8],
+        [3.5, 0.8],
+        [3.7, 0],
       ],
       s,
     ),
-    jeffPauses: s >= 2.85 && s < 4.1,
+    jeffPauses: s >= 2.01 && s < 2.62,
   };
 }
 

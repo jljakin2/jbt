@@ -15,12 +15,12 @@ const TO = STAGE.width + OFFSTAGE;
 
 /** Per centimetre of boy: his speed, and the ground two of his steps cover. */
 const GAITS: Record<KidSpec["gait"], { speed: number; stride: number }> = {
-  run: { speed: 1.12, stride: 0.66 },
-  toddle: { speed: 1.1, stride: 0.56 },
+  run: { speed: 1.46, stride: 0.74 },
+  toddle: { speed: 1.4, stride: 0.6 },
 };
 const HEAD_START = 0.1;
 /** Each boy sets off this long after the one ahead of him. */
-const GAP = 0.6;
+const GAP = 0.45;
 
 // Jeff as the boys meet him, in stage units whichever way they run: they
 // are right down between `hidden`, and upright again `rise` either side.
@@ -28,7 +28,7 @@ const JEFF = { hidden: [177, 310], rise: 55 } as const;
 // Where the toddler stops: in the open, beside the elbow on the side the
 // boys leave by, his face clear of Jeff's arm and of the edge.
 export const PEEK_X: Record<Side, number> = { left: 86, right: 392 };
-const PEEK = { hold: 0.8, brake: 0.3, after: 0.15 };
+const PEEK = { hold: 0.55, brake: 0.3, after: 0.15 };
 /** Where he waits out of sight: behind the middle of his dad. */
 const BEHIND_JEFF = 243;
 /** His eyes get to his dad a moment after his feet stop. */
@@ -125,7 +125,7 @@ const RUNS: Record<Side, Run[]> = {
   right: blockRuns("right"),
 };
 /** After the last boy is gone Jeff looks after them, then back to work. */
-const LINGER = { hold: 0.3, back: 0.45 };
+const LINGER = { hold: 0.25, back: 0.4 };
 const lastGone = (runs: Run[]) => Math.max(...runs.map((run) => run.gone));
 const over = (runs: Run[]) =>
   Math.max(

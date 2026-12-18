@@ -13,11 +13,11 @@ const HALF_WIDTH = 70;
 // the stretch where a boy's head would show beside Jeff's own.
 const JEFF = { left: 127, right: 360, shoulders: 192, behind: [170, 317] };
 /** The most anything may change in one sample, as a rate per second. */
-const LIMITS = { x: 160, y: 560, look: 60, chinUp: 30, hands: 400, glance: 20 };
+const LIMITS = { x: 200, y: 560, look: 60, chinUp: 30, hands: 400, glance: 20 };
 /** The longest the stage may stand empty between the first boy and the last. */
 const EMPTY = 0.4;
 /** How long each runner must be seen upright, either side of Jeff. */
-const UPRIGHT = 0.7;
+const UPRIGHT = 0.54;
 
 const worst = {
   x: 0,

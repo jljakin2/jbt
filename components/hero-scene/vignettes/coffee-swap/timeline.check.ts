@@ -10,7 +10,14 @@ import {
   shoulderOf,
 } from "../../actors/wife-rig";
 import { MUG, STAGE, type Side } from "../../geometry";
-import { CUES, DURATION, OFFSTAGE, poseAt, stageX } from "./timeline";
+import {
+  CUES,
+  DURATION,
+  OFFSTAGE,
+  RETURN_AT,
+  poseAt,
+  stageX,
+} from "./timeline";
 
 const FPS = 240;
 /** Shoulder to the middle of the fist with the arm straight. */
@@ -18,14 +25,14 @@ const REACH = ARM.upper + ARM.fore + FIST;
 const FACE_HALF_WIDTH = 31 * HEAD_SCALE;
 /** Stretches of each run where she stands still at the desk. */
 const HOLDS: [number, number][] = [
-  [1.85, 2.05],
-  [5.3 + 1.9, 5.3 + 2.75],
-  [5.3 + 3.3, 5.3 + 3.9],
+  [1.35, 1.5],
+  [RETURN_AT + 1.38, RETURN_AT + 1.94],
+  [RETURN_AT + 2.24, RETURN_AT + 2.53],
 ];
 /** The whole of each time she stands at the desk, arm at work or at rest. */
 const STANDS: [number, number][] = [
-  [1.85, 2.5],
-  [5.3 + 1.8, 5.3 + 3.95],
+  [1.35, 1.78],
+  [RETURN_AT + 1.35, RETURN_AT + 2.55],
 ];
 /** Half the width of her arm at the shoulder and elbow, and of her hand. */
 const ARM_HALF_WIDTH = [8.5, 8.5, 11];
@@ -78,7 +85,7 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     worst.spanMax = Math.max(worst.spanMax, span);
     worst.spanMin = Math.min(worst.spanMin, span);
     const [restFrom, restTo] = HOLDS[2];
-    if (t >= restFrom + 0.1 && t <= restTo - 0.2)
+    if (t >= restFrom + 0.05 && t <= restTo - 0.1)
       worst.restSpan = Math.min(worst.restSpan, span);
     worst.elbowMin = Math.min(worst.elbowMin, pose.arm.fore);
     worst.elbowMax = Math.max(worst.elbowMax, pose.arm.fore);

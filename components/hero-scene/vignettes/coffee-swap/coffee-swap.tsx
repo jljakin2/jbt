@@ -40,10 +40,10 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
   // the cup on the desk are never both missing for a frame.
   const cues = [
     // Whatever is left in the cup she has come for, it is finished now.
-    { at: 0.9, run: () => setMug({ fresh: false }) },
+    { at: 0.65, run: () => setMug({ fresh: false }) },
     { at: CUES.pickUp, run: () => flushSync(() => setMug({ onDesk: false })) },
     // Out of sight between the halves, the cup in her hand becomes the new one.
-    { at: 4.5, run: () => setInHand({ design: fresh, state: "full" }) },
+    { at: 3.05, run: () => setInHand({ design: fresh, state: "full" }) },
     {
       at: CUES.setDown,
       run: () =>
