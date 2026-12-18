@@ -7,11 +7,13 @@ import { VIGNETTES, type Scene, type Vignette } from "./vignettes";
 /** Waits in milliseconds, each drawn at random between its two ends. */
 export type DirectorTiming = {
   first: [number, number];
+  second: [number, number];
   between: [number, number];
 };
 
 const TIMING: DirectorTiming = {
   first: [20_000, 30_000],
+  second: [45_000, 75_000],
   between: [180_000, 300_000],
 };
 
@@ -33,7 +35,8 @@ declare global {
 }
 
 // Puts one vignette on at a time: the first a little while after the stage
-// first plays, the next a few minutes after the last one ends. The wait only
+// first plays, the second about a minute after that one ends, so that most
+// visits see two, and the rest a few minutes apart. The wait only
 // runs down while the stage is playing, and between vignettes it costs one
 // timer and nothing else. A vignette's code is fetched when its turn comes,
 // and nothing on the stage changes until it has arrived.
@@ -66,7 +69,8 @@ export function Director({
     if (!playing || onStage) return;
 
     if (wait.current === null) {
-      const [min, max] = played.current ? timing.between : timing.first;
+      const [min, max] =
+        [timing.first, timing.second][played.current] ?? timing.between;
       wait.current = min + Math.random() * (max - min);
     }
     const started = performance.now();
