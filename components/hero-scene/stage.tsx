@@ -9,8 +9,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { WALL_EDGE } from "./backdrop/backdrop";
-import { STAGE, type Side } from "./geometry";
+import { STAGE, WALL_EDGE_ID, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { poseJeff, restJeff, type JeffPose } from "./jeff";
 
@@ -192,13 +191,13 @@ export function StageWings() {
         width={SIGHT.width}
         height={STAGE.height - SIGHT.y}
       >
-        <path d={WALL_EDGE} className={styles.maskPaint} />
+        <use href={`#${WALL_EDGE_ID}`} className={styles.maskPaint} />
         {/* Each stroke lies half inside the paint and takes an equal share
             of what is left, so the last and narrowest leaves nothing. */}
         {Array.from({ length: STEPS }, (_, step) => (
-          <path
+          <use
             key={step}
-            d={WALL_EDGE}
+            href={`#${WALL_EDGE_ID}`}
             className={styles.maskFeather}
             strokeWidth={(2 * FEATHER * (STEPS - step)) / STEPS}
             strokeOpacity={1 / (STEPS - step)}

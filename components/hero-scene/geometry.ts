@@ -38,5 +38,7 @@ export const MIRROR_X = STAGE.width;
  * seen only against the paint, so nobody shows further out than this.
  */
 export const PAINTED = 41;
+/** The id of that paint's outline, which the room draws once. */
+export const WALL_EDGE_ID = "hero-wall-edge";
 
 export type Side = "left" | "right";
