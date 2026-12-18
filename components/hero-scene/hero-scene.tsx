@@ -1,4 +1,5 @@
 import { Director } from "./director";
+import { STAGE } from "./geometry";
 import { JeffIdle } from "./jeff-idle";
 import { DeskMug } from "./mug";
 import { Stage } from "./stage";
@@ -134,11 +135,15 @@ export default function HeroScene({
         </g>
 
         {/* Each arm is a forearm with its sleeve cuff, and lifts as one when
-            he types. Under it sits a still strip of skin along the desk, so
-            the page never shows through. */}
-        <g data-layer="jeff-forearms">
+            he types. Its skin carries on below the desk line and is cut off
+            there, and a still copy lies under it, so neither the page nor his
+            shirt shows past a lifted elbow. */}
+        <g data-layer="jeff-forearms" clipPath="url(#hero-above-desk)">
+          <clipPath id="hero-above-desk">
+            <rect width={STAGE.width} height={STAGE.deskTop} />
+          </clipPath>
           <path
-            d="M359.577 293.701L307.536 293.999L314 286H356.5L359.577 293.701Z"
+            d="M351.413 253.785L359.577 293.701L307.536 293.999L327.011 262.469L351.413 253.785Z"
             fill="var(--hero-skin)"
           />
           <g data-part="forearm-right" className={styles.forearmRight}>
@@ -147,7 +152,7 @@ export default function HeroScene({
               fill="var(--hero-ink)"
             />
             <path
-              d="M351.413 253.785L359.577 293.701L307.536 293.999L327.011 262.469L351.413 253.785V253.785Z"
+              d="M351.413 253.785L361.38 302.5H307.536L327.011 262.469L351.413 253.785Z"
               fill="var(--hero-skin)"
             />
             <path
@@ -156,7 +161,7 @@ export default function HeroScene({
             />
           </g>
           <path
-            d="M176.251 293.998L121.844 293.521L124.9 286H174.7L176.251 293.998Z"
+            d="M176.251 293.998L121.844 293.521L130.531 252.602L176.251 266.388V293.998Z"
             fill="var(--hero-skin)"
           />
           <g data-part="forearm-left" className={styles.forearmLeft}>
@@ -165,21 +170,31 @@ export default function HeroScene({
               fill="var(--hero-ink)"
             />
             <path
-              d="M176.251 293.998L121.844 293.521L130.531 252.602L176.251 266.388V293.998V293.998Z"
+              d="M176.251 302.5H119.93L130.531 252.602L176.251 266.388V302.5Z"
               fill="var(--hero-skin)"
             />
           </g>
         </g>
 
         <g data-layer="laptop">
-          <rect
-            x="163.24"
-            y="188.732"
-            width="163.22"
-            height="99.3511"
-            rx="12.49"
-            fill="var(--hero-laptop)"
-          />
+          <g className={styles.lidLeft}>
+            <g className={styles.lidRight}>
+              <rect
+                x="163.24"
+                y="188.732"
+                width="163.22"
+                height="99.3511"
+                rx="12.49"
+                fill="var(--hero-laptop)"
+              />
+              <circle
+                cx="246.033"
+                cy="240.773"
+                r="8.27926"
+                fill="var(--hero-pale)"
+              />
+            </g>
+          </g>
           <rect
             x="165.606"
             y="283.354"
@@ -187,12 +202,6 @@ export default function HeroScene({
             height="10.6448"
             rx="4.07"
             fill="var(--hero-laptop-base)"
-          />
-          <circle
-            cx="246.033"
-            cy="240.773"
-            r="8.27926"
-            fill="var(--hero-pale)"
           />
         </g>
 

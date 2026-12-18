@@ -63,6 +63,8 @@
   :is(
     .forearmLeft,
     .forearmRight,
+    .lidLeft,
+    .lidRight,
     .eyes,
     .eyeScan,
     .headSway,
@@ -74,19 +76,37 @@
 }
 
 /* Each arm, sleeve and all, pivots on the wrist it rests behind the laptop,
-   so a keystroke shows as the elbow lifting off the desk. */
-.stage[data-stage] .forearmLeft {
-  transform-origin: 100% 100%;
+   so a keystroke shows as the elbow lifting off the desk. The lid rocks a
+   hair toward whichever hand has just come down, on the same keyframes:
+   `--tap` is how far one unit of them turns the part that plays them. */
+.stage[data-stage] :is(.forearmLeft, .lidLeft) {
   animation-name: type-left;
   animation-duration: 7.3s;
   animation-timing-function: ease-in-out;
 }
 
-.stage[data-stage] .forearmRight {
-  transform-origin: 0% 100%;
+.stage[data-stage] :is(.forearmRight, .lidRight) {
   animation-name: type-right;
   animation-duration: 8.9s;
   animation-timing-function: ease-in-out;
+}
+
+.stage[data-stage] .forearmLeft {
+  --tap: 1.6deg;
+  transform-box: view-box;
+  transform-origin: 176.25px 294px;
+}
+
+.stage[data-stage] .forearmRight {
+  --tap: 1.6deg;
+  transform-box: view-box;
+  transform-origin: 307.5px 294px;
+}
+
+.stage[data-stage] :is(.lidLeft, .lidRight) {
+  --tap: -0.14deg;
+  transform-box: view-box;
+  transform-origin: 246px 290px;
 }
 
 .stage[data-stage] .eyes {
@@ -139,7 +159,8 @@
   transition: none;
 }
 
-.stage[data-jeff-typing="paused"] :is(.forearmLeft, .forearmRight, .eyeScan) {
+.stage[data-jeff-typing="paused"]
+  :is(.forearmLeft, .forearmRight, .lidLeft, .lidRight, .eyeScan) {
   animation-play-state: paused;
 }
 
@@ -159,7 +180,7 @@
 
 /* Typing is bursts of quick keystrokes with rests between, and the two hands
    keep different time. Generated: a burst is a run of taps 0.2 to 0.34s
-   apart, each one a lift of 2.5, 3.5 or 4.5 degrees and back. */
+   apart, each one a lift of 2.5, 3.5 or 4.5 times `--tap` and back. */
 @keyframes type-left {
   0%,
   2.47%,
@@ -211,7 +232,7 @@
   82.8%,
   84.91%,
   86.63% {
-    transform: rotate(0.6deg);
+    transform: rotate(calc(var(--tap) * 0.6));
   }
   12.66%,
   16.97%,
@@ -219,7 +240,7 @@
   42.75%,
   47.31%,
   81.85% {
-    transform: rotate(2.5deg);
+    transform: rotate(calc(var(--tap) * 2.5));
   }
   4.11%,
   24.9%,
@@ -231,13 +252,13 @@
   75.45%,
   78.39%,
   85.67% {
-    transform: rotate(3.5deg);
+    transform: rotate(calc(var(--tap) * 3.5));
   }
   8.67%,
   27.71%,
   39.9%,
   58.9% {
-    transform: rotate(4.5deg);
+    transform: rotate(calc(var(--tap) * 4.5));
   }
 }
 
@@ -299,7 +320,7 @@
   88.68%,
   90.13%,
   91.53% {
-    transform: rotate(-0.6deg);
+    transform: rotate(calc(var(--tap) * -0.6));
   }
   23.82%,
   33.99%,
@@ -308,7 +329,7 @@
   75.92%,
   85.01%,
   90.75% {
-    transform: rotate(-2.5deg);
+    transform: rotate(calc(var(--tap) * -2.5));
   }
   7.69%,
   13.47%,
@@ -322,13 +343,13 @@
   79.28%,
   82.72%,
   87.89% {
-    transform: rotate(-3.5deg);
+    transform: rotate(calc(var(--tap) * -3.5));
   }
   1.12%,
   4.73%,
   10.23%,
   27% {
-    transform: rotate(-4.5deg);
+    transform: rotate(calc(var(--tap) * -4.5));
   }
 }
 

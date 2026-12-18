@@ -31,6 +31,7 @@ const between = ([min, max]: number[]) => min + Math.random() * (max - min);
 export function JeffIdle() {
   const { frame, playing, directed, mug } = useStage();
   const last = useRef(-1);
+  const left = useRef<number[]>([]);
   const cupSide = useRef(mug.side);
   cupSide.current = mug.side;
 
@@ -44,9 +45,15 @@ export function JeffIdle() {
       timer = window.setTimeout(think, between(TYPING));
     };
     const think = () => {
-      // Any break but the one he took last.
-      const pick = Math.floor(Math.random() * (BREAKS.length - 1));
-      last.current = pick >= last.current ? pick + 1 : pick;
+      // He goes through all of them in some order before any comes round
+      // again, and never takes the one he took last.
+      if (!left.current.length) {
+        left.current = BREAKS.map((_, i) => i).filter(
+          (i) => i !== last.current,
+        );
+      }
+      const pick = Math.floor(Math.random() * left.current.length);
+      [last.current] = left.current.splice(pick, 1);
       frame.dataset.jeff = "break";
       poseJeff(frame, {
         tilt: 0,
