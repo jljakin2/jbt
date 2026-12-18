@@ -168,7 +168,40 @@ export function Stage({ label, children }: StageProps) {
           height={WALL_SHAPE.height}
           preserveAspectRatio="none"
         />
+        {/* Where she stands at either end of the desk the wall runs a
+            little further out, so her elbow is on it and not in its edge. */}
+        {[ELBOW_ROOM.x, STAGE.width - ELBOW_ROOM.x].map((cx) => (
+          <ellipse
+            key={cx}
+            cx={cx}
+            cy={ELBOW_ROOM.y}
+            rx={ELBOW_ROOM.rx}
+            ry={ELBOW_ROOM.ry}
+            fill={`url(#${ROOM_ID})`}
+          />
+        ))}
       </mask>
+      <radialGradient id={ROOM_ID}>
+        <stop offset="0.68" stopColor="black" />
+        <stop offset="0.79" stopColor="black" stopOpacity="0.74" />
+        <stop offset="0.92" stopColor="black" stopOpacity="0.16" />
+        <stop offset="1" stopColor="black" stopOpacity="0" />
+      </radialGradient>
+      {[DESK.to + CORNER.out, DESK.from - CORNER.out].map((cx) => (
+        <radialGradient
+          key={cx}
+          id={`${CORNER_ID}-${cx}`}
+          gradientUnits="userSpaceOnUse"
+          cx={cx}
+          cy={STAGE.deskTop + CORNER.below}
+          r={CORNER.r}
+        >
+          <stop offset="0.5" style={PAGE} />
+          <stop offset="0.66" style={PAGE} stopOpacity="0.74" />
+          <stop offset="0.86" style={PAGE} stopOpacity="0.16" />
+          <stop offset="1" style={PAGE} stopOpacity="0" />
+        </radialGradient>
+      ))}
       <rect
         x={WALL_SHAPE.x}
         y={WALL_SHAPE.y}
@@ -177,6 +210,19 @@ export function Stage({ label, children }: StageProps) {
         fill="hsl(var(--background))"
         mask={`url(#${FADE_ID})`}
       />
+      {/* Round the desk's two ends the page comes up to the desk's top edge,
+          so someone walking past an end fades out above it and is not cut
+          off along it. */}
+      {[DESK.to + CORNER.out, DESK.from - CORNER.out].map((cx) => (
+        <rect
+          key={cx}
+          x={cx - CORNER.r}
+          y={STAGE.deskTop + CORNER.below - CORNER.r}
+          width={2 * CORNER.r}
+          height={CORNER.r - CORNER.below}
+          fill={`url(#${CORNER_ID}-${cx})`}
+        />
+      ))}
       {/* Beside the desk's two ends, where someone cut off at the desk's
           top edge would otherwise leave a hairline. */}
       <path
@@ -193,6 +239,20 @@ const HAND_OVER = 650;
 /** Where the desk starts and stops: just short of the frame at either end. */
 const DESK = { from: 2, to: 464 };
 const FADE_ID = "hero-stage-fade";
+const ROOM_ID = "hero-stage-elbow-room";
+const CORNER_ID = "hero-stage-desk-end";
+const PAGE = { stopColor: "hsl(var(--background))" };
+
+/**
+ * The page round each end of the desk: solid from a little way out and
+ * below the desk's top, and gone by this far from there.
+ */
+const CORNER = { out: 28, below: 4, r: 42 };
+/**
+ * Where the wall is let out beside her as she stands at the left of the
+ * desk, mirrored for the right. It stays inside the room's furthest paint.
+ */
+const ELBOW_ROOM = { x: 10, y: 205, rx: 50, ry: 90 };
 const IN_SIGHT_ID = "hero-stage-in-sight";
 const BEHIND_DESK_ID = "hero-stage-behind-desk";
 
