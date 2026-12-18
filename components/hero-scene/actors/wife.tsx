@@ -9,6 +9,13 @@ import { ARM, FIST, type RigAttributes } from "./wife-rig";
 
 type PartProps = { at: RigAttributes };
 
+const FINGERS = [
+  { x: -10.8, length: 21 },
+  { x: -5.4, length: 23 },
+  { x: 0, length: 22 },
+  { x: 5.4, length: 18 },
+];
+
 export function WifeBody({ at }: PartProps) {
   const t = at.transform;
   return (
@@ -20,7 +27,6 @@ export function WifeBody({ at }: PartProps) {
         />
         <path d="M-13 40H13L12 74H-12Z" fill="var(--hero-wife-hair-deep)" />
       </g>
-      {/* Her other arm hangs behind her; only its shoulder shows. */}
       <g data-rig="neck" transform={t.neck}>
         <path d="M-13 -30H13L15 0H-15Z" fill="var(--hero-wife-skin)" />
         <g style={{ mixBlendMode: "multiply" }} opacity="0.5">
@@ -32,14 +38,50 @@ export function WifeBody({ at }: PartProps) {
       </g>
       {/* Bare shoulders, then the top with its armholes curving over them.
           The top runs on well past the desk; the slot clips it there. */}
-      <path
-        d="M-18 -2C-36 1 -54 6 -61 17C-65 25 -65 38 -60 46L60 46C65 38 65 25 61 17C54 6 36 1 18 -2Z"
-        fill="var(--hero-wife-skin)"
-      />
-      <path
-        d="M-17 -3C-10 10 10 10 17 -3C25 -2 32 0 38 3C38 22 43 36 54 46C57 70 58 92 55 112C53 134 60 152 62 172V260H-62V172C-60 152 -53 134 -55 112C-58 92 -57 70 -54 46C-43 36 -38 22 -38 3C-32 0 -25 -2 -17 -3Z"
-        fill="var(--hero-wife-top)"
-      />
+      <g data-rig="torso" transform={t.torso}>
+        <path
+          d="M-18 -2C-36 1 -54 6 -61 17C-65 25 -65 38 -60 46L60 46C65 38 65 25 61 17C54 6 36 1 18 -2Z"
+          fill="var(--hero-wife-skin)"
+        />
+        <path
+          d="M-17 -3C-10 10 10 10 17 -3C25 -2 32 0 38 3C38 22 43 36 54 46C57 70 58 92 55 112C53 134 60 152 62 172V260H-62V172C-60 152 -53 134 -55 112C-58 92 -57 70 -54 46C-43 36 -38 22 -38 3C-32 0 -25 -2 -17 -3Z"
+          fill="var(--hero-wife-top)"
+        />
+      </g>
+      {/* Her other arm, at her side: it stays behind Jeff and the desk. */}
+      <g data-rig="farUpper" transform={t.farUpper}>
+        <g data-rig="farFore" transform={t.farFore}>
+          <path
+            d={`M-8.5 0H8.5L7 ${ARM.fore}H-7Z`}
+            fill="var(--hero-wife-skin)"
+          />
+          <g transform={`translate(0 ${ARM.fore})`}>
+            <path
+              d={`M-7 0L-11 ${FIST}H11L7 0Z`}
+              fill="var(--hero-wife-skin)"
+            />
+            <circle r="7" fill="var(--hero-wife-skin)" />
+            {FINGERS.map(({ x, length }) => (
+              <rect
+                key={x}
+                x={x}
+                y={FIST - 2}
+                width="5.4"
+                height={0.6 * length + 4}
+                rx="2.7"
+                fill="var(--hero-wife-skin)"
+              />
+            ))}
+            <circle cy={FIST} r="11" fill="var(--hero-wife-skin)" />
+          </g>
+          <circle r="8.5" fill="var(--hero-wife-skin)" />
+        </g>
+        <path
+          d={`M-10 0H10L8.5 ${ARM.upper}H-8.5Z`}
+          fill="var(--hero-wife-skin)"
+        />
+        <circle r="10" fill="var(--hero-wife-skin)" />
+      </g>
       <g data-rig="head" transform={t.head}>
         <path
           d="M-31 -8C-31 -38 -18 -46 0 -46C18 -46 31 -38 31 -8C31 16 18 43 0 43C-18 43 -31 16 -31 -8Z"
@@ -77,22 +119,24 @@ export function WifeBody({ at }: PartProps) {
         </g>
         {/* What falls in front of her: a lock over the far shoulder and one
             inside the near shoulder, clear of the arm. */}
-        <path
-          d="M30 -10C35 2 29 13 33 24C37 35 29 43 31 53C33 63 28 73 21 81C30 90 48 88 55 72C58 60 48 54 46 43C44 32 54 28 54 17C54 4 42 -2 41 -12C38 -22 32 -18 30 -10Z"
-          fill="var(--hero-wife-hair)"
-        />
-        <path
-          d="M-31 34C-36 42 -30 50 -33 59C-36 68 -30 76 -24 82C-20 88 -10 84 -12 77C-18 70 -20 62 -18 54C-16 46 -20 40 -20 34Z"
-          fill="var(--hero-wife-hair)"
-        />
-        <path
-          d="M40 0C46 10 42 20 40 29C38 38 44 45 43 54C42 62 38 70 32 78C41 72 47 63 46 54C45 45 41 38 43 29C45 20 46 10 40 0Z"
-          fill="var(--hero-wife-hair-light)"
-        />
-        <path
-          d="M-27 40C-31 48 -25 54 -28 62C-30 69 -26 75 -21 80C-28 75 -33 69 -31 62C-29 54 -33 48 -27 40Z"
-          fill="var(--hero-wife-hair-light)"
-        />
+        <g data-rig="locks" transform={t.locks}>
+          <path
+            d="M30 -10C35 2 29 13 33 24C37 35 29 43 31 53C33 63 28 73 21 81C30 90 48 88 55 72C58 60 48 54 46 43C44 32 54 28 54 17C54 4 42 -2 41 -12C38 -22 32 -18 30 -10Z"
+            fill="var(--hero-wife-hair)"
+          />
+          <path
+            d="M-31 34C-36 42 -30 50 -33 59C-36 68 -30 76 -24 82C-20 88 -10 84 -12 77C-18 70 -20 62 -18 54C-16 46 -20 40 -20 34Z"
+            fill="var(--hero-wife-hair)"
+          />
+          <path
+            d="M40 0C46 10 42 20 40 29C38 38 44 45 43 54C42 62 38 70 32 78C41 72 47 63 46 54C45 45 41 38 43 29C45 20 46 10 40 0Z"
+            fill="var(--hero-wife-hair-light)"
+          />
+          <path
+            d="M-27 40C-31 48 -25 54 -28 62C-30 69 -26 75 -21 80C-28 75 -33 69 -31 62C-29 54 -33 48 -27 40Z"
+            fill="var(--hero-wife-hair-light)"
+          />
+        </g>
         <circle
           cx="-34.5"
           cy="16.5"
@@ -104,13 +148,6 @@ export function WifeBody({ at }: PartProps) {
     </g>
   );
 }
-
-const FINGERS = [
-  { x: -10.8, length: 21 },
-  { x: -5.4, length: 23 },
-  { x: 0, length: 22 },
-  { x: 5.4, length: 18 },
-];
 
 type ArmProps = PartProps & {
   /** The cup in her hand, which only shows while she is holding it. */

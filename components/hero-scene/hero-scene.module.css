@@ -34,13 +34,14 @@
   --hero-wife-gold: #e2a93b;
 }
 
-/* Dark brown hair needs a lift to stand off the dark page, and steam shows
-   there as white. */
+/* Dark brown hair and her dark top need a lift to stand off the dark page,
+   and steam shows there as white. */
 :global(.dark) .stage {
   --hero-steam: white;
   --hero-wife-hair: #5e3a20;
   --hero-wife-hair-light: #7e5030;
   --hero-wife-hair-deep: #472a16;
+  --hero-wife-top: #3f3f46;
 }
 
 /* Motion. Nothing animates until Stage marks the frame after hydration.

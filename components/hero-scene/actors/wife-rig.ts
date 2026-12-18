@@ -20,8 +20,11 @@ export const HAIR_TOP = 60;
 export type WifePose = {
   /** Which side of the desk she is working; right is the mirrored layout. */
   side: Side;
-  /** Base of the neck, and the lean of everything above the desk. */
-  root: { x: number; y: number; lean: number };
+  /**
+   * Base of the neck, the lean of everything above the desk, and how wide
+   * her shoulders are drawn: 1 facing us, less as she turns to walk.
+   */
+  root: { x: number; y: number; lean: number; width: number };
   /** Head centre relative to the root. */
   head: { x: number; y: number; tilt: number };
   /** How far the features slide across the face to turn the gaze. */
@@ -31,6 +34,10 @@ export type WifePose = {
   smile: number;
   /** Joint rotations in degrees, each relative to its parent. */
   arm: { upper: number; fore: number };
+  /** Her other arm, which only ever hangs and swings. Outward is positive. */
+  far: { upper: number; fore: number };
+  /** How far her hair trails behind her head, in degrees. */
+  hair: number;
   /** Where the middle of her fist was asked to be, before the arm was solved. */
   fist: { x: number; y: number };
   /** 0 is an open hand, 1 is a fist closed on the mug's handle. */
@@ -50,7 +57,10 @@ export function rotate(p: { x: number; y: number }, degrees: number) {
 }
 
 export function shoulderOf(root: WifePose["root"]) {
-  const s = rotate(ARM.shoulder, root.lean);
+  const s = rotate(
+    { x: ARM.shoulder.x * root.width, y: ARM.shoulder.y },
+    root.lean,
+  );
   return { x: root.x + s.x, y: root.y + s.y };
 }
 
@@ -96,7 +106,8 @@ function mouthPath(smile: number) {
 
 /** The transform, opacity and outline of every moving part for a pose. */
 export function rigAttributes(pose: WifePose) {
-  const { root, head, look, arm, fist, grip } = pose;
+  const { root, head, look, arm, far, fist, grip } = pose;
+  const shoulderX = ARM.shoulder.x * root.width;
   const mirror =
     pose.side === "right" ? `translate(${n(MIRROR_X)} 0) scale(-1 1)` : "";
   const placed = `${mirror} translate(${n(root.x)} ${n(root.y)}) rotate(${n(root.lean)})`;
@@ -109,13 +120,18 @@ export function rigAttributes(pose: WifePose) {
       body: placed,
       armRoot: placed,
       stage: mirror,
-      hairBack: headAt,
+      torso: `scale(${n(root.width)} 1)`,
+      hairBack: `${headAt} rotate(${n(pose.hair)} 0 -30)`,
+      locks: `rotate(${n(1.3 * pose.hair)} 0 -20)`,
       head: headAt,
       // The neck keeps its base on the shoulders and its top under the chin.
       neck: `matrix(1 0 ${n(-head.x / 60)} ${n((-20 - head.y) / 30)} 0 14)`,
       features: `translate(${n(look.x)} ${n(look.y)})`,
       eyes: `translate(0 -1.5) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1.5)`,
-      upper: `translate(${ARM.shoulder.x} ${ARM.shoulder.y}) rotate(${n(arm.upper)})`,
+      upper: `translate(${n(shoulderX)} ${ARM.shoulder.y}) rotate(${n(arm.upper)})`,
+      // The same arm drawn the other way round, on her other shoulder.
+      farUpper: `translate(${n(-shoulderX)} ${ARM.shoulder.y}) scale(-1 1) rotate(${n(far.upper)})`,
+      farFore: `translate(0 ${ARM.upper}) rotate(${n(far.fore)})`,
       fore: `translate(0 ${ARM.upper}) rotate(${n(arm.fore)})`,
       // Fingers curl by getting shorter, until they are inside the fist.
       fingers: `translate(0 ${FIST + 3}) scale(1 ${n(1 - 0.8 * grip)}) translate(0 ${-FIST - 3})`,

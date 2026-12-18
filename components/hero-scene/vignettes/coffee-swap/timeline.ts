@@ -34,9 +34,23 @@ const STAND_X = 102;
 const STAND_Y = 133;
 const WALK_ON = 180;
 const WALK_OFF = 182;
-const STEPS = 2;
+/** Steps she takes to cross the wing, each way. */
+const STEPS = 3;
 /** She steps a little past her spot and settles back onto it. */
 const OVERSHOOT = 2.5;
+const SETTLE = 0.4;
+/** How far her body rises between one footfall and the next. */
+const BOB = 6;
+/** How far each step carries her ahead of, then behind, a steady pace. */
+const SURGE = 2.6;
+const PITCH = 0.9;
+/** Shoulders seen three-quarters on, as a share of their full width. */
+const TURNED = 0.84;
+/** Degrees her free arm swings either way, and its hang at rest. */
+const ARM_SWING = 12;
+const FAR_HANG = { upper: -3, fore: -3 };
+/** Turned to walk, that arm is seen across her body, not beside it. */
+const TUCK = 6;
 /** Her head follows the lean of her body this many seconds late. */
 const HEAD_LAG = 0.08;
 /** Her resting face: lips closed, with the corners just turned up. */
@@ -47,13 +61,21 @@ const AT_EASE = 0.32;
 // the cup by its handle in front of her.
 const HANG = { x: -20, y: 102 };
 const CARRY = { x: 38, y: 26 };
+/** How far her empty hand swings ahead of and behind where it hangs. */
+const HAND_SWING = 12;
+/** How much of each step's rise her arm takes up to keep a cup level. */
+const STEADY = 0.85;
+/** How far her head, and the features on it, go the way she is walking. */
+const HEAD_TURN = 3;
+const FACING = 6.5;
 
 type Ease = (u: number) => number;
 const inOut: Ease = (u) =>
   u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
 const out: Ease = (u) => 1 - (1 - u) ** 3;
-const outQuad: Ease = (u) => 1 - (1 - u) ** 2;
-const inQuad: Ease = (u) => u * u;
+// A walk that is already under way and eases to a stop, and its reverse.
+const slowing: Ease = (u) => 1 - (1 - u) ** 1.5;
+const gathering: Ease = (u) => u ** 1.5;
 // Leaves a hold gently and spends most of its time slowing into the next.
 const settle: Ease = (u) => inOut(u ** 0.7);
 
@@ -73,12 +95,97 @@ function track(keys: Key[], t: number) {
 }
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-// The body rises once per step and comes to rest level at either end.
-const bob = (travelled: number, distance: number) =>
-  4.2 *
-  Math.sin((Math.PI * STEPS * Math.min(travelled, distance)) / distance) ** 2;
+const clamp = (v: number, most: number) => Math.max(-most, Math.min(most, v));
+
+/** Where she is, and where in her stride, at one moment of a half. */
+type Walk = {
+  x: number;
+  /** How far the step she is on has lifted her. */
+  rise: number;
+  /** -1 to 1: her working hand swung away from the desk, or toward it. */
+  swing: number;
+  /** How far each footfall tips her forward, in degrees. */
+  pitch: number;
+  /** Which way she is heading, scaled by how fast: 0 when she stands. */
+  heading: number;
+};
+
+// She walks on with her pace falling away to a stop, stands, and walks off
+// gathering pace. Her feet keep time throughout, so the steps shorten as she
+// slows. Each step lifts her as the leg passes under her and lets her down
+// onto the next, and carries her a little faster as she lands than as she
+// rises.
+function walk(s: number, arrive: number, leave: number, gone: number): Walk {
+  if (s < arrive) {
+    const u = Math.max(s, 0) / arrive;
+    const step = STEPS * u;
+    return {
+      x:
+        STAND_X -
+        WALK_ON +
+        (WALK_ON + OVERSHOOT) * slowing(u) +
+        SURGE * (1 - u) * Math.sin(2 * Math.PI * step),
+      rise: BOB * (1 - 0.45 * u) * Math.sin(Math.PI * step) ** 2,
+      // Her inner arm is behind her as she comes into view.
+      swing: Math.sqrt(1 - u) * Math.cos(Math.PI * step),
+      pitch: PITCH * (1 - u) * Math.cos(2 * Math.PI * step),
+      heading: 1 - u,
+    };
+  }
+  if (s < leave) {
+    const back = inOut(Math.min((s - arrive) / SETTLE, 1));
+    return {
+      x: STAND_X + OVERSHOOT * (1 - back),
+      rise: 0,
+      swing: 0,
+      pitch: 0,
+      heading: 0,
+    };
+  }
+  const u = Math.min((s - leave) / (gone - leave), 1);
+  const step = STEPS * u;
+  return {
+    x:
+      STAND_X -
+      WALK_OFF * gathering(u) -
+      SURGE * u * Math.sin(2 * Math.PI * step),
+    rise: BOB * (0.55 + 0.45 * u) * Math.sin(Math.PI * step) ** 2,
+    swing: -Math.min(1, 3 * u) * Math.sin(Math.PI * step),
+    pitch: -PITCH * Math.min(1, 2.5 * u) * Math.cos(2 * Math.PI * step),
+    heading: -Math.min(1, 2.5 * u),
+  };
+}
+
+// Her hair trails the way she has come, and swings on past her when she
+// stops.
+const HAIR_LAG = 0.14;
+function hairTrail(x: (s: number) => number, s: number) {
+  const late = x(s - HAIR_LAG);
+  return clamp(0.26 * (late - x(s)) + 0.12 * (late - x(s - 2 * HAIR_LAG)), 5);
+}
+
+// Her free arms swing against each other as she walks. The other arm is
+// posed by its angles, outward positive, and its elbow gives a little as it
+// comes forward.
+function farArm({ swing, heading }: Walk, turn: number) {
+  const forward = Math.max(0, -Math.sign(heading) * swing);
+  return {
+    // It swings less far out from her than across her.
+    upper:
+      FAR_HANG.upper -
+      TUCK * Math.abs(turn) -
+      ARM_SWING * (swing > 0 ? swing : 0.55 * swing),
+    fore: FAR_HANG.fore + heading * (4 + 12 * forward),
+  };
+}
+
 /** What the two halves block; the arm is solved from it afterwards. */
-type Blocking = Omit<WifePose, "side" | "arm" | "fist"> & {
+type Blocking = Omit<WifePose, "side" | "arm" | "fist" | "root"> & {
+  root: Omit<WifePose["root"], "width">;
+  /** -1 to 1: turned to walk away from the desk, or toward it. */
+  turn: number;
+  /** Her stride, for the width of her shoulders. */
+  swing: number;
   /** Fist relative to the shoulder, for when the arm travels with her. */
   carried: { x: number; y: number };
   /** Fist relative to the resting mug's handle, for work at the desk. */
@@ -90,20 +197,19 @@ type Blocking = Omit<WifePose, "side" | "arm" | "fist"> & {
 };
 
 function pickUp(s: number): Blocking {
-  const x = track(
+  const walkAt = (when: number) => walk(when, 1.45, 2.5, 4);
+  const step = walkAt(s);
+  const { x, rise } = step;
+  // Turned the way she is going, square to the desk while she is at it.
+  const turn = track(
     [
-      [0, STAND_X - WALK_ON],
-      [1.45, STAND_X + OVERSHOOT, outQuad],
-      [1.85, STAND_X],
-      [2.5, STAND_X],
-      [4, STAND_X - WALK_OFF, inQuad],
+      [1.0, 1],
+      [1.6, 0],
+      [2.3, 0],
+      [2.75, -1],
     ],
     s,
   );
-  const leaving = s > 2.5;
-  const walkedOn = leaving ? WALK_ON : x - (STAND_X - WALK_ON);
-  const walkedOff = leaving ? STAND_X - x : 0;
-  const rise = bob(walkedOn, WALK_ON) + bob(walkedOff, WALK_OFF);
   // Into her walk on the way in, over the cup at the desk, into her walk out.
   const lean = (at: number) =>
     track(
@@ -147,18 +253,20 @@ function pickUp(s: number): Blocking {
           ],
           s,
         ) - rise,
-      lean: lean(s),
+      lean: lean(s) + step.pitch,
     },
     head: {
-      x: track(
-        [
-          [0.75, 0],
-          [1.45, -5],
-          [2.1, -5],
-          [2.6, 0],
-        ],
-        s,
-      ),
+      x:
+        track(
+          [
+            [0.75, 0],
+            [1.45, -5],
+            [2.1, -5],
+            [2.6, 0],
+          ],
+          s,
+        ) +
+        HEAD_TURN * turn,
       y: track(
         [
           [0.75, -58],
@@ -186,10 +294,10 @@ function pickUp(s: number): Blocking {
     look: {
       x: track(
         [
-          [0.5, 2],
-          [0.9, -3.5],
+          [0.55, FACING],
+          [0.95, -3.5],
           [2.2, -3.5],
-          [2.38, -3],
+          [2.45, -FACING],
         ],
         s,
       ),
@@ -213,8 +321,8 @@ function pickUp(s: number): Blocking {
     ),
     smile: AT_EASE,
     carried: {
-      x: lerp(HANG.x, CARRY.x, toCarry),
-      y: lerp(HANG.y, CARRY.y, toCarry) + 0.6 * rise,
+      x: lerp(HANG.x + HAND_SWING * step.swing, CARRY.x, toCarry),
+      y: lerp(HANG.y, CARRY.y + STEADY * rise, toCarry),
     },
     // Her hand comes down onto the handle from her own side of the cup. She
     // lifts the cup straight up before bringing it in.
@@ -258,26 +366,28 @@ function pickUp(s: number): Blocking {
       s,
     ),
     holding: s >= CUES.pickUp,
+    far: farArm(step, turn),
+    hair: hairTrail((when) => walkAt(when).x, s),
+    turn,
+    swing: step.swing,
     jeffGlance: 0,
     jeffPauses: false,
   };
 }
 
 function setDown(s: number): Blocking {
-  const x = track(
+  const walkAt = (when: number) => walk(when, 1.4, 3.95, 5.45);
+  const step = walkAt(s);
+  const { x, rise } = step;
+  const turn = track(
     [
-      [0, STAND_X - WALK_ON],
-      [1.4, STAND_X + OVERSHOOT, outQuad],
-      [1.8, STAND_X],
-      [3.95, STAND_X],
-      [5.45, STAND_X - WALK_OFF, inQuad],
+      [1.0, 1],
+      [1.6, 0],
+      [3.7, 0],
+      [4.15, -1],
     ],
     s,
   );
-  const leaving = s > 3.95;
-  const walkedOn = leaving ? WALK_ON : x - (STAND_X - WALK_ON);
-  const walkedOff = leaving ? STAND_X - x : 0;
-  const rise = bob(walkedOn, WALK_ON) + bob(walkedOff, WALK_OFF);
   const lean = (at: number) =>
     track(
       [
@@ -327,20 +437,22 @@ function setDown(s: number): Blocking {
           ],
           s,
         ) - rise,
-      lean: lean(s),
+      lean: lean(s) + step.pitch,
     },
     head: {
-      x: track(
-        [
-          [1, 0],
-          [1.7, -5],
-          [2.75, -5],
-          [3.25, 3],
-          [3.9, 3],
-          [4.5, 0],
-        ],
-        s,
-      ),
+      x:
+        track(
+          [
+            [1, 0],
+            [1.7, -5],
+            [2.75, -5],
+            [3.25, 3],
+            [3.9, 3],
+            [4.5, 0],
+          ],
+          s,
+        ) +
+        HEAD_TURN * turn,
       y: track(
         [
           [1, -58],
@@ -371,12 +483,12 @@ function setDown(s: number): Blocking {
     look: {
       x: track(
         [
-          [0.8, 2],
+          [0.8, FACING],
           [1.2, -3.5],
           [2.85, -3.5],
           [3.05, 6],
           [3.72, 6],
-          [3.9, -3],
+          [3.95, -FACING],
         ],
         s,
       ),
@@ -411,8 +523,8 @@ function setDown(s: number): Blocking {
       s,
     ),
     carried: {
-      x: lerp(CARRY.x, HANG.x, toHang),
-      y: lerp(CARRY.y, HANG.y, toHang) + 0.6 * rise,
+      x: lerp(CARRY.x, HANG.x + HAND_SWING * step.swing, toHang),
+      y: lerp(CARRY.y + STEADY * rise, HANG.y, toHang),
     },
     atDesk: {
       // It lands a little short, and she slides it over to him.
@@ -459,6 +571,10 @@ function setDown(s: number): Blocking {
       s,
     ),
     holding: s < CUES.setDown - RETURN_AT,
+    far: farArm(step, turn),
+    hair: hairTrail((when) => walkAt(when).x, s),
+    turn,
+    swing: step.swing,
     // He looks up at the cup as it arrives, and once more when she has gone.
     jeffGlance: track(
       [
@@ -494,7 +610,10 @@ export function poseAt(t: number, from: Side): Pose {
   const returning = t >= RETURN_AT;
   const side: Side = returning ? (from === "right" ? "left" : "right") : from;
   const blocking = returning ? setDown(t - RETURN_AT) : pickUp(t);
-  const { carried, atDesk, reach, ...rest } = blocking;
+  const { carried, atDesk, reach, turn, swing, ...blocked } = blocking;
+  // Her shoulders turn with her, and a little more with each stride.
+  const width = 1 - (1 - TURNED) * Math.abs(turn) * (1 - 0.25 * swing);
+  const rest = { ...blocked, root: { ...blocked.root, width } };
   const shoulder = shoulderOf(rest.root);
   const fist = {
     x: lerp(shoulder.x + carried.x, MUG.handle.x + atDesk.x, reach.x),
