@@ -6,6 +6,39 @@ import { DeskMug } from "./mug";
 import { Stage } from "./stage";
 import styles from "./hero-scene.module.css";
 
+/** The code that comes up from behind the lid as he types. */
+const SHAPES = {
+  open: "M3 -4.5L-3 0L3 4.5",
+  close: "M-3 -4.5L3 0L-3 4.5",
+  slash: "M2.5 -5L-2.5 5",
+  brace: "M2.5 -5.5C-0.5 -5.5 1 -1 -2.5 0C1 1 -0.5 5.5 2.5 5.5",
+  unbrace: "M-2.5 -5.5C0.5 -5.5 -1 -1 2.5 0C-1 1 0.5 5.5 -2.5 5.5",
+};
+const GLYPHS: {
+  shape: keyof typeof SHAPES;
+  x: number;
+  color: string;
+  /** Seconds into its loop that it leaves the lid. */
+  at: number;
+  slow?: boolean;
+}[] = [
+  { shape: "open", x: 196, color: "var(--hero-mug)", at: 0 },
+  { shape: "slash", x: 298, color: "var(--hero-mug-gold)", at: 0.32 },
+  { shape: "close", x: 212, color: "var(--hero-mug)", at: 0.66 },
+  { shape: "brace", x: 314, color: "var(--hero-mug-teal)", at: 1 },
+  { shape: "unbrace", x: 282, color: "var(--hero-mug-teal)", at: 3.1 },
+  { shape: "open", x: 180, color: "var(--hero-mug-gold)", at: 3.45 },
+  {
+    shape: "slash",
+    x: 196,
+    color: "var(--hero-mug-teal)",
+    at: 1.9,
+    slow: true,
+  },
+  { shape: "close", x: 314, color: "var(--hero-mug)", at: 5, slow: true },
+  { shape: "brace", x: 180, color: "var(--hero-mug)", at: 5.4, slow: true },
+];
+
 type HeroSceneProps = {
   className?: string;
   /** Actors behind Jeff: the far side of the room. */
@@ -16,8 +49,9 @@ type HeroSceneProps = {
   downstage?: React.ReactNode;
 };
 
-// The hero picture as layers, back to front. The parts of Jeff's own desk
-// that move are his arms, his head, his eyes, the laptop's lid and the mug.
+// The hero picture as layers, back to front. Of Jeff's own desk, what moves
+// is his head, his eyes, the screen's light on him, the code coming up from
+// behind the lid, and the mug.
 export default function HeroScene({
   className,
   backstage,
@@ -48,6 +82,16 @@ export default function HeroScene({
             <path
               d="M351.298 233.619L343.019 202.926L347.163 234.86"
               fill="var(--hero-ink)"
+            />
+          </g>
+          <g className={styles.screen}>
+            <ellipse
+              className={styles.screenLight}
+              cx="246"
+              cy="198"
+              rx="72"
+              ry="46"
+              fill="url(#hero-screen-light)"
             />
           </g>
           <g data-part="head" className={styles.head}>
@@ -109,6 +153,16 @@ export default function HeroScene({
                 d="M236.571 72.8523C235.032 72.7551 233.489 72.7381 231.948 72.8011C230.502 72.8593 229.06 72.9959 227.631 73.2103C226.216 73.4661 224.783 73.7047 223.35 74.0628C222.611 74.1992 221.917 74.4634 221.15 74.6169C220.383 74.7703 219.671 75.0516 218.83 75.188C219.324 74.5718 219.881 74.0008 220.494 73.4831C221.12 72.9894 221.795 72.5499 222.509 72.1703C223.953 71.4007 225.534 70.8753 227.178 70.6188C228.835 70.3685 230.529 70.409 232.17 70.7382C233.82 71.0558 235.343 71.7874 236.571 72.8523V72.8523Z"
                 fill="var(--hero-hair)"
               />
+              <g className={styles.screenChin}>
+                <ellipse
+                  className={styles.screenLight}
+                  cx="246"
+                  cy="142"
+                  rx="23"
+                  ry="15"
+                  fill="url(#hero-screen-light)"
+                />
+              </g>
               <g className={styles.eyeScan}>
                 <g data-part="eyes" className={styles.eyes}>
                   <circle
@@ -136,67 +190,78 @@ export default function HeroScene({
           <DeskMug />
         </g>
 
-        {/* Each arm is a forearm with its sleeve cuff, and lifts as one when
-            he types. Its skin carries on below the desk line and is cut off
-            there, and a still copy lies under it, so neither the page nor his
-            shirt shows past a lifted elbow. */}
+        {/* His forearms rest in front of the desk's edge and do not move.
+            Their skin carries on below the desk line and is cut off there. */}
         <g data-layer="jeff-forearms" clipPath="url(#hero-above-desk)">
           <clipPath id="hero-above-desk">
             <rect width={STAGE.width} height={STAGE.deskTop} />
           </clipPath>
           <path
-            d="M351.413 253.785L359.577 293.701L307.536 293.999L327.011 262.469L351.413 253.785Z"
-            fill="var(--hero-skin)"
+            d="M324 241.519L351.379 233L356 252.179L326.802 261L324 241.519V241.519Z"
+            fill="var(--hero-ink)"
           />
-          <g data-part="forearm-right" className={styles.forearmRight}>
-            <path
-              d="M324 241.519L351.379 233L356 252.179L326.802 261L324 241.519V241.519Z"
-              fill="var(--hero-ink)"
-            />
-            <path
-              d="M351.413 253.785L361.38 302.5H307.536L327.011 262.469L351.413 253.785Z"
-              fill="var(--hero-skin)"
-            />
-            <path
-              d="M327.011 262.469L318 265.676L307.536 293.999L311 293.5L330 263.5L327.011 262.469Z"
-              fill="var(--hero-skin)"
-            />
-          </g>
           <path
-            d="M176.251 293.998L121.844 293.521L130.531 252.602L176.251 266.388V293.998Z"
+            d="M351.413 253.785L361.38 302.5H307.536L327.011 262.469L351.413 253.785Z"
             fill="var(--hero-skin)"
           />
-          <g data-part="forearm-left" className={styles.forearmLeft}>
-            <path
-              d="M132.33 231L163.231 237.856L169 264L127 251.895L132.33 231V231Z"
-              fill="var(--hero-ink)"
-            />
-            <path
-              d="M176.251 302.5H119.93L130.531 252.602L176.251 266.388V302.5Z"
-              fill="var(--hero-skin)"
-            />
-          </g>
+          <path
+            d="M327.011 262.469L318 265.676L307.536 293.999L311 293.5L330 263.5L327.011 262.469Z"
+            fill="var(--hero-skin)"
+          />
+          <path
+            d="M132.33 231L163.231 237.856L169 264L127 251.895L132.33 231V231Z"
+            fill="var(--hero-ink)"
+          />
+          <path
+            d="M176.251 302.5H119.93L130.531 252.602L176.251 266.388V302.5Z"
+            fill="var(--hero-skin)"
+          />
         </g>
 
         <g data-layer="laptop">
-          <g className={styles.lidLeft}>
-            <g className={styles.lidRight}>
-              <rect
-                x="163.24"
-                y="188.732"
-                width="163.22"
-                height="99.3511"
-                rx="12.49"
-                fill="var(--hero-laptop)"
-              />
-              <circle
-                cx="246.033"
-                cy="240.773"
-                r="8.27926"
-                fill="var(--hero-pale)"
-              />
-            </g>
+          <radialGradient id="hero-screen-light">
+            <stop stopColor="var(--hero-screen)" />
+            <stop
+              offset="0.55"
+              stopColor="var(--hero-screen)"
+              stopOpacity="0.4"
+            />
+            <stop offset="1" stopColor="var(--hero-screen)" stopOpacity="0" />
+          </radialGradient>
+          {/* Drawn before the lid, so each symbol comes out from behind it. */}
+          <g
+            className={styles.work}
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {GLYPHS.map(({ shape, x, color, at, slow }) => (
+              <g key={at} transform={`translate(${x} 192) scale(1.5)`}>
+                <path
+                  className={
+                    slow ? `${styles.glyph} ${styles.glyphSlow}` : styles.glyph
+                  }
+                  style={{ animationDelay: `${at}s` }}
+                  d={SHAPES[shape]}
+                  stroke={color}
+                />
+              </g>
+            ))}
           </g>
+          <rect
+            x="163.24"
+            y="188.732"
+            width="163.22"
+            height="99.3511"
+            rx="12.49"
+            fill="var(--hero-laptop)"
+          />
+          <circle
+            cx="246.033"
+            cy="240.773"
+            r="8.27926"
+            fill="var(--hero-pale)"
+          />
           <rect
             x="165.606"
             y="283.354"
