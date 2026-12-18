@@ -18,10 +18,11 @@
   --hero-mug: #0ea5e9;
   --hero-coffee: #995802;
   --hero-white: white;
-  --hero-steam: #b4b4bd;
+  --hero-steam: #80808c;
   --hero-mug-gold: #e2a93b;
   --hero-mug-teal: #49baac;
-  --hero-mug-stone: #d1d5db;
+  --hero-mug-stone: #b3b9c4;
+  --hero-mug-inside: #dfe3e8;
   --hero-pale: #f7f9fa;
   --hero-laptop: #71717a;
   --hero-laptop-base: #424242;
@@ -421,15 +422,18 @@
 /* The cup. Unless told otherwise it is finished: no steam, and only the
    dregs left at the bottom of what shows of its inside. */
 .mugCoffee,
-.mugSteam {
+.mugSteam,
+.mugDrip {
   transition-duration: 600ms;
   transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* A finished cup: a last line of coffee in the bottom and a drip down the
+   side. */
 .mugCoffee {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  transform: scaleY(0.18);
+  transform: scaleY(0.2);
   transition-property: transform;
 }
 
@@ -438,14 +442,22 @@
   transition-property: opacity;
 }
 
+.mugDrip {
+  transition-property: opacity;
+}
+
 .mugFull .mugCoffee {
   transform: none;
+}
+
+.mugFull .mugDrip {
+  opacity: 0;
 }
 
 /* A fresh cup on the desk goes cold and is drunk a sip at a time, in less
    time than anyone takes to come back for it. It runs once and stays at its
    end, which is the finished cup above; so does a cup that may not move. */
-.stage[data-stage] .mugCooling :is(.mugCoffee, .mugSteam) {
+.stage[data-stage] .mugCooling :is(.mugCoffee, .mugSteam, .mugDrip) {
   animation-duration: 170s;
   animation-fill-mode: both;
 }
@@ -458,6 +470,11 @@
 .stage[data-stage] .mugCooling .mugSteam {
   animation-name: mug-steam;
   animation-timing-function: linear;
+}
+
+.stage[data-stage] .mugCooling .mugDrip {
+  animation-name: mug-drip;
+  animation-timing-function: step-end;
 }
 
 @keyframes mug-drink {
@@ -481,7 +498,17 @@
   }
   87%,
   100% {
-    transform: scaleY(0.18);
+    transform: scaleY(0.2);
+  }
+}
+
+@keyframes mug-drip {
+  0% {
+    opacity: 0;
+  }
+  40%,
+  100% {
+    opacity: 1;
   }
 }
 

@@ -22,6 +22,13 @@ const HOLDS: [number, number][] = [
   [5.3 + 1.9, 5.3 + 2.75],
   [5.3 + 3.3, 5.3 + 3.9],
 ];
+/** The whole of each time she stands at the desk, arm at work or at rest. */
+const STANDS: [number, number][] = [
+  [1.85, 2.5],
+  [5.3 + 1.8, 5.3 + 3.95],
+];
+/** Half the width of her arm at the shoulder and elbow, and of her hand. */
+const ARM_HALF_WIDTH = [8.5, 8.5, 11];
 
 const worst = {
   reachError: 0,
@@ -34,6 +41,7 @@ const worst = {
   fistStep: 0,
   elbowStep: 0,
   faceInset: Infinity,
+  armInset: Infinity,
   headroom: Infinity,
 };
 const failures: string[] = [];
@@ -111,6 +119,20 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
       );
       worst.faceInset = Math.min(worst.faceInset, inset);
     }
+
+    // Her working arm is the one nearest the edge of the frame. While she
+    // stands at the desk none of it may be in the soft edge, or it shows as
+    // an arm in pieces.
+    if (STANDS.some(([a, b]) => t >= a && t <= b)) {
+      [shoulder, elbow, fist].forEach((joint, i) => {
+        const x = stageX(joint.x, pose.side);
+        worst.armInset = Math.min(
+          worst.armInset,
+          x - ARM_HALF_WIDTH[i] - EDGE_FADE,
+          STAGE.width - EDGE_FADE - (x + ARM_HALF_WIDTH[i]),
+        );
+      });
+    }
   }
 
   // At each handover the held mug must be exactly where the desk draws it.
@@ -151,6 +173,11 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
   ["fistStep", `fist travel per 1/${FPS}s (units)`, (v) => v < 1.5],
   ["elbowStep", `elbow travel per 1/${FPS}s (units)`, (v) => v < 1.5],
   ["faceInset", "face inside the soft edge at holds (units)", (v) => v >= 0],
+  [
+    "armInset",
+    "working arm inside the soft edge while she stands (units)",
+    (v) => v >= 0,
+  ],
   [
     "headroom",
     "top of her hair below the top of the frame (units)",

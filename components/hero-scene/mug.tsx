@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { MIRROR_X, MUG, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { useStage } from "./stage";
@@ -58,9 +59,9 @@ export function MugArt({ design, state, onFinished }: MugArtProps) {
       {trim === "band" && (
         <rect
           x={BODY.x}
-          y="266"
+          y="275"
           width={BODY.width}
-          height="9"
+          height="8"
           fill="var(--hero-white)"
         />
       )}
@@ -88,35 +89,36 @@ export function MugArt({ design, state, onFinished }: MugArtProps) {
           x="-15.967"
           y="244.321"
           width="31.934"
-          height="7.097"
-          rx="3.548"
+          height="10.2"
+          rx="5.1"
           fill="var(--hero-white)"
         />
         {/* The inside of the cup, which shows as the coffee goes down. */}
         <rect
-          x="-15.9"
-          y="245.56"
-          width="31.8"
-          height="5.83"
-          rx="2.9"
-          fill={colour}
-        />
-        <rect
-          x="-15.9"
-          y="245.56"
-          width="31.8"
-          height="5.83"
-          rx="2.9"
-          fill="var(--hero-ink)"
-          opacity="0.5"
+          x="-14.4"
+          y="245.9"
+          width="28.8"
+          height="7.1"
+          rx="3.55"
+          fill="var(--hero-mug-inside)"
         />
         <rect
           className={styles.mugCoffee}
-          x="-15.9"
-          y="245.56"
-          width="31.8"
-          height="5.83"
-          rx="2.9"
+          x="-14.4"
+          y="245.9"
+          width="28.8"
+          height="7.1"
+          rx="3.55"
+          fill="var(--hero-coffee)"
+        />
+        {/* What a finished cup has down its side. */}
+        <rect
+          className={styles.mugDrip}
+          x="5.2"
+          y="251"
+          width="3"
+          height="10.5"
+          rx="1.5"
           fill="var(--hero-coffee)"
         />
         {state === "cooling" && (
@@ -148,7 +150,12 @@ export const sideTransform = (side: Side) =>
 // The mug on the desk. A fresh one steams, cools and is drunk over the next
 // few minutes, by which time it is ready to be taken away.
 export function DeskMug() {
-  const { mug, setMug } = useStage();
+  const { mug, setMug, reducedMotion } = useStage();
+  // Someone who asks for reduced motion sees the finished cup, and it stays
+  // finished if they change their mind.
+  useEffect(() => {
+    if (reducedMotion) setMug({ fresh: false });
+  }, [reducedMotion, setMug]);
   if (!mug.onDesk) return null;
   return (
     <g data-part="mug" transform={sideTransform(mug.side)}>

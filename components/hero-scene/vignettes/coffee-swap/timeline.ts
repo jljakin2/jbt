@@ -21,13 +21,13 @@ export const CUES = {
 /** When she is out of the picture: between the halves, and at the end. */
 export const OFFSTAGE = [0, 4, RETURN_AT, RETURN_AT + 5.45] as const;
 
-// Where she stands at the desk: beside Jeff, with her working shoulder over
-// the cup's handle and her whole face inside the soft edge.
-const STAND_X = 86;
+// Where she stands at the desk: beside Jeff and a little behind him, far
+// enough in that her working arm, elbow and all, is clear of the soft edge.
+const STAND_X = 102;
 /** Base of her neck when she stands straight; bending to the desk adds. */
 const STAND_Y = 133;
-const WALK_ON = 164;
-const WALK_OFF = 166;
+const WALK_ON = 180;
+const WALK_OFF = 182;
 const STEPS = 2;
 /** She steps a little past her spot and settles back onto it. */
 const OVERSHOOT = 2.5;
@@ -39,7 +39,7 @@ const AT_EASE = 0.32;
 // Her fist relative to the shoulder when the arm is not working at the desk:
 // hanging all but straight at her side, just outside the handle, and holding
 // the cup by its handle in front of her.
-const HANG = { x: -7, y: 103 };
+const HANG = { x: -20, y: 102 };
 const CARRY = { x: 38, y: 26 };
 
 type Ease = (u: number) => number;

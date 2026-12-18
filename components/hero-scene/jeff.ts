@@ -13,15 +13,22 @@ export type JeffPose = {
   typing?: boolean;
 };
 
+// A vignette calls this every frame with a pose that seldom changes, and each
+// write restyles the whole picture, so only what is new is written.
+function set(frame: SVGSVGElement, property: string, value: string) {
+  if (frame.style.getPropertyValue(property) !== value)
+    frame.style.setProperty(property, value);
+}
+
 export function poseJeff(frame: SVGSVGElement, pose: JeffPose) {
   const { gaze, tilt, lift, typing } = pose;
   if (gaze) {
-    frame.style.setProperty("--jeff-gaze-x", `${gaze.x}px`);
-    frame.style.setProperty("--jeff-gaze-y", `${gaze.y}px`);
+    set(frame, "--jeff-gaze-x", `${gaze.x}px`);
+    set(frame, "--jeff-gaze-y", `${gaze.y}px`);
   }
-  if (tilt !== undefined) frame.style.setProperty("--jeff-tilt", `${tilt}deg`);
-  if (lift !== undefined) frame.style.setProperty("--jeff-lift", `${-lift}px`);
-  if (typing !== undefined) {
+  if (tilt !== undefined) set(frame, "--jeff-tilt", `${tilt}deg`);
+  if (lift !== undefined) set(frame, "--jeff-lift", `${-lift}px`);
+  if (typing !== undefined && typing === "jeffTyping" in frame.dataset) {
     if (typing) delete frame.dataset.jeffTyping;
     else frame.dataset.jeffTyping = "paused";
   }

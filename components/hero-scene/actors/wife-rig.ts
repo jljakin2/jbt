@@ -151,13 +151,20 @@ export function collectRig(...roots: (Element | null)[]) {
   return parts as RigParts;
 }
 
+// Most of her holds still from one frame to the next, so a part is only
+// written when what it is given has changed.
+function write(part: Element | undefined, attribute: string, value: string) {
+  if (part && part.getAttribute(attribute) !== value)
+    part.setAttribute(attribute, value);
+}
+
 export function poseRig(parts: RigParts, pose: WifePose) {
   const { transform, opacity, d } = rigAttributes(pose);
   (Object.keys(transform) as (keyof typeof transform)[]).forEach((part) =>
-    parts[part]?.setAttribute("transform", transform[part]),
+    write(parts[part], "transform", transform[part]),
   );
   (Object.keys(opacity) as (keyof typeof opacity)[]).forEach((part) =>
-    parts[part]?.setAttribute("opacity", n(opacity[part])),
+    write(parts[part], "opacity", n(opacity[part])),
   );
-  parts.mouth?.setAttribute("d", d.mouth);
+  write(parts.mouth, "d", d.mouth);
 }
