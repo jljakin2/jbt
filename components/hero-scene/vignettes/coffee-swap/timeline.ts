@@ -616,12 +616,8 @@ export type Pose = WifePose & {
   jeffPauses: boolean;
   /** Width of the soft edge: it draws in as she comes to her spot. */
   edgeFade: number;
-  /** Whether any of her is in the picture. */
-  inView: boolean;
 };
 
-/** How far her hair and her inner arm reach from the base of her neck. */
-const REACH_IN = 76;
 /** How far from her spot the soft edge starts to draw in. */
 const SETTLE_WITHIN = 44;
 const EDGE_STEP = 3;
@@ -653,7 +649,6 @@ export function poseAt(t: number, from: Side): Pose {
     fist,
     arm: solveArm(rest.root, fist),
     edgeFade,
-    inView: rest.root.x + REACH_IN > 0,
   };
 }
 

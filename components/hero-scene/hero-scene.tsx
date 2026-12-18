@@ -6,42 +6,6 @@ import { DeskMug } from "./mug";
 import { Stage } from "./stage";
 import styles from "./hero-scene.module.css";
 
-/** The code that comes up from behind the lid as he types. */
-const SHAPES = {
-  open: "M3 -4.5L-3 0L3 4.5",
-  close: "M-3 -4.5L3 0L-3 4.5",
-  slash: "M2.5 -5L-2.5 5",
-  brace: "M2.5 -5.5C-0.5 -5.5 1 -1 -2.5 0C1 1 -0.5 5.5 2.5 5.5",
-  unbrace: "M-2.5 -5.5C0.5 -5.5 -1 -1 2.5 0C-1 1 0.5 5.5 -2.5 5.5",
-};
-const GLYPHS: {
-  shape: keyof typeof SHAPES;
-  x: number;
-  color: string;
-  /** Seconds into its loop that it leaves the lid. */
-  at: number;
-  slow?: boolean;
-}[] = [
-  { shape: "open", x: 196, color: "var(--hero-mug)", at: 0 },
-  { shape: "slash", x: 298, color: "var(--hero-mug-gold)", at: 0.32 },
-  { shape: "close", x: 212, color: "var(--hero-mug)", at: 0.66 },
-  { shape: "brace", x: 314, color: "var(--hero-mug-teal)", at: 1 },
-  { shape: "unbrace", x: 282, color: "var(--hero-mug-teal)", at: 3.1 },
-  { shape: "open", x: 180, color: "var(--hero-mug-gold)", at: 3.45 },
-  {
-    shape: "slash",
-    x: 196,
-    color: "var(--hero-mug-teal)",
-    at: 1.9,
-    slow: true,
-  },
-  { shape: "close", x: 314, color: "var(--hero-mug)", at: 5, slow: true },
-  { shape: "brace", x: 180, color: "var(--hero-mug)", at: 5.4, slow: true },
-];
-
-/** Where his left ends and his right begins, for the code either side. */
-const MIDDLE = 246;
-
 type HeroSceneProps = {
   className?: string;
   /** Actors behind Jeff: the far side of the room. */
@@ -53,8 +17,7 @@ type HeroSceneProps = {
 };
 
 // The hero picture as layers, back to front. Of Jeff's own desk, what moves
-// is his head, his eyes, the screen's light on him, the code coming up from
-// behind the lid, and the mug.
+// is his head, his eyes, the screen's light on him, and the mug.
 export default function HeroScene({
   className,
   backstage,
@@ -231,30 +194,6 @@ export default function HeroScene({
             />
             <stop offset="1" stopColor="var(--hero-screen)" stopOpacity="0" />
           </radialGradient>
-          {/* Drawn before the lid, so each symbol comes out from behind it. */}
-          <g
-            className={styles.work}
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            {GLYPHS.map(({ shape, x, color, at, slow }) => (
-              <g
-                key={at}
-                className={x < MIDDLE ? styles.codeLeft : styles.codeRight}
-                transform={`translate(${x} 192) scale(1.5)`}
-              >
-                <path
-                  className={
-                    slow ? `${styles.glyph} ${styles.glyphSlow}` : styles.glyph
-                  }
-                  style={{ animationDelay: `${at}s` }}
-                  d={SHAPES[shape]}
-                  stroke={color}
-                />
-              </g>
-            ))}
-          </g>
           <rect
             x="163.24"
             y="188.732"

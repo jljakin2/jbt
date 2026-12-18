@@ -40,7 +40,7 @@
    and steam shows there as white. */
 :global(.dark) .stage {
   --hero-steam: white;
-  --hero-screen-strength: 0.9;
+  --hero-screen-strength: 0.4;
   --hero-wife-hair: #5e3a20;
   --hero-wife-hair-light: #7e5030;
   --hero-wife-hair-deep: #472a16;
@@ -64,22 +64,14 @@
 /* Idle life. Durations are deliberately unrelated to each other so the scene
    never visibly loops. */
 .stage[data-stage]
-  :is(
-    .eyes,
-    .eyeScan,
-    .headSway,
-    .steamSway,
-    .steamRise,
-    .screenLight,
-    .glyph
-  ) {
+  :is(.eyes, .eyeScan, .headSway, .steamSway, .steamRise, .screenLight) {
   transform-box: fill-box;
   animation-iteration-count: infinite;
 }
 
 /* Working. His arms rest: what shows he is at it is the screen's light on
-   his shirt and chin, shifting as what is on it changes, and the code he is
-   writing coming up from behind the lid. */
+   his shirt and chin, shifting as what is on it changes, and his eyes
+   reading. */
 .screen {
   mix-blend-mode: screen;
   opacity: var(--hero-screen-strength);
@@ -96,27 +88,6 @@
   opacity: calc(var(--hero-screen-strength) * 0.6);
 }
 
-.work {
-  transition: opacity 260ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.glyph {
-  opacity: 0;
-  transform-origin: 50% 50%;
-}
-
-.stage[data-stage] .glyph {
-  animation-name: glyph-rise;
-  animation-duration: 6.1s;
-  animation-timing-function: linear;
-  animation-fill-mode: backwards;
-}
-
-.stage[data-stage] .glyphSlow {
-  animation-name: glyph-rise-back;
-  animation-duration: 7.9s;
-}
-
 .stage[data-stage] .eyes {
   transform-origin: 50% 50%;
   animation-name: blink;
@@ -124,12 +95,13 @@
   animation-timing-function: ease-in-out;
 }
 
-/* His eyes follow what he types along the line and jump back for the next,
-   and his head is never quite still. Both are a pixel or two. */
+/* He reads: along a line, down to the next and back to its start, three
+   lines and then up to the top again. His head is never quite still. Both
+   are a pixel or two. */
 .stage[data-stage] .eyeScan {
   animation-name: eye-scan;
-  animation-duration: 9.7s;
-  animation-timing-function: ease-in-out;
+  animation-duration: 8.3s;
+  animation-timing-function: linear;
 }
 
 .stage[data-stage] .headSway {
@@ -168,26 +140,10 @@
   transition: none;
 }
 
-/* On a break, or when a scene stops him, the code stops coming and what is
-   in the air goes with it; the screen holds the light it had. */
-.stage[data-jeff-typing="paused"] :is(.eyeScan, .screenLight, .glyph) {
+/* On a break, or when a scene stops him, his eyes leave the line and the
+   screen holds the light it had. */
+.stage[data-jeff-typing="paused"] :is(.eyeScan, .screenLight) {
   animation-play-state: paused;
-}
-
-.stage[data-jeff-typing="paused"] .work {
-  opacity: 0;
-}
-
-/* The code is in front of Jeff, so it would also be in front of anyone
-   standing behind him. It stops on the side where somebody is. */
-.codeLeft,
-.codeRight {
-  transition: opacity 200ms ease-out;
-}
-
-.stage:is([data-company="left"], [data-company="both"]) .codeLeft,
-.stage:is([data-company="right"], [data-company="both"]) .codeRight {
-  opacity: 0;
 }
 
 .stage[data-stage] .steamSway {
@@ -202,48 +158,6 @@
   animation-name: steam-rise;
   animation-duration: 6.1s;
   animation-timing-function: linear;
-}
-
-/* One symbol: out from behind the lid, up past his chest, and gone, in
-   about a fifth of the loop. The rest of the loop it waits its turn. */
-@keyframes glyph-rise {
-  0% {
-    opacity: 0;
-    transform: translate(0, 6px) scale(0.7);
-  }
-  3% {
-    opacity: 1;
-    transform: translate(0, -3px) scale(1);
-  }
-  16% {
-    opacity: 1;
-    transform: translate(1.5px, -20px) rotate(6deg);
-  }
-  28%,
-  100% {
-    opacity: 0;
-    transform: translate(3px, -30px) rotate(10deg);
-  }
-}
-
-@keyframes glyph-rise-back {
-  0% {
-    opacity: 0;
-    transform: translate(0, 6px) scale(0.7);
-  }
-  2.3% {
-    opacity: 1;
-    transform: translate(0, -3px) scale(1);
-  }
-  12.4% {
-    opacity: 1;
-    transform: translate(-1.5px, -19px) rotate(-7deg);
-  }
-  21.5%,
-  100% {
-    opacity: 0;
-    transform: translate(-3px, -28px) rotate(-11deg);
-  }
 }
 
 /* What is on the screen changes, and the light on him with it. */
@@ -278,21 +192,30 @@
 /* Two lines read across, the second shorter, then a look at one spot. */
 @keyframes eye-scan {
   0%,
-  78%,
   100% {
-    transform: translateX(-2px);
+    transform: translate(-2.4px, -0.5px);
   }
-  30% {
-    transform: translateX(2.6px);
+  25% {
+    transform: translate(2.5px, -0.5px);
   }
-  33% {
-    transform: translateX(-2.2px);
+  27% {
+    transform: translate(-2.4px, 0.1px);
   }
-  56% {
-    transform: translateX(1.4px);
+  51% {
+    transform: translate(2.2px, 0.1px);
   }
-  59% {
-    transform: translateX(-2px);
+  53% {
+    transform: translate(-2.4px, 0.7px);
+  }
+  70% {
+    transform: translate(1.2px, 0.7px);
+  }
+  /* The end of what is there: he stays on it a moment, then goes back up. */
+  86% {
+    transform: translate(1.4px, 0.7px);
+  }
+  89% {
+    transform: translate(-2.4px, -0.5px);
   }
 }
 

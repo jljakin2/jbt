@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { WifeArm, WifeBody } from "../../actors/wife";
 import {
@@ -10,7 +10,7 @@ import {
   type RigParts,
 } from "../../actors/wife-rig";
 import { CUP_COUNT } from "../../mug";
-import { setCompany, setWings, Slot, useStage } from "../../stage";
+import { setWings, Slot, useStage } from "../../stage";
 import { useTimeline } from "../use-timeline";
 import { CUES, DURATION, poseAt } from "./timeline";
 
@@ -64,7 +64,6 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
       const pose = poseAt(t, from);
       poseRig(rig.current, pose);
       setWings(frame, pose.edgeFade);
-      setCompany(frame, pose.inView ? pose.side : null);
 
       // Jeff only spends his eyes on it, and stops typing while he looks.
       const toward = to === "left" ? -1 : 1;
@@ -78,8 +77,6 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
     },
     onEnd,
   );
-
-  useEffect(() => () => setCompany(frame, null), [frame]);
 
   const offstage = rigAttributes(poseAt(0, from));
 

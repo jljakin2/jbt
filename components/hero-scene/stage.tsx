@@ -207,8 +207,8 @@ export function setWings(frame: SVGSVGElement | null, fade: number) {
 }
 
 /**
- * For a vignette to say which side of Jeff someone is standing behind, so
- * the code coming off his laptop is not drawn across them.
+ * Marks which side of Jeff someone is standing behind. Nothing reads it now
+ * that no code comes off his laptop; it goes when its last caller does.
  */
 export function setCompany(
   frame: SVGSVGElement | null,
