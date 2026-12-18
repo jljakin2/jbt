@@ -2,86 +2,125 @@ import { STAGE } from "../geometry";
 import styles from "./backdrop.module.css";
 
 const ID = "hero-room";
-/** How far in from each side the wall reaches full strength. */
-const SIDE_FADE = 76;
-/** The same for the top, where Jeff's hair all but touches the frame. */
-const TOP_FADE = 72;
-/** A fade that leaves and arrives gently, as [how far along, how shown]. */
-const EASE = [
-  [0, 0],
-  [0.2, 0.1],
-  [0.4, 0.35],
-  [0.6, 0.65],
-  [0.8, 0.9],
-  [1, 1],
-] as const;
-/** The wall ends inside the desk, so no edge of it shows. */
-const WALL_BOTTOM = STAGE.deskTop + 6;
 
-// The room Jeff works in: the far wall of it, behind everyone. It has no
-// frame of its own. The wall dies away into the page at the sides and the
-// top, and the desk covers where it ends. Nothing in it moves.
+/**
+ * The wall is a wash of watercolour: a thin first coat and two fuller ones
+ * over it, each with its own uneven edge, so the paint thins where fewer
+ * reach. They run past the frame on every side but the bottom, where the
+ * desk is.
+ */
+const FIRST_COAT =
+  "M499.1 140.0C499.3 145.8 499.2 151.7 499.0 157.5C498.8 163.3 498.4 169.2 497.8 175.0C497.1 180.8 497.0 186.8 495.0 192.3C493.0 197.8 488.9 202.9 485.6 208.0C482.4 213.0 477.9 217.5 475.5 222.7C473.1 227.9 473.4 233.9 471.4 239.2C469.3 244.4 466.8 249.6 463.2 254.0C459.6 258.4 454.3 262.0 449.6 265.6C445.0 269.3 440.3 272.8 435.2 275.8C430.2 278.8 424.6 281.3 419.3 283.7C413.9 286.0 408.3 288.1 402.9 289.9C397.5 291.8 392.2 293.4 386.8 294.8C381.4 296.2 376.0 297.2 370.7 298.1C365.4 299.0 360.0 299.5 354.9 300.2C349.9 300.9 345.1 301.6 340.4 302.3C335.7 302.9 331.2 303.6 326.7 304.0C322.2 304.5 317.7 304.6 313.3 304.9C308.9 305.1 304.7 305.3 300.5 305.5C296.4 305.7 292.4 306.0 288.4 306.0C284.3 306.1 280.3 305.9 276.4 305.7C272.5 305.5 268.6 305.1 264.8 304.7C261.0 304.4 257.2 303.9 253.5 303.5C249.8 303.1 246.2 302.5 242.6 302.4C239.1 302.2 235.6 302.4 232.0 302.6C228.4 302.9 224.9 303.5 221.3 303.9C217.6 304.2 214.1 304.3 210.3 304.9C206.5 305.6 202.6 306.8 198.6 307.7C194.7 308.5 190.4 310.0 186.5 310.0C182.5 309.9 179.0 308.1 175.2 307.4C171.4 306.6 167.6 305.9 163.5 305.4C159.4 304.9 155.2 304.8 150.9 304.5C146.5 304.2 142.2 303.9 137.6 303.6C133.0 303.3 128.4 302.9 123.3 302.7C118.2 302.6 112.4 303.1 107.1 302.8C101.7 302.5 96.1 302.0 91.0 300.8C85.9 299.6 81.5 297.3 76.4 295.6C71.4 293.8 66.2 292.0 60.9 290.0C55.6 288.1 50.1 286.1 44.8 283.6C39.6 281.2 33.8 278.8 29.4 275.4C24.9 272.0 22.0 267.5 18.3 263.4C14.6 259.3 11.2 255.0 7.1 250.9C3.0 246.8 -1.8 242.9 -6.2 238.7C-10.6 234.4 -15.7 230.2 -19.4 225.4C-23.2 220.5 -26.3 215.2 -28.6 209.8C-30.9 204.4 -32.3 198.6 -33.5 192.8C-34.7 187.1 -35.4 181.1 -35.7 175.2C-36.0 169.4 -35.8 163.4 -35.6 157.5C-35.3 151.7 -34.4 145.8 -34.2 140.0C-34.0 134.2 -34.1 128.4 -34.2 122.6C-34.2 116.7 -34.4 110.8 -34.5 104.9C-34.6 99.0 -34.2 93.1 -34.6 87.0C-35.0 80.8 -36.3 74.4 -37.1 67.9C-37.9 61.4 -39.9 54.2 -39.2 47.9C-38.5 41.7 -36.6 35.4 -32.8 30.3C-29.1 25.2 -22.8 21.0 -16.6 17.4C-10.4 13.8 -2.7 11.1 4.4 8.6C11.5 6.1 19.1 4.2 26.1 2.5C33.2 0.7 40.1 -0.9 46.8 -2.1C53.6 -3.3 60.0 -4.4 66.7 -5.0C73.3 -5.6 80.3 -5.3 86.5 -5.5C92.7 -5.7 98.8 -5.4 103.7 -6.3C108.6 -7.2 112.1 -9.4 116.1 -11.1C120.0 -12.8 123.4 -15.1 127.4 -16.5C131.4 -18.0 135.8 -18.7 139.9 -19.5C144.0 -20.4 148.1 -21.2 152.3 -21.7C156.4 -22.2 160.6 -22.4 164.6 -22.6C168.7 -22.8 172.9 -22.4 176.8 -22.7C180.7 -22.9 184.3 -23.5 188.1 -24.0C191.8 -24.5 195.4 -25.3 199.0 -25.8C202.7 -26.3 206.4 -26.6 210.0 -26.9C213.7 -27.3 217.3 -27.6 221.0 -27.7C224.7 -27.8 228.3 -27.5 232.0 -27.3C235.7 -27.1 239.3 -26.7 242.9 -26.6C246.6 -26.5 250.3 -26.9 254.0 -26.8C257.6 -26.6 261.3 -26.3 265.0 -25.7C268.6 -25.1 272.0 -23.7 275.7 -23.3C279.5 -22.8 283.3 -22.8 287.3 -22.9C291.3 -23.0 295.7 -23.8 299.9 -24.0C304.2 -24.1 308.4 -24.0 312.8 -23.9C317.2 -23.8 321.7 -23.6 326.3 -23.4C330.9 -23.1 335.8 -23.0 340.6 -22.6C345.4 -22.1 350.2 -21.4 355.3 -20.6C360.3 -19.9 365.5 -19.2 370.8 -18.2C376.0 -17.3 381.5 -16.2 386.9 -14.9C392.3 -13.5 397.6 -11.8 403.2 -10.1C408.8 -8.5 414.9 -6.9 420.7 -4.8C426.5 -2.7 432.8 -0.6 438.1 2.3C443.5 5.2 448.2 8.8 452.8 12.5C457.4 16.2 461.7 20.4 465.9 24.6C470.2 28.9 474.7 33.2 478.1 38.0C481.6 42.9 484.4 48.1 486.6 53.6C488.8 59.0 490.0 64.8 491.3 70.5C492.6 76.2 493.5 82.0 494.3 87.8C495.1 93.6 495.5 99.4 496.0 105.2C496.6 111.0 497.1 116.8 497.6 122.6C498.1 128.4 498.9 134.2 499.1 140.0Z";
+const WASH =
+  "M481.2 143.0C481.6 148.4 482.3 153.9 482.4 159.3C482.5 164.8 482.3 170.3 481.9 175.7C481.4 181.1 480.5 186.5 479.7 192.0C479.0 197.4 478.5 203.0 477.4 208.4C476.4 213.8 475.3 219.3 473.3 224.4C471.3 229.5 468.5 234.5 465.5 239.1C462.4 243.7 458.8 248.1 454.9 252.2C451.1 256.3 446.8 260.1 442.4 263.6C438.0 267.1 433.4 270.4 428.5 273.3C423.6 276.2 418.3 278.6 413.1 280.8C408.0 283.1 402.8 285.1 397.7 287.0C392.5 288.8 387.4 290.4 382.3 291.8C377.2 293.2 372.2 294.5 367.3 295.5C362.3 296.6 357.4 297.5 352.5 298.1C347.7 298.8 342.8 299.2 338.2 299.6C333.5 300.1 329.0 300.4 324.6 300.7C320.2 301.0 315.9 301.4 311.7 301.6C307.5 301.8 303.3 301.8 299.3 301.8C295.2 301.8 291.2 301.6 287.4 301.6C283.5 301.7 279.8 301.8 276.1 301.9C272.4 302.0 268.8 302.1 265.2 302.2C261.6 302.3 258.0 302.3 254.5 302.4C251.0 302.5 247.5 302.5 244.0 302.6C240.5 302.6 237.0 302.5 233.5 302.5C230.0 302.5 226.6 302.4 223.1 302.4C219.6 302.4 216.1 302.4 212.5 302.4C209.0 302.4 205.4 302.3 201.8 302.3C198.2 302.3 194.6 302.2 190.8 302.3C187.1 302.4 183.2 302.6 179.3 302.7C175.4 302.8 171.4 302.8 167.4 302.7C163.3 302.5 159.3 302.2 155.2 301.9C151.0 301.6 146.7 301.3 142.3 300.9C138.0 300.5 133.4 300.2 128.8 299.6C124.2 299.1 119.6 298.5 114.8 297.7C110.0 296.9 105.2 296.0 100.2 295.0C95.2 294.0 90.2 292.8 85.0 291.5C79.9 290.1 74.6 288.7 69.3 287.0C64.0 285.3 58.5 283.6 53.1 281.4C47.8 279.3 42.5 276.8 37.3 274.1C32.1 271.4 26.5 268.6 21.7 265.3C17.0 261.9 12.7 258.0 8.5 253.9C4.4 249.9 0.4 245.6 -3.2 241.1C-6.8 236.5 -10.1 231.7 -13.3 226.8C-16.4 221.8 -19.8 216.8 -22.0 211.5C-24.1 206.1 -25.7 200.4 -26.1 194.6C-26.5 188.9 -25.2 182.8 -24.5 177.0C-23.9 171.2 -22.7 165.4 -22.1 159.8C-21.6 154.1 -21.4 148.6 -21.1 143.0C-20.9 137.4 -20.8 131.9 -20.6 126.3C-20.5 120.8 -20.6 115.2 -20.3 109.6C-20.0 104.0 -19.8 98.3 -18.8 92.8C-17.8 87.3 -16.1 81.9 -14.3 76.6C-12.4 71.3 -10.0 66.2 -7.6 61.2C-5.2 56.1 -2.8 51.1 0.2 46.4C3.2 41.7 6.7 37.2 10.6 33.1C14.4 29.0 19.0 25.2 23.5 21.8C28.1 18.3 32.8 15.1 37.8 12.3C42.8 9.4 48.1 6.9 53.6 4.9C59.1 3.0 64.9 1.4 70.9 0.4C76.9 -0.6 83.1 -1.2 89.4 -1.1C95.6 -1.1 102.4 -0.2 108.6 0.5C114.7 1.3 121.1 3.0 126.1 3.1C131.2 3.2 135.2 2.7 138.8 1.3C142.4 -0.1 144.8 -3.1 148.0 -5.2C151.1 -7.2 154.2 -9.4 157.5 -11.1C160.9 -12.7 164.5 -13.9 168.1 -15.0C171.7 -16.0 175.3 -16.9 179.1 -17.3C182.8 -17.8 186.7 -17.8 190.4 -17.8C194.2 -17.9 197.9 -17.7 201.5 -17.7C205.2 -17.6 208.8 -17.6 212.4 -17.6C215.9 -17.5 219.5 -17.4 223.0 -17.5C226.5 -17.5 230.0 -17.7 233.5 -17.8C237.0 -18.0 240.5 -18.2 244.1 -18.3C247.6 -18.3 251.1 -18.2 254.7 -18.2C258.3 -18.3 262.0 -18.5 265.6 -18.5C269.3 -18.5 273.0 -18.5 276.7 -18.2C280.4 -17.8 283.9 -16.9 287.6 -16.4C291.3 -15.9 295.0 -15.4 299.0 -15.2C303.0 -15.0 307.2 -15.2 311.5 -15.1C315.7 -15.0 320.0 -14.8 324.4 -14.4C328.8 -14.1 333.2 -13.6 337.8 -13.1C342.4 -12.6 347.3 -12.3 352.2 -11.7C357.1 -11.1 362.2 -10.5 367.4 -9.7C372.6 -8.9 377.9 -8.0 383.2 -6.7C388.5 -5.4 393.9 -4.0 399.0 -2.2C404.1 -0.3 409.0 2.1 413.9 4.5C418.8 7.0 423.6 9.8 428.5 12.7C433.3 15.6 438.4 18.6 442.9 22.1C447.4 25.6 451.7 29.4 455.4 33.5C459.2 37.7 462.5 42.2 465.6 46.9C468.6 51.5 471.6 56.4 473.8 61.4C476.0 66.5 477.7 71.9 478.7 77.3C479.7 82.7 479.6 88.5 479.8 94.0C480.0 99.6 479.7 105.1 479.7 110.6C479.8 116.1 479.9 121.4 480.1 126.8C480.4 132.2 480.8 137.6 481.2 143.0Z";
+const SECOND_COAT =
+  "M478.4 147.0C478.3 152.3 478.4 157.6 478.1 162.9C477.7 168.1 477.3 173.5 476.4 178.6C475.4 183.8 473.7 188.9 472.3 194.0C471.0 199.1 469.8 204.2 468.3 209.2C466.8 214.3 465.7 219.5 463.5 224.2C461.3 229.0 458.3 233.5 455.1 237.8C452.0 242.1 448.4 246.1 444.8 250.0C441.3 253.9 438.0 257.9 434.0 261.3C430.0 264.7 425.5 267.8 420.9 270.5C416.3 273.3 411.2 275.6 406.3 277.7C401.4 279.8 396.5 281.7 391.4 283.3C386.4 284.9 381.3 286.2 376.3 287.3C371.3 288.4 366.3 289.3 361.5 290.1C356.7 290.9 352.0 291.6 347.4 292.2C342.9 292.8 338.3 293.2 334.0 293.6C329.7 294.1 325.5 294.5 321.5 295.1C317.5 295.6 313.8 296.5 310.0 297.1C306.3 297.7 302.6 298.4 298.8 298.7C295.1 298.9 291.3 298.9 287.6 298.9C283.8 298.8 280.2 298.7 276.6 298.5C273.0 298.3 269.5 298.0 266.0 297.7C262.5 297.5 259.1 297.2 255.7 297.0C252.4 296.8 249.1 296.9 245.8 296.8C242.5 296.8 239.3 296.8 236.0 296.8C232.7 296.8 229.5 296.7 226.2 296.8C222.9 296.9 219.6 297.2 216.2 297.3C212.9 297.4 209.5 297.6 206.1 297.5C202.7 297.5 199.3 297.1 195.8 297.0C192.3 296.8 188.8 296.8 185.2 296.6C181.6 296.5 177.9 296.4 174.2 296.1C170.5 295.8 166.9 295.3 163.0 295.0C159.2 294.6 155.2 294.3 151.1 294.1C146.9 293.8 142.5 293.8 138.1 293.5C133.7 293.2 129.2 292.8 124.6 292.2C119.9 291.7 115.2 291.1 110.4 290.3C105.5 289.5 100.6 288.5 95.6 287.4C90.7 286.2 85.8 284.7 80.8 283.1C75.7 281.5 70.6 279.8 65.5 277.8C60.5 275.8 55.4 273.5 50.5 270.9C45.7 268.3 40.7 265.5 36.3 262.3C32.0 259.0 28.4 255.1 24.3 251.4C20.2 247.7 15.7 244.0 11.8 239.8C8.0 235.7 4.3 231.4 1.0 226.8C-2.3 222.2 -5.2 217.3 -7.8 212.3C-10.3 207.3 -12.8 202.1 -14.0 196.7C-15.3 191.4 -15.5 185.6 -15.1 180.1C-14.8 174.5 -13.2 168.8 -12.1 163.3C-11.0 157.8 -9.7 152.4 -8.8 147.0C-7.9 141.6 -7.0 136.4 -6.5 131.1C-6.0 125.8 -5.8 120.5 -5.7 115.2C-5.5 109.8 -6.1 104.3 -5.5 99.0C-4.9 93.6 -3.9 88.3 -2.2 83.2C-0.5 78.1 2.2 73.2 4.7 68.5C7.2 63.7 9.7 58.9 12.9 54.6C16.0 50.2 19.6 46.0 23.8 42.3C28.0 38.7 33.2 35.6 38.1 32.8C43.1 29.9 48.3 27.3 53.5 25.0C58.6 22.7 63.8 20.7 69.0 18.9C74.2 17.1 79.6 15.7 84.6 14.2C89.6 12.7 94.2 11.2 98.9 9.9C103.6 8.6 108.0 7.3 112.6 6.2C117.1 5.2 121.7 4.6 126.1 3.7C130.4 2.9 134.4 1.9 138.6 1.2C142.7 0.5 146.7 -0.2 150.9 -0.5C155.0 -0.7 159.4 -0.2 163.3 -0.3C167.3 -0.4 171.1 -0.6 174.7 -1.1C178.3 -1.6 181.5 -2.7 184.9 -3.4C188.4 -4.2 191.8 -4.7 195.1 -5.6C198.4 -6.6 201.6 -8.0 205.0 -9.1C208.3 -10.2 211.6 -12.0 215.0 -12.3C218.5 -12.7 222.1 -11.9 225.6 -11.0C229.1 -10.2 232.6 -8.4 236.0 -7.2C239.4 -5.9 242.7 -4.7 245.9 -3.4C249.1 -2.0 252.1 -0.1 255.2 1.1C258.3 2.2 261.3 3.4 264.5 3.6C267.8 3.8 271.2 2.8 274.8 2.2C278.4 1.6 282.1 0.7 285.9 -0.1C289.7 -0.8 293.7 -1.4 297.8 -2.1C301.9 -2.8 306.3 -3.8 310.5 -4.1C314.7 -4.4 319.0 -4.3 323.1 -3.8C327.2 -3.3 331.0 -2.2 335.1 -1.3C339.2 -0.4 343.4 0.4 347.8 1.4C352.1 2.3 356.5 3.3 361.1 4.4C365.7 5.4 370.3 6.6 375.2 7.8C380.0 9.1 385.3 10.1 390.3 11.7C395.3 13.3 400.2 15.1 405.1 17.3C410.0 19.4 414.6 21.9 419.5 24.4C424.5 26.9 430.0 29.3 434.8 32.2C439.6 35.2 444.4 38.5 448.4 42.3C452.3 46.0 455.4 50.5 458.4 54.9C461.4 59.3 464.2 63.9 466.6 68.7C469.0 73.5 471.1 78.5 472.6 83.6C474.1 88.7 474.7 94.1 475.4 99.4C476.2 104.6 476.7 110.0 477.2 115.2C477.7 120.5 478.2 125.8 478.4 131.1C478.6 136.4 478.5 141.7 478.4 147.0Z";
+
+/** The uprights of the built-in shelves, and the boards between them. */
+const UPRIGHTS = [4, 83, 162, 241, 316];
+const BOARDS = [58, 108, 158, 208, 258];
+const UNIT = { left: 4, right: 321, top: 6, thick: 5 };
+
+/**
+ * Every book, as [x, top, width, height, colour, lean in degrees]. One that
+ * leans turns about its bottom right corner, onto its neighbours. They were
+ * laid out once and are kept as laid; only what shows past Jeff is here.
+ */
+const BOOKS: [number, number, number, number, number, number?][] = [
+  [17, 20, 5, 38, 6],
+  [22.6, 33, 7, 25, 1],
+  [30.2, 23, 6, 35, 4],
+  [36.8, 22, 7, 36, 5],
+  [44.4, 27, 6, 31, 0],
+  [51, 20, 6, 38, 2],
+  [9, 75, 6, 33, 2],
+  [15.6, 67, 7, 41, 6],
+  [23.2, 79, 7, 29, 5],
+  [35.8, 78, 7, 30, 0, -14],
+  [47.8, 82, 7, 26, 3],
+  [55.4, 84, 7, 24, 5],
+  [63, 82, 8, 26, 2],
+  [71.6, 69, 6, 39, 4],
+  [11, 117, 5, 41, 6],
+  [16.6, 123, 9, 35, 3],
+  [26.2, 120, 5, 38, 0],
+  [31.8, 128, 6, 30, 1],
+  [38.4, 120, 7, 38, 3],
+  [49, 123, 6, 35, 2],
+  [9, 180, 8, 28, 2],
+  [17.6, 167, 7, 41, 0],
+  [25.2, 174, 7, 34, 3],
+  [32.8, 182, 6, 26, 6],
+  [39.4, 175, 6, 33, 3],
+  [46, 183, 6, 25, 0],
+  [9, 224, 10, 34, 3],
+  [19.6, 225, 7, 33, 4],
+  [27.2, 230, 9, 28, 0],
+  [36.8, 217, 9, 41, 2],
+  [46.4, 224, 10, 34, 1],
+  [62, 224, 7, 34, 5, -17],
+  [74, 225, 5, 33, 2],
+  [90, 34, 6, 24, 3],
+  [96.6, 24, 7, 34, 6],
+  [104.2, 20, 7, 38, 2],
+  [111.8, 23, 8, 35, 3],
+  [123.4, 29, 8, 29, 6],
+  [115, 73, 7, 35, 6],
+  [122.6, 75, 10, 33, 5],
+  [133.2, 71, 6, 37, 1],
+  [142.8, 67, 7, 41, 6],
+  [150.4, 84, 7, 24, 1],
+  [88, 119, 5, 39, 1],
+  [93.6, 133, 6, 25, 2],
+  [100.2, 124, 6, 34, 1],
+  [109.8, 151, 22, 7, 5],
+  [110.8, 145, 26, 6, 6],
+  [110.8, 140, 25, 5, 3],
+  [88, 183, 8, 25, 4],
+  [96.6, 181, 7, 27, 2],
+  [104.2, 175, 8, 33, 3],
+  [112.8, 171, 6, 37, 4],
+  [119.4, 170, 8, 38, 1],
+  [128, 172, 6, 36, 5],
+  [134.6, 173, 6, 35, 6],
+  [141.2, 172, 5, 36, 0],
+  [90, 219, 7, 39, 2],
+  [97.6, 222, 10, 36, 4],
+  [108.2, 226, 6, 32, 6],
+  [114.8, 219, 7, 39, 2],
+  [122.4, 219, 6, 39, 0],
+  [167, 17, 10, 41, 4],
+  [177.6, 27, 7, 31, 3],
+  [185.2, 25, 7, 33, 4],
+  [192.8, 18, 10, 40, 6],
+  [167, 68, 7, 40, 0],
+  [174.6, 73, 10, 35, 3],
+  [185.2, 83, 6, 25, 0],
+  [191.8, 67, 7, 41, 4],
+  [169, 121, 9, 37, 4],
+  [178.6, 122, 10, 36, 3],
+  [194.2, 129, 8, 29, 2, -14],
+  [284, 25, 9, 33, 5],
+  [293.6, 25, 10, 33, 1],
+  [307.2, 17, 8, 41, 2],
+  [286, 84, 6, 24, 2],
+  [291, 153, 15, 5, 1],
+  [292, 146, 19, 7, 2],
+];
+const BOOK_COLORS = ["a", "b", "c", "d", "e", "f", "g"].map(
+  (name) => `var(--hero-room-book-${name})`,
+);
+
+// The room Jeff works in: the far wall of it, behind everyone. The wall is
+// painted on and ends where the paint does, past the frame. On it are his
+// built-in shelves, the window, and his guitar on its stand. Nothing moves.
 export function Backdrop() {
-  const side = SIDE_FADE / STAGE.width;
   return (
     <g data-layer="room" className={styles.room}>
       <defs>
-        <linearGradient id={`${ID}-sides`}>
-          {EASE.map(([at, shown]) => (
-            <stop
-              key={at}
-              offset={at * side}
-              className={styles.shown}
-              stopOpacity={shown}
-            />
-          ))}
-          {EASE.map(([at, shown]) => (
-            <stop
-              key={at}
-              offset={1 - (1 - at) * side}
-              className={styles.shown}
-              stopOpacity={1 - shown}
-            />
-          ))}
-        </linearGradient>
-        <linearGradient id={`${ID}-top`} x1="0" y1="0" x2="0" y2="1">
-          {EASE.map(([at, shown]) => (
-            <stop
-              key={at}
-              offset={(at * TOP_FADE) / WALL_BOTTOM}
-              className={styles.shown}
-              stopOpacity={shown}
-            />
-          ))}
-        </linearGradient>
-        <mask
-          id={`${ID}-sides-mask`}
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width={STAGE.width}
-          height={WALL_BOTTOM}
-        >
-          <rect
-            width={STAGE.width}
-            height={WALL_BOTTOM}
-            fill={`url(#${ID}-sides)`}
-          />
-        </mask>
-        <mask
-          id={`${ID}-top-mask`}
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width={STAGE.width}
-          height={WALL_BOTTOM}
-        >
-          <rect
-            width={STAGE.width}
-            height={WALL_BOTTOM}
-            fill={`url(#${ID}-top)`}
-          />
-        </mask>
+        <clipPath id={`${ID}-wash`}>
+          <path d={WASH} />
+        </clipPath>
         <radialGradient
           id={`${ID}-glow`}
           gradientUnits="userSpaceOnUse"
@@ -98,205 +137,413 @@ export function Backdrop() {
           <stop offset="1" className={styles.skyLow} />
         </linearGradient>
         <clipPath id={`${ID}-glass`}>
-          <rect x="338" y="36" width="92" height="102" rx="2" />
+          <rect x="342" y="38" width="84" height="98" />
         </clipPath>
       </defs>
 
-      <g mask={`url(#${ID}-sides-mask)`}>
-        <g mask={`url(#${ID}-top-mask)`}>
+      <g data-part="wall">
+        <path d={FIRST_COAT} className={styles.thin} />
+        <path d={WASH} className={styles.coat} />
+        <path d={SECOND_COAT} className={styles.coat} />
+        <g clipPath={`url(#${ID}-wash)`}>
           <rect
-            width={STAGE.width}
-            height={WALL_BOTTOM}
-            fill="var(--hero-room-wall)"
-          />
-          <rect
-            width={STAGE.width}
-            height={WALL_BOTTOM}
+            x="-40"
+            y="-40"
+            width={STAGE.width + 80}
+            height={STAGE.height + 40}
             fill={`url(#${ID}-glow)`}
+          />
+          {/* Pigment gathers where a wash dries: a soft band and a hard
+              line, both cut off at the edge of the paint. */}
+          <path d={WASH} className={styles.pool} strokeWidth="26" />
+          <path
+            d={WASH}
+            className={styles.rim}
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray="70 26 130 48 34 22 180 60 52 90"
           />
         </g>
       </g>
 
-      <g data-part="window" mask={`url(#${ID}-sides-mask)`}>
+      <g data-part="shelves">
+        <rect
+          x={UNIT.left}
+          y={UNIT.top}
+          width={UNIT.right - UNIT.left}
+          height={STAGE.deskTop - UNIT.top}
+          fill="var(--hero-room-recess)"
+        />
+        {BOOKS.map(([x, y, width, height, color, lean]) => (
+          <rect
+            key={`${x} ${y}`}
+            x={x}
+            y={y}
+            width={width}
+            height={height}
+            rx="1"
+            fill={BOOK_COLORS[color]}
+            transform={
+              lean ? `rotate(${lean} ${x + width} ${y + height})` : undefined
+            }
+          />
+        ))}
+
+        <g data-part="fern">
+          <path
+            d="M70 46C70 46 64 34 72 24C72 24 79 36 70 46Z"
+            fill="var(--hero-room-leaf)"
+          />
+          <path
+            d="M69 47C69 47 58 42 57 31C57 31 69 35 69 47Z"
+            fill="var(--hero-room-leaf)"
+          />
+          <path
+            d="M71 47C71 47 82 43 84 33C84 33 72 35 71 47Z"
+            fill="var(--hero-room-leaf)"
+          />
+          <path
+            d="M70 46C70 46 74 36 72 24C72 24 79 36 70 46Z"
+            fill="var(--hero-room-leaf-shade)"
+            opacity="0.5"
+          />
+          <path
+            d="M62 46H79L77.5 56.5C77.4 57.4 76.6 58 75.7 58H65.3C64.4 58 63.6 57.4 63.5 56.5Z"
+            fill="var(--hero-room-pot)"
+          />
+        </g>
+        <g data-part="globe">
+          <path
+            d="M146 49V55M139 58H153L151 54H141Z"
+            stroke="var(--hero-room-wood)"
+            strokeWidth="2"
+            fill="var(--hero-room-wood)"
+          />
+          <circle cx="146" cy="38" r="11" fill="var(--hero-room-book-a)" />
+          <path
+            d="M139 33C142 30 146 31 147 34C148 37 144 38 143 41C142 43 139 42 138 39C137 37 137 35 139 33ZM150 37C152 36 155 38 155 41C154 44 151 46 149 44C148 42 148 38 150 37Z"
+            fill="var(--hero-room-leaf)"
+          />
+        </g>
+        {/* Its stems hang over the front of the board below it. */}
+        <g data-part="ivy">
+          <path
+            d="M93 97H110L108.6 106.6C108.5 107.4 107.8 108 107 108H96C95.2 108 94.5 107.4 94.4 106.6Z"
+            fill="var(--hero-room-pot)"
+          />
+          <path
+            d="M96 98C92 100 90 106 91 113C91.5 118 89 121 90 126M107 98C111 101 112 108 111 114C110.5 118 112 120 111.5 123M101 97C101 92 99 88 100 84"
+            stroke="var(--hero-room-leaf-shade)"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <g fill="var(--hero-room-leaf)">
+            <ellipse cx="101" cy="90" rx="6" ry="8" />
+            <ellipse
+              cx="94"
+              cy="94"
+              rx="5"
+              ry="6"
+              transform="rotate(-30 94 94)"
+            />
+            <ellipse
+              cx="108"
+              cy="93"
+              rx="5"
+              ry="6.5"
+              transform="rotate(28 108 93)"
+            />
+            <ellipse
+              cx="90"
+              cy="108"
+              rx="3.6"
+              ry="4.6"
+              transform="rotate(-18 90 108)"
+            />
+            <ellipse
+              cx="92"
+              cy="118"
+              rx="3.4"
+              ry="4.4"
+              transform="rotate(20 92 118)"
+            />
+            <ellipse cx="89" cy="127" rx="3.2" ry="4.2" />
+            <ellipse
+              cx="112"
+              cy="109"
+              rx="3.6"
+              ry="4.6"
+              transform="rotate(16 112 109)"
+            />
+            <ellipse
+              cx="110"
+              cy="119"
+              rx="3.4"
+              ry="4.4"
+              transform="rotate(-20 110 119)"
+            />
+          </g>
+        </g>
+        <g data-part="photo">
+          <rect
+            x="58"
+            y="130"
+            width="23"
+            height="28"
+            rx="2"
+            fill="var(--hero-room-wood)"
+          />
+          <rect
+            x="61"
+            y="133"
+            width="17"
+            height="22"
+            fill="var(--hero-room-trim)"
+          />
+          <circle cx="73.5" cy="139" r="2.6" fill="var(--hero-room-sun)" />
+          <path
+            d="M62 152L67.5 142L71 147L73 144.5L77 152Z"
+            fill="var(--hero-room-book-a)"
+          />
+        </g>
+        <g data-part="vase">
+          <path
+            d="M144 136H150V141C153 144 155 148 155 152C155 155.5 152.5 158 147 158C141.5 158 139 155.5 139 152C139 148 141 144 144 141Z"
+            fill="var(--hero-room-book-f)"
+          />
+          <rect
+            x="142.5"
+            y="134"
+            width="9"
+            height="3"
+            rx="1.5"
+            fill="var(--hero-room-book-f)"
+          />
+        </g>
+        <g data-part="clock">
+          <rect
+            x="62"
+            y="204"
+            width="18"
+            height="4"
+            rx="1.5"
+            fill="var(--hero-room-wood)"
+          />
+          <circle cx="71" cy="194" r="10.5" fill="var(--hero-room-wood)" />
+          <circle cx="71" cy="194" r="8" fill="var(--hero-room-trim)" />
+          <path
+            d="M71 189V194L74.5 196"
+            stroke="var(--hero-room-book-g)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+        <g data-part="cactus">
+          <rect
+            x="302"
+            y="84"
+            width="7"
+            height="15"
+            rx="3.5"
+            fill="var(--hero-room-leaf)"
+          />
+          <path
+            d="M302 93H299.5C298.4 93 297.5 92.1 297.5 91V88.5M309 91H311.5C312.6 91 313.5 90.1 313.5 89V86.5"
+            stroke="var(--hero-room-leaf)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path
+            d="M297 98H314L312.8 106.6C312.7 107.4 312 108 311.2 108H299.8C299 108 298.3 107.4 298.2 106.6Z"
+            fill="var(--hero-room-pot)"
+          />
+        </g>
+
+        {/* The cupboards under the shelves, a door to each bay. */}
+        <rect
+          x={UNIT.left}
+          y="262"
+          width={UNIT.right - UNIT.left}
+          height={STAGE.deskTop - 262}
+          fill="var(--hero-room-trim)"
+        />
+        {UPRIGHTS.slice(0, -1).map((x) => (
+          <rect
+            key={x}
+            x={x + 10}
+            y="268"
+            width="64"
+            height="30"
+            rx="2"
+            stroke="var(--hero-room-shade)"
+            strokeWidth="1.5"
+          />
+        ))}
+        {BOARDS.map((y) => (
+          <g key={y}>
+            <rect
+              x={UNIT.left}
+              y={y}
+              width={UNIT.right - UNIT.left}
+              height="4"
+              fill="var(--hero-room-trim)"
+            />
+            <rect
+              x={UNIT.left}
+              y={y + 4}
+              width={UNIT.right - UNIT.left}
+              height="2"
+              fill="var(--hero-room-shade)"
+              opacity="0.6"
+            />
+          </g>
+        ))}
+        {UPRIGHTS.map((x) => (
+          <rect
+            key={x}
+            x={x}
+            y={UNIT.top}
+            width={UNIT.thick}
+            height={STAGE.deskTop - UNIT.top}
+            fill="var(--hero-room-trim)"
+          />
+        ))}
+        <rect
+          x={UNIT.left - 3}
+          y={UNIT.top - 3}
+          width={UNIT.right - UNIT.left + 6}
+          height="9"
+          rx="2"
+          fill="var(--hero-room-trim)"
+        />
+      </g>
+
+      <g data-part="window" transform="translate(6 0)">
+        <rect x="342" y="38" width="84" height="98" fill={`url(#${ID}-sky)`} />
+        <g clipPath={`url(#${ID}-glass)`}>
+          <circle cx="364" cy="61" r="9" fill="var(--hero-room-sun)" />
+          <g fill="var(--hero-room-star)">
+            <circle cx="399" cy="52" r="1.3" />
+            <circle cx="415" cy="70" r="1" />
+            <circle cx="404" cy="80" r="1.2" />
+            <circle cx="353" cy="98" r="1" />
+          </g>
+          <path
+            d="M342 121C355 108 373 106 388 116C401 108 416 108 426 117V136H342Z"
+            fill="var(--hero-room-hill-far)"
+          />
+          <path
+            d="M342 129C358 120 376 122 391 129C404 123 417 123 426 127V136H342Z"
+            fill="var(--hero-room-hill)"
+          />
+        </g>
+        {/* The sash, then the casing round it: a head with a cap, two
+            sides, and a sill that stands proud over its apron. */}
+        <path
+          d="M342 38H426V136H342ZM346 42V84.5H381.5V42ZM386.5 42V84.5H422V42ZM346 89.5V132H381.5V89.5ZM386.5 89.5V132H422V89.5Z"
+          fillRule="evenodd"
+          fill="var(--hero-room-trim)"
+        />
+        <path
+          d="M332 28H436V146H332ZM342 38V136H426V38Z"
+          fillRule="evenodd"
+          fill="var(--hero-room-casing)"
+        />
+        <rect
+          x="328"
+          y="23"
+          width="112"
+          height="7"
+          rx="2"
+          fill="var(--hero-room-trim)"
+        />
         <rect
           x="332"
           y="30"
           width="104"
-          height="114"
-          rx="4"
-          fill="var(--hero-room-trim)"
-        />
-        <g clipPath={`url(#${ID}-glass)`}>
-          <rect
-            x="338"
-            y="36"
-            width="92"
-            height="102"
-            fill={`url(#${ID}-sky)`}
-          />
-          <circle cx="361" cy="60" r="9" fill="var(--hero-room-sun)" />
-          <g fill="var(--hero-room-star)">
-            <circle cx="399" cy="50" r="1.3" />
-            <circle cx="417" cy="68" r="1" />
-            <circle cx="405" cy="80" r="1.2" />
-            <circle cx="350" cy="96" r="1" />
-          </g>
-          <path
-            d="M338 122C352 108 372 106 388 116C402 108 418 108 430 118V138H338Z"
-            fill="var(--hero-room-hill-far)"
-          />
-          <path
-            d="M338 130C356 120 376 122 392 130C406 124 420 124 430 128V138H338Z"
-            fill="var(--hero-room-hill)"
-          />
-        </g>
-        <rect
-          x="382"
-          y="36"
-          width="4"
-          height="102"
-          fill="var(--hero-room-trim)"
+          height="2"
+          fill="var(--hero-room-shade)"
+          opacity="0.6"
         />
         <rect
-          x="338"
-          y="85"
-          width="92"
-          height="4"
-          fill="var(--hero-room-trim)"
+          x="334"
+          y="153"
+          width="100"
+          height="8"
+          rx="1.5"
+          fill="var(--hero-room-casing)"
         />
         <rect
-          x="326"
-          y="144"
-          width="116"
-          height="7"
+          x="325"
+          y="145"
+          width="118"
+          height="8"
           rx="2.5"
           fill="var(--hero-room-trim)"
         />
         <rect
-          x="330"
-          y="151"
-          width="108"
-          height="3"
+          x="334"
+          y="153"
+          width="100"
+          height="2"
           fill="var(--hero-room-shade)"
+          opacity="0.6"
         />
       </g>
 
-      <g data-part="picture">
-        <rect
-          x="78"
-          y="34"
-          width="54"
-          height="44"
-          rx="3"
-          fill="var(--hero-room-wood)"
-        />
-        <rect
-          x="83"
-          y="39"
-          width="44"
-          height="34"
-          fill="var(--hero-room-trim)"
-        />
-        <circle cx="115" cy="51" r="4.5" fill="var(--hero-room-sun)" />
+      {/* His guitar, in front of the shelves at the end of the desk, where
+          nobody stands and no cup is put down. Drawn standing on the point
+          where its body meets the stand, and leaned back a little. */}
+      <g data-part="guitar" transform="translate(27 284) rotate(-3)">
         <path
-          d="M87 69L99 51L107 62L112 56L123 69Z"
-          fill="var(--hero-room-book-a)"
+          d="M-13 3L-21 16M13 3L21 16M0 -4V14"
+          stroke="var(--hero-room-stand)"
+          strokeWidth="3"
+          strokeLinecap="round"
         />
-      </g>
-
-      <g data-part="shelf">
+        <path
+          d="M-9 -70H9"
+          stroke="var(--hero-room-stand)"
+          strokeWidth="3.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M0 0C14 0 24 -8 24 -20C24 -30 16 -34 15 -40C14 -46 18 -50 18 -54C18 -60 10 -62 0 -62C-10 -62 -18 -60 -18 -54C-18 -50 -14 -46 -15 -40C-16 -34 -24 -30 -24 -20C-24 -8 -14 0 0 0Z"
+          fill="var(--hero-room-guitar)"
+        />
+        <circle cx="0" cy="-40" r="8.4" fill="var(--hero-room-guitar-edge)" />
+        <circle cx="0" cy="-40" r="6.4" fill="var(--hero-room-guitar-hole)" />
         <rect
-          x="46"
-          y="74"
-          width="9"
-          height="38"
+          x="-9"
+          y="-18"
+          width="18"
+          height="4"
           rx="1.5"
-          fill="var(--hero-room-book-c)"
+          fill="var(--hero-room-guitar-neck)"
         />
-        <rect
-          x="56"
-          y="80"
-          width="8"
-          height="32"
-          rx="1.5"
-          fill="var(--hero-room-book-a)"
+        <path
+          d="M-3.6 -44H3.6V-118L5.4 -120L5.8 -134H-5.8L-5.4 -120L-3.6 -118Z"
+          fill="var(--hero-room-guitar-neck)"
         />
-        <rect
-          x="65"
-          y="77"
-          width="10"
-          height="35"
-          rx="1.5"
-          fill="var(--hero-room-book-b)"
+        <path
+          d="M-1.6 -16V-130M1.6 -16V-130"
+          stroke="var(--hero-room-guitar-edge)"
+          strokeWidth="0.7"
         />
-        <rect
-          x="77.5"
-          y="81"
-          width="8"
-          height="32"
-          rx="1.5"
-          transform="rotate(14 85.5 113)"
-          fill="var(--hero-room-book-d)"
-        />
-        <rect
-          x="100"
-          y="104"
-          width="28"
-          height="8"
-          rx="1.5"
-          fill="var(--hero-room-book-a)"
-        />
-        <rect
-          x="103"
-          y="97"
-          width="23"
-          height="7"
-          rx="1.5"
-          fill="var(--hero-room-book-b)"
-        />
-        {/* The green that used to stand on the desk. */}
-        <g data-part="shelf-plant">
-          <path
-            d="M151 97C151 97 145 84 154 74C154 74 161 86 151 97Z"
-            fill="var(--hero-room-leaf)"
-          />
-          <path
-            d="M150 98C150 98 137 93 136 80C136 80 150 84 150 98Z"
-            fill="var(--hero-room-leaf)"
-          />
-          <path
-            d="M152 98C152 98 165 94 168 82C168 82 153 84 152 98Z"
-            fill="var(--hero-room-leaf)"
-          />
-          <path
-            d="M151 97C151 97 155 86 154 74C154 74 161 86 151 97Z"
-            fill="var(--hero-room-leaf-shade)"
-            opacity="0.5"
-          />
-          <path
-            d="M152 98C152 98 160 90 168 82C168 82 164 95 152 98Z"
-            fill="var(--hero-room-leaf-shade)"
-            opacity="0.5"
-          />
-          <path
-            d="M141 97H162L160 110C160 111.2 159 112 158 112H145C144 112 143 111.2 143 110Z"
-            fill="var(--hero-room-pot)"
-          />
+        <g fill="var(--hero-room-stand)">
+          <circle cx="-7.6" cy="-123" r="1.5" />
+          <circle cx="-7.6" cy="-128" r="1.5" />
+          <circle cx="-7.6" cy="-133" r="1.5" />
+          <circle cx="7.6" cy="-123" r="1.5" />
+          <circle cx="7.6" cy="-128" r="1.5" />
+          <circle cx="7.6" cy="-133" r="1.5" />
         </g>
-        <rect
-          x="36"
-          y="112"
-          width="138"
-          height="6"
-          rx="2"
-          fill="var(--hero-room-wood)"
-        />
-        <rect
-          x="40"
-          y="118"
-          width="130"
-          height="3"
-          fill="var(--hero-room-shade)"
+        <path
+          d="M-13 3C-13 -1 -9 -2 -9 -2M13 3C13 -1 9 -2 9 -2"
+          stroke="var(--hero-room-stand)"
+          strokeWidth="3"
+          strokeLinecap="round"
         />
       </g>
     </g>

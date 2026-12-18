@@ -1,6 +1,6 @@
 /* The room's own palette. It is quieter than the people and the desk in
    front of it: every colour sits close to the wall, and only the leaves
-   carry any strength. */
+   and the guitar carry any strength. */
 .room {
   --hero-room-wall: #f1ece4;
   --hero-room-glow: #fbf8f3;
@@ -13,10 +13,21 @@
   --hero-room-sun: #fbe3a4;
   --hero-room-star: transparent;
   --hero-room-wood: #c9ac93;
+  --hero-room-pool: #e0d3c0;
+  --hero-room-recess: #e8e0d4;
+  --hero-room-casing: #f4efe8;
   --hero-room-book-a: #a9bfcc;
   --hero-room-book-b: #d9c5a8;
   --hero-room-book-c: #b9aa9b;
-  --hero-room-book-d: #e6ddd0;
+  --hero-room-book-d: #f3ece1;
+  --hero-room-book-e: #b7c6ae;
+  --hero-room-book-f: #d6ab95;
+  --hero-room-book-g: #9aa6b6;
+  --hero-room-guitar: #e3b676;
+  --hero-room-guitar-edge: #c8935a;
+  --hero-room-guitar-hole: #5a4033;
+  --hero-room-guitar-neck: #7b5642;
+  --hero-room-stand: #6f737c;
   --hero-room-pot: #dcdfe3;
   --hero-room-leaf: #6cc3b5;
   --hero-room-leaf-shade: #4da396;
@@ -25,7 +36,7 @@
 /* At night the wall is a little lighter than the page, the window is the
    night outside and the glow is the lamp-light the laptop throws back. */
 :global(.dark) .room {
-  --hero-room-wall: #0d1627;
+  --hero-room-wall: #152140;
   --hero-room-glow: #2b3554;
   --hero-room-trim: #2a3448;
   --hero-room-shade: #070d19;
@@ -36,18 +47,51 @@
   --hero-room-sun: #e6e3cf;
   --hero-room-star: #aab6d3;
   --hero-room-wood: #3b2c25;
+  --hero-room-pool: #24335c;
+  --hero-room-recess: #0a1120;
+  --hero-room-casing: #232c40;
   --hero-room-book-a: #25405a;
   --hero-room-book-b: #4a3f31;
   --hero-room-book-c: #2c3345;
   --hero-room-book-d: #3d4254;
+  --hero-room-book-e: #2c463d;
+  --hero-room-book-f: #553930;
+  --hero-room-book-g: #36435a;
+  --hero-room-guitar: #8c6a42;
+  --hero-room-guitar-edge: #6b4e30;
+  --hero-room-guitar-hole: #17100d;
+  --hero-room-guitar-neck: #3d2b22;
+  --hero-room-stand: #4b5263;
   --hero-room-pot: #4a5060;
   --hero-room-leaf: #2f8579;
   --hero-room-leaf-shade: #226a62;
 }
 
-/* The masks that let the wall die away into the page: shown where white. */
-.shown {
-  stop-color: white;
+/* The stage is a picture with hard edges, and the wall's paint runs over
+   them. Nothing else can: actors are masked to the frame by their slots. */
+svg:has(> .room) {
+  overflow: visible;
+}
+
+/* One coat of the wall. Where the two overlap the paint is all but solid. */
+.thin {
+  fill: var(--hero-room-wall);
+  opacity: 0.42;
+}
+
+.coat {
+  fill: var(--hero-room-wall);
+  opacity: 0.7;
+}
+
+.pool {
+  stroke: var(--hero-room-pool);
+  opacity: 0.2;
+}
+
+.rim {
+  stroke: var(--hero-room-pool);
+  opacity: 0.45;
 }
 
 .glowCore {
