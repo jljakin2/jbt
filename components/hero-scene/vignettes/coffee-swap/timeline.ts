@@ -51,6 +51,10 @@ const ARM_SWING = 12;
 const FAR_HANG = { upper: -3, fore: -3 };
 /** Turned to walk, that arm is seen across her body, not beside it. */
 const TUCK = 6;
+/** How much further in she holds it as she walks away. */
+const TRAIL = 1.2;
+/** And how far in, and down, she brings the cup she is taking. */
+const CARRY_AWAY = 6;
 /** Her head follows the lean of her body this many seconds late. */
 const HEAD_LAG = 0.08;
 /** Her resting face: lips closed, with the corners just turned up. */
@@ -126,8 +130,9 @@ function walk(s: number, arrive: number, leave: number, gone: number): Walk {
         (WALK_ON + OVERSHOOT) * slowing(u) +
         SURGE * (1 - u) * Math.sin(2 * Math.PI * step),
       rise: BOB * (1 - 0.45 * u) * Math.sin(Math.PI * step) ** 2,
-      // Her inner arm is behind her as she comes into view.
-      swing: Math.sqrt(1 - u) * Math.cos(Math.PI * step),
+      // Timed so that her inner arm is in against her body, not out ahead
+      // of it, while she comes through the soft edge.
+      swing: -Math.sqrt(1 - u) * Math.cos(Math.PI * step),
       pitch: PITCH * (1 - u) * Math.cos(2 * Math.PI * step),
       heading: 1 - u,
     };
@@ -170,11 +175,12 @@ function hairTrail(x: (s: number) => number, s: number) {
 function farArm({ swing, heading }: Walk, turn: number) {
   const forward = Math.max(0, -Math.sign(heading) * swing);
   return {
-    // It swings less far out from her than across her.
+    // It swings less far out from her than across her, and on her way out,
+    // when it is the last of her to leave, hardly out at all.
     upper:
       FAR_HANG.upper -
-      TUCK * Math.abs(turn) -
-      ARM_SWING * (swing > 0 ? swing : 0.55 * swing),
+      TUCK * Math.abs(turn) * (heading < 0 ? 1 - TRAIL * heading : 1) -
+      ARM_SWING * (swing > 0 ? swing : (heading < 0 ? 0.15 : 0.55) * swing),
     fore: FAR_HANG.fore + heading * (4 + 12 * forward),
   };
 }
@@ -321,8 +327,16 @@ function pickUp(s: number): Blocking {
     ),
     smile: AT_EASE,
     carried: {
-      x: lerp(HANG.x + HAND_SWING * step.swing, CARRY.x, toCarry),
-      y: lerp(HANG.y, CARRY.y + STEADY * rise, toCarry),
+      x: lerp(
+        HANG.x + HAND_SWING * step.swing,
+        CARRY.x + CARRY_AWAY * step.heading,
+        toCarry,
+      ),
+      y: lerp(
+        HANG.y,
+        CARRY.y - CARRY_AWAY * step.heading + STEADY * rise,
+        toCarry,
+      ),
     },
     // Her hand comes down onto the handle from her own side of the cup. She
     // lifts the cup straight up before bringing it in.
