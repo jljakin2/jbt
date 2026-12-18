@@ -13,7 +13,8 @@
   --hero-room-sun: #fbe3a4;
   --hero-room-star: transparent;
   --hero-room-wood: #c9ac93;
-  --hero-room-pool: #e0d3c0;
+  --hero-room-pool: #d9c9b2;
+  --hero-room-paper: hsl(var(--background));
   --hero-room-recess: #e8e0d4;
   --hero-room-casing: #f4efe8;
   --hero-room-book-a: #a9bfcc;
@@ -27,6 +28,7 @@
   --hero-room-guitar-edge: #c8935a;
   --hero-room-guitar-hole: #5a4033;
   --hero-room-guitar-neck: #7b5642;
+  --hero-room-guitar-fret: #d8cdbd;
   --hero-room-stand: #6f737c;
   --hero-room-pot: #dcdfe3;
   --hero-room-leaf: #6cc3b5;
@@ -36,7 +38,7 @@
 /* At night the wall is a little lighter than the page, the window is the
    night outside and the glow is the lamp-light the laptop throws back. */
 :global(.dark) .room {
-  --hero-room-wall: #152140;
+  --hero-room-wall: #1a2850;
   --hero-room-glow: #2b3554;
   --hero-room-trim: #2a3448;
   --hero-room-shade: #070d19;
@@ -47,7 +49,7 @@
   --hero-room-sun: #e6e3cf;
   --hero-room-star: #aab6d3;
   --hero-room-wood: #3b2c25;
-  --hero-room-pool: #24335c;
+  --hero-room-pool: #2d4079;
   --hero-room-recess: #0a1120;
   --hero-room-casing: #232c40;
   --hero-room-book-a: #25405a;
@@ -61,6 +63,7 @@
   --hero-room-guitar-edge: #6b4e30;
   --hero-room-guitar-hole: #17100d;
   --hero-room-guitar-neck: #3d2b22;
+  --hero-room-guitar-fret: #7d7a78;
   --hero-room-stand: #4b5263;
   --hero-room-pot: #4a5060;
   --hero-room-leaf: #2f8579;
@@ -73,25 +76,31 @@ svg:has(> .room) {
   overflow: visible;
 }
 
-/* One coat of the wall. Where the two overlap the paint is all but solid. */
-.thin {
+.paint {
   fill: var(--hero-room-wall);
-  opacity: 0.42;
-}
-
-.coat {
-  fill: var(--hero-room-wall);
-  opacity: 0.7;
 }
 
 .pool {
   stroke: var(--hero-room-pool);
-  opacity: 0.2;
 }
 
-.rim {
+.bloom {
+  fill: var(--hero-room-glow);
+  opacity: 0.4;
   stroke: var(--hero-room-pool);
-  opacity: 0.45;
+  stroke-width: 1.8;
+  stroke-opacity: 0.5;
+  stroke-dasharray: 34 22 60 30;
+}
+
+.dryCore {
+  stop-color: var(--hero-room-paper);
+  stop-opacity: 0.5;
+}
+
+.dryEdge {
+  stop-color: var(--hero-room-paper);
+  stop-opacity: 0;
 }
 
 .glowCore {
