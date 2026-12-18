@@ -70,12 +70,6 @@
   --hero-room-leaf-shade: #226a62;
 }
 
-/* The stage is a picture with hard edges, and the wall's paint runs over
-   them. Nothing else can: actors are masked to the frame by their slots. */
-svg:has(> .room) {
-  overflow: visible;
-}
-
 .paint {
   fill: var(--hero-room-wall);
 }

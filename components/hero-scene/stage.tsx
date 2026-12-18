@@ -219,19 +219,6 @@ export function StageWings() {
   );
 }
 
-/**
- * Marks which side of Jeff someone is standing behind. Nothing reads it now
- * that no code comes off his laptop; it goes when its last caller does.
- */
-export function setCompany(
-  frame: SVGSVGElement | null,
-  side: Side | "both" | null,
-) {
-  if (!frame || frame.dataset.company === (side ?? undefined)) return;
-  if (side) frame.dataset.company = side;
-  else delete frame.dataset.company;
-}
-
 type SlotProps = {
   layer: "backstage" | "midstage" | "downstage";
   children: React.ReactNode;
