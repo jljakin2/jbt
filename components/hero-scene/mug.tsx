@@ -154,8 +154,8 @@ export function DeskMug() {
   // Someone who asks for reduced motion sees the finished cup, and it stays
   // finished if they change their mind.
   useEffect(() => {
-    if (reducedMotion) setMug({ fresh: false });
-  }, [reducedMotion, setMug]);
+    if (reducedMotion && mug.fresh) setMug({ fresh: false });
+  }, [reducedMotion, mug.fresh, setMug]);
   if (!mug.onDesk) return null;
   return (
     <g data-part="mug" transform={sideTransform(mug.side)}>
