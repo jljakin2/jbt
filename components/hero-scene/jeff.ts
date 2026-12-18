@@ -10,7 +10,7 @@ export type JeffPose = {
   tilt?: number;
   /** How far his head has lifted, in stage units. */
   lift?: number;
-  /** False takes his eyes off the line he was reading and holds the light. */
+  /** False stops his work: the screen holds the light it had. */
   typing?: boolean;
 };
 

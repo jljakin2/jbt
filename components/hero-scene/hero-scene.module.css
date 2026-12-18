@@ -64,15 +64,14 @@
 
 /* Idle life. Durations are deliberately unrelated to each other so the scene
    never visibly loops. */
-.stage[data-stage]
-  :is(.eyes, .eyeScan, .headSway, .steamSway, .steamRise, .screenLight) {
+.stage[data-stage] :is(.eyes, .headSway, .steamSway, .steamRise, .screenLight) {
   transform-box: fill-box;
   animation-iteration-count: infinite;
 }
 
-/* Working. His arms rest: what shows he is at it is the screen's light on
-   his shirt and chin, shifting as what is on it changes, and his eyes
-   reading. */
+/* Working. His arms rest and his eyes stay on the screen: what shows he is
+   at it is the screen's light on his shirt and chin, shifting as what is on
+   it changes. */
 .screen {
   mix-blend-mode: screen;
   opacity: var(--hero-screen-strength);
@@ -96,15 +95,7 @@
   animation-timing-function: ease-in-out;
 }
 
-/* He reads: along a line, down to the next and back to its start, three
-   lines and then up to the top again. His head is never quite still. Both
-   are a pixel or two. */
-.stage[data-stage] .eyeScan {
-  animation-name: eye-scan;
-  animation-duration: 8.3s;
-  animation-timing-function: linear;
-}
-
+/* His head is never quite still, by a pixel or two. */
 .stage[data-stage] .headSway {
   transform-box: view-box;
   transform-origin: 246px 158px;
@@ -141,9 +132,9 @@
   transition: none;
 }
 
-/* On a break, or when a scene stops him, his eyes leave the line and the
-   screen holds the light it had. */
-.stage[data-jeff-typing="paused"] :is(.eyeScan, .screenLight) {
+/* On a break, or when a scene stops him, the screen holds the light it
+   had. */
+.stage[data-jeff-typing="paused"] .screenLight {
   animation-play-state: paused;
 }
 
@@ -187,36 +178,6 @@
   }
   84% {
     opacity: 0.74;
-  }
-}
-
-/* Two lines read across, the second shorter, then a look at one spot. */
-@keyframes eye-scan {
-  0%,
-  100% {
-    transform: translate(-2.4px, -0.5px);
-  }
-  25% {
-    transform: translate(2.5px, -0.5px);
-  }
-  27% {
-    transform: translate(-2.4px, 0.1px);
-  }
-  51% {
-    transform: translate(2.2px, 0.1px);
-  }
-  53% {
-    transform: translate(-2.4px, 0.7px);
-  }
-  70% {
-    transform: translate(1.2px, 0.7px);
-  }
-  /* The end of what is there: he stays on it a moment, then goes back up. */
-  86% {
-    transform: translate(1.4px, 0.7px);
-  }
-  89% {
-    transform: translate(-2.4px, -0.5px);
   }
 }
 

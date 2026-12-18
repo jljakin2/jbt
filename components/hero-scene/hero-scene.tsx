@@ -129,21 +129,19 @@ export default function HeroScene({
                   fill="url(#hero-screen-light)"
                 />
               </g>
-              <g className={styles.eyeScan}>
-                <g data-part="eyes" className={styles.eyes}>
-                  <circle
-                    cx="260.817"
-                    cy="81.6932"
-                    r="2.95688"
-                    fill="var(--hero-eye)"
-                  />
-                  <circle
-                    cx="230.066"
-                    cy="81.6932"
-                    r="2.95688"
-                    fill="var(--hero-eye)"
-                  />
-                </g>
+              <g data-part="eyes" className={styles.eyes}>
+                <circle
+                  cx="260.817"
+                  cy="81.6932"
+                  r="2.95688"
+                  fill="var(--hero-eye)"
+                />
+                <circle
+                  cx="230.066"
+                  cy="81.6932"
+                  r="2.95688"
+                  fill="var(--hero-eye)"
+                />
               </g>
             </g>
           </g>
