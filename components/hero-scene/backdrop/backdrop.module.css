@@ -1,0 +1,68 @@
+/* The room's own palette. It is quieter than the people and the desk in
+   front of it: every colour sits close to the wall, and only the leaves
+   carry any strength. */
+.room {
+  --hero-room-wall: #f1ece4;
+  --hero-room-glow: #fbf8f3;
+  --hero-room-trim: #fdfcfa;
+  --hero-room-shade: #e2dacd;
+  --hero-room-sky: #d5e8f3;
+  --hero-room-sky-low: #e7f1f3;
+  --hero-room-hill: #bcd9cb;
+  --hero-room-hill-far: #cfe3da;
+  --hero-room-sun: #fbe3a4;
+  --hero-room-star: transparent;
+  --hero-room-wood: #c9ac93;
+  --hero-room-book-a: #a9bfcc;
+  --hero-room-book-b: #d9c5a8;
+  --hero-room-book-c: #b9aa9b;
+  --hero-room-book-d: #e6ddd0;
+  --hero-room-pot: #dcdfe3;
+  --hero-room-leaf: #6cc3b5;
+  --hero-room-leaf-shade: #4da396;
+}
+
+/* At night the wall is a little lighter than the page, the window is the
+   night outside and the glow is the lamp-light the laptop throws back. */
+:global(.dark) .room {
+  --hero-room-wall: #0d1627;
+  --hero-room-glow: #2b3554;
+  --hero-room-trim: #2a3448;
+  --hero-room-shade: #070d19;
+  --hero-room-sky: #101d3d;
+  --hero-room-sky-low: #182a4d;
+  --hero-room-hill: #0a1429;
+  --hero-room-hill-far: #0e1a34;
+  --hero-room-sun: #e6e3cf;
+  --hero-room-star: #aab6d3;
+  --hero-room-wood: #3b2c25;
+  --hero-room-book-a: #25405a;
+  --hero-room-book-b: #4a3f31;
+  --hero-room-book-c: #2c3345;
+  --hero-room-book-d: #3d4254;
+  --hero-room-pot: #4a5060;
+  --hero-room-leaf: #2f8579;
+  --hero-room-leaf-shade: #226a62;
+}
+
+/* The masks that let the wall die away into the page: shown where white. */
+.shown {
+  stop-color: white;
+}
+
+.glowCore {
+  stop-color: var(--hero-room-glow);
+}
+
+.glowEdge {
+  stop-color: var(--hero-room-glow);
+  stop-opacity: 0;
+}
+
+.skyTop {
+  stop-color: var(--hero-room-sky);
+}
+
+.skyLow {
+  stop-color: var(--hero-room-sky-low);
+}
