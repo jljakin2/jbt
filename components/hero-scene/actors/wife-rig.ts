@@ -10,9 +10,8 @@ export const ARM = {
   upper: 52,
   fore: 44,
 } as const;
-
-/** Where the wrist sits over the mug's rim while the hand holds it. */
-export const GRIP = { x: MUG.cx + 1, y: MUG.top - 11 } as const;
+/** From her wrist to the middle of her fist, which is what holds things. */
+export const FIST = 12;
 
 export const HEAD_SCALE = 1.15;
 /** Top of her hair above the head's centre, before the head is scaled. */
@@ -30,23 +29,11 @@ export type WifePose = {
   /** 0 is eyes open, 1 is shut. Only a blink closes them. */
   lid: number;
   smile: number;
-  /**
-   * Joint rotations in degrees, each relative to its parent, and each bone's
-   * drawn length: shorter than the bone when the arm points out of the
-   * picture, toward the desk.
-   */
-  arm: {
-    upper: number;
-    fore: number;
-    hand: number;
-    upperLength: number;
-    foreLength: number;
-  };
-  /** Where the wrist was asked to be, before the arm was solved. */
-  wrist: { x: number; y: number };
-  /** The hand's angle on the stage; a held mug tilts with it. */
-  handAngle: number;
-  /** 0 is an open hand, 1 is fingers wrapped over the mug. */
+  /** Joint rotations in degrees, each relative to its parent. */
+  arm: { upper: number; fore: number };
+  /** Where the middle of her fist was asked to be, before the arm was solved. */
+  fist: { x: number; y: number };
+  /** 0 is an open hand, 1 is a fist closed on the mug's handle. */
   grip: number;
   holding: boolean;
 };
@@ -67,35 +54,31 @@ export function shoulderOf(root: WifePose["root"]) {
   return { x: root.x + s.x, y: root.y + s.y };
 }
 
-// Two-bone arm: the elbow always bends away from her body.
+// Two-bone arm from the shoulder to the fist; the hand stays in line with
+// the forearm. The elbow always bends away from her body.
 export function solveArm(
   root: WifePose["root"],
-  wrist: { x: number; y: number },
-  handAngle: number,
-  upperLength: number,
-  foreLength: number,
+  fist: { x: number; y: number },
 ): WifePose["arm"] {
+  const upper = ARM.upper;
+  const fore = ARM.fore + FIST;
   const shoulder = shoulderOf(root);
-  const dx = wrist.x - shoulder.x;
-  const dy = wrist.y - shoulder.y;
-  const d = Math.min(Math.hypot(dx, dy), upperLength + foreLength - 0.1);
+  const dx = fist.x - shoulder.x;
+  const dy = fist.y - shoulder.y;
+  const d = Math.min(Math.hypot(dx, dy), upper + fore - 0.1);
   const bend = Math.acos(
-    (upperLength * upperLength + d * d - foreLength * foreLength) /
-      (2 * upperLength * d),
+    (upper * upper + d * d - fore * fore) / (2 * upper * d),
   );
   const upperAngle = Math.atan2(-dx, dy) + bend;
   const elbow = {
-    x: shoulder.x - upperLength * Math.sin(upperAngle),
-    y: shoulder.y + upperLength * Math.cos(upperAngle),
+    x: shoulder.x - upper * Math.sin(upperAngle),
+    y: shoulder.y + upper * Math.cos(upperAngle),
   };
-  const foreAngle = Math.atan2(-(wrist.x - elbow.x), wrist.y - elbow.y);
+  const foreAngle = Math.atan2(-(fist.x - elbow.x), fist.y - elbow.y);
 
   return {
     upper: deg(upperAngle) - root.lean,
     fore: deg(foreAngle - upperAngle),
-    hand: handAngle - deg(foreAngle),
-    upperLength,
-    foreLength,
   };
 }
 
@@ -103,13 +86,24 @@ const n = (v: number) => String(Math.round(v * 100) / 100);
 
 export type RigAttributes = ReturnType<typeof rigAttributes>;
 
-/** The transform and opacity of every moving part for a pose. */
+// Closed lips: a level line at rest, which the smile bows downward and
+// widens.
+function mouthPath(smile: number) {
+  const half = 8 + 2 * smile;
+  const top = 19.4 - 0.9 + 4.7 * smile;
+  const bottom = 19.4 + 0.9 + 7.1 * smile;
+  return `M${n(-half)} 19.4C${n(-half / 3)} ${n(top)} ${n(half / 3)} ${n(top)} ${n(half)} 19.4C${n(half / 2)} ${n(bottom)} ${n(-half / 2)} ${n(bottom)} ${n(-half)} 19.4Z`;
+}
+
+/** The transform, opacity and outline of every moving part for a pose. */
 export function rigAttributes(pose: WifePose) {
-  const { root, head, look, arm, wrist, grip } = pose;
+  const { root, head, look, arm, fist, grip } = pose;
   const mirror =
     pose.side === "left" ? `translate(${n(MIRROR_X)} 0) scale(-1 1)` : "";
   const placed = `${mirror} translate(${n(root.x)} ${n(root.y)}) rotate(${n(root.lean)})`;
   const headAt = `translate(${n(head.x)} ${n(head.y)}) rotate(${n(head.tilt)}) scale(${HEAD_SCALE})`;
+  // The thumb only comes out once the fingers are most of the way closed.
+  const thumbOut = Math.max(0, 2 * grip - 1);
 
   return {
     transform: {
@@ -120,31 +114,30 @@ export function rigAttributes(pose: WifePose) {
       head: headAt,
       // The neck keeps its base on the shoulders and its top under the chin.
       neck: `matrix(1 0 ${n(-head.x / 60)} ${n((-20 - head.y) / 30)} 0 14)`,
-      farArm: `translate(54 26) rotate(${n(2 - root.lean * 0.9)})`,
       features: `translate(${n(look.x)} ${n(look.y)})`,
       eyes: `translate(0 -1.5) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1.5)`,
-      // One closed mouth: the smile is the same curve, wider and deeper.
-      mouth: `translate(0 18.8) scale(${n(1 + 0.3 * pose.smile)} ${n(1 + 0.9 * pose.smile)}) translate(0 -18.8)`,
       upper: `translate(${ARM.shoulder.x} ${ARM.shoulder.y}) rotate(${n(arm.upper)})`,
-      upperBone: `scale(1 ${n(arm.upperLength / ARM.upper)})`,
-      fore: `translate(0 ${n(arm.upperLength)}) rotate(${n(arm.fore)})`,
-      foreBone: `scale(1 ${n(arm.foreLength / ARM.fore)})`,
-      hand: `translate(0 ${n(arm.foreLength)}) rotate(${n(arm.hand)})`,
-      fingers: `translate(0 ${n(12 - 6 * grip)}) scale(1 ${n(0.74 + 0.26 * grip)}) translate(0 -6)`,
-      // The thumb slides in under the palm as the hand closes.
-      thumb: `translate(${n(-8 * grip)} 0)`,
-      mug: `rotate(${n(pose.handAngle)} ${n(wrist.x)} ${n(wrist.y)}) translate(${n(wrist.x - GRIP.x)} ${n(wrist.y - GRIP.y)})`,
+      fore: `translate(0 ${ARM.upper}) rotate(${n(arm.fore)})`,
+      // Fingers curl by getting shorter, until they are inside the fist.
+      fingers: `translate(0 ${FIST + 3}) scale(1 ${n(1 - 0.8 * grip)}) translate(0 ${-FIST - 3})`,
+      // The thumb lies along the top of whatever she holds, however the
+      // forearm is turned, and tucks behind the palm when the hand is open.
+      thumb: `translate(0 ${FIST}) rotate(${n(-root.lean - arm.upper - arm.fore)}) translate(0 ${n(8 * (1 - thumbOut))})`,
+      // The held mug hangs upright from her fist by its handle.
+      mug: `translate(${n(fist.x - MUG.handle.x)} ${n(fist.y - MUG.handle.y)})`,
     },
     opacity: {
-      creases: 0.8 * grip,
       mug: pose.holding ? 1 : 0,
     },
+    d: { mouth: mouthPath(pose.smile) },
   };
 }
 
 export type RigParts = Partial<
   Record<
-    keyof RigAttributes["transform"] | keyof RigAttributes["opacity"],
+    | keyof RigAttributes["transform"]
+    | keyof RigAttributes["opacity"]
+    | keyof RigAttributes["d"],
     Element
   >
 >;
@@ -160,11 +153,12 @@ export function collectRig(...roots: (Element | null)[]) {
 }
 
 export function poseRig(parts: RigParts, pose: WifePose) {
-  const { transform, opacity } = rigAttributes(pose);
+  const { transform, opacity, d } = rigAttributes(pose);
   (Object.keys(transform) as (keyof typeof transform)[]).forEach((part) =>
     parts[part]?.setAttribute("transform", transform[part]),
   );
   (Object.keys(opacity) as (keyof typeof opacity)[]).forEach((part) =>
     parts[part]?.setAttribute("opacity", n(opacity[part])),
   );
+  parts.mouth?.setAttribute("d", d.mouth);
 }

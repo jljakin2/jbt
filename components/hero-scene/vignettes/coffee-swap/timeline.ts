@@ -1,11 +1,5 @@
-import {
-  ARM,
-  GRIP,
-  shoulderOf,
-  solveArm,
-  type WifePose,
-} from "../../actors/wife-rig";
-import { MIRROR_X, type Side } from "../../geometry";
+import { shoulderOf, solveArm, type WifePose } from "../../actors/wife-rig";
+import { MIRROR_X, MUG, type Side } from "../../geometry";
 
 // The coffee swap as a function of time. She walks on at the mug's side,
 // lifts the cup and carries it off; after a beat with the desk bare she
@@ -27,12 +21,13 @@ export const CUES = {
 /** When she is out of the picture: between the halves, and at the end. */
 export const OFFSTAGE = [0, 4, RETURN_AT, RETURN_AT + 5.45] as const;
 
-// Where she stands at the desk. Both spots keep her whole face inside the
-// soft edge.
-const STAND_X: Record<Side, number> = { right: 418, left: 426 };
+// Where she stands at the desk: the same distance from Jeff's forearm on
+// either side, which on the left is further from the mug. Both spots keep
+// her whole face inside the soft edge.
+const STAND_X: Record<Side, number> = { right: 418, left: 431 };
 /** Base of her neck when she stands straight; bending to the desk adds. */
 const STAND_Y = 133;
-const WALK_ON = 150;
+const WALK_ON = 156;
 const WALK_OFF = 160;
 const STEPS = 2;
 /** She steps a little past her spot and settles back onto it. */
@@ -40,19 +35,22 @@ const OVERSHOOT = 2.5;
 /** Her head follows the lean of her body this many seconds late. */
 const HEAD_LAG = 0.08;
 
-// Wrist relative to the shoulder when the arm is not working at the desk.
-const HANG = { x: 2, y: 92 };
-// Walking up to the desk her hand is already coming up for the cup.
-const READY = { x: 6, y: 66 };
-const CARRY = { x: 26, y: 44 };
-// Once the cup is down her hand comes back to her side, clear of it.
-const REST = { x: -2, y: 50 };
-
-// Her arm works toward us, over the desk. When the hand is nearer the
-// shoulder than the arm is long, the arm is drawn shorter rather than folded
-// square: this is how straight it stays, as reach over drawn length.
-const STRAIGHT = 0.93;
-const SHORTEST = 0.5;
+// Her fist relative to the shoulder when it holds the cup by its handle in
+// front of her chest.
+const CARRY = { x: 38, y: 26 };
+/** How far her fist hangs from her shoulder: the arm all but straight. */
+const HANG = 103;
+// Walking, her arm swings this far toward Jeff: ahead of her on the way in,
+// behind her on the way out. Her empty hand passes the cup in front of it,
+// level with the handle, and is on Jeff's side of it whenever she is still.
+const SWING = -20;
+/** Her hanging fist relative to the shoulder, `swung` of the way forward. */
+function hang(standX: number, swung: number) {
+  // At rest the fist is just on Jeff's side of the handle. On the left she
+  // stands further out, so it rests that much further across.
+  const x = STAND_X.right - standX - 4 + SWING * swung;
+  return { x, y: Math.sqrt(HANG * HANG - x * x) };
+}
 
 type Ease = (u: number) => number;
 const inOut: Ease = (u) =>
@@ -83,16 +81,13 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const bob = (travelled: number, distance: number) =>
   4.2 *
   Math.sin((Math.PI * STEPS * Math.min(travelled, distance)) / distance) ** 2;
-const swing = (travelled: number, distance: number) =>
-  3 * Math.sin((Math.PI * STEPS * Math.min(travelled, distance)) / distance);
-
 /** What the two halves block; the arm is solved from it afterwards. */
-type Blocking = Omit<WifePose, "side" | "arm" | "wrist"> & {
-  /** Wrist relative to the shoulder, for when the arm travels with her. */
+type Blocking = Omit<WifePose, "side" | "arm" | "fist"> & {
+  /** Fist relative to the shoulder, for when the arm travels with her. */
   carried: { x: number; y: number };
-  /** Wrist relative to the grip on the resting mug, for work at the desk. */
+  /** Fist relative to the resting mug's handle, for work at the desk. */
   atDesk: { x: number; y: number };
-  /** How far the wrist has left the body for the desk, per axis. */
+  /** How far the fist has left the body for the desk, per axis. */
   reach: { x: number; y: number };
   jeffGlance: number;
   jeffPauses: boolean;
@@ -117,9 +112,9 @@ function pickUp(s: number, standX: number): Blocking {
     track(
       [
         [1.1, -6],
-        [1.6, -2, out],
-        [1.9, -4.5],
-        [2.05, -4.5],
+        [1.6, -4, out],
+        [1.9, -6],
+        [2.05, -6],
         [2.6, 0],
         [3.2, 5],
         [4, 6],
@@ -129,18 +124,26 @@ function pickUp(s: number, standX: number): Blocking {
 
   const toCarry = track(
     [
-      [2.15, 0],
-      [2.95, 1],
+      [2.1, 0],
+      [2.98, 1],
+    ],
+    s,
+  );
+  const swung = track(
+    [
+      [0.6, 1],
+      [1.3, 0.15],
     ],
     s,
   );
   const leaveDesk = track(
     [
       [2.3, 0],
-      [3, 1],
+      [3.08, 1],
     ],
     s,
   );
+  const hanging = hang(standX, swung);
 
   return {
     root: {
@@ -149,8 +152,8 @@ function pickUp(s: number, standX: number): Blocking {
         track(
           [
             [0.95, STAND_Y],
-            [1.6, STAND_Y + 4],
-            [2.05, STAND_Y + 4],
+            [1.6, STAND_Y + 3],
+            [2.05, STAND_Y + 3],
             [2.65, STAND_Y],
           ],
           s,
@@ -222,36 +225,27 @@ function pickUp(s: number, standX: number): Blocking {
     ),
     smile: 0,
     carried: {
-      x: lerp(READY.x, CARRY.x, toCarry) + swing(walkedOn, WALK_ON),
-      y: lerp(READY.y, CARRY.y, toCarry) + 0.6 * rise,
+      x: lerp(hanging.x, CARRY.x, toCarry),
+      y: lerp(hanging.y, CARRY.y, toCarry) + 0.6 * rise,
     },
+    // Her hand comes to the handle from Jeff's side of the cup, level with
+    // it. She lifts the cup straight up before bringing it in.
     atDesk: {
-      x: track(
-        [
-          [1.3, -2],
-          [1.72, 0, settle],
-        ],
-        s,
-      ),
+      x: 0,
       y: track(
         [
-          [1.3, -10],
-          [1.72, 0, settle],
           [1.96, 0],
-          [2.42, -17],
-          [2.7, -16],
+          [2.42, -15],
         ],
         s,
       ),
     },
     reach: {
-      // Her hand goes to the cup while she is still arriving, so it never
-      // swings past it and back.
       x:
         track(
           [
-            [0.45, 0],
-            [1.15, 1],
+            [1.3, 0],
+            [1.72, 1, settle],
           ],
           s,
         ) *
@@ -259,26 +253,18 @@ function pickUp(s: number, standX: number): Blocking {
       y:
         track(
           [
-            [0.55, 0],
-            [1.35, 1],
+            [1.3, 0],
+            [1.72, 1, settle],
           ],
           s,
         ) *
         (1 - leaveDesk),
     },
-    handAngle: track(
-      [
-        [0.55, 4],
-        [1.15, -9],
-        [1.72, 0],
-      ],
-      s,
-    ),
     grip: track(
       [
-        [0.6, 0.4],
-        [1.2, 0],
-        [1.62, 0],
+        [0.9, 0.6],
+        [1.35, 0.1],
+        [1.66, 0.1],
         [1.94, 1],
       ],
       s,
@@ -308,43 +294,46 @@ function setDown(s: number, standX: number): Blocking {
     track(
       [
         [1.05, -6],
-        [1.55, -2, out],
-        [1.6, -2],
-        [2.05, -5],
-        [2.75, -5],
+        [1.55, -4, out],
+        [1.6, -4],
+        [2.05, -6],
+        [2.75, -6],
         [3.3, -3],
         [3.9, -3],
-        [4.55, 5],
-        [5.45, 6],
+        [4.55, 3],
+        [5.45, 4],
       ],
       at,
     );
 
-  // The cup goes down, she lets go, and the hand comes straight back to her
-  // side; it only drops once she has walked it clear of the cup.
-  const toRest = track(
-    [
-      [2.75, 0],
-      [3.35, 1],
-    ],
-    s,
-  );
+  // The cup goes down, she lets go, and her arm drops back to her side,
+  // clear of the handle. It trails behind her as she walks off.
   const toHang = track(
     [
-      [4.85, 0],
-      [5.45, 1],
+      [2.7, 0],
+      [3.3, 1],
     ],
     s,
   );
   const leaveDesk = track(
     [
       [2.8, 0],
-      [3.35, 1],
+      [3.4, 1],
     ],
     s,
   );
-  const away = lerp(lerp(CARRY.x, REST.x, toRest), HANG.x, toHang);
-  const down = lerp(lerp(CARRY.y, REST.y, toRest), HANG.y, toHang);
+  const swung = track(
+    [
+      [3.95, 0],
+      [4.6, 0.4],
+    ],
+    s,
+  );
+  const hanging = hang(standX, swung);
+  const away = {
+    x: lerp(CARRY.x, hanging.x, toHang),
+    y: lerp(CARRY.y, hanging.y, toHang),
+  };
 
   return {
     root: {
@@ -353,8 +342,8 @@ function setDown(s: number, standX: number): Blocking {
         track(
           [
             [1.15, STAND_Y],
-            [1.9, STAND_Y + 5],
-            [2.75, STAND_Y + 5],
+            [1.9, STAND_Y + 3],
+            [2.75, STAND_Y + 3],
             [3.3, STAND_Y + 1],
             [3.9, STAND_Y + 1],
             [4.5, STAND_Y],
@@ -445,8 +434,8 @@ function setDown(s: number, standX: number): Blocking {
       s,
     ),
     carried: {
-      x: away + swing(walkedOff, WALK_OFF),
-      y: down + 0.6 * rise,
+      x: away.x,
+      y: away.y + 0.6 * rise,
     },
     atDesk: {
       // It lands a little short, and she slides it over to him.
@@ -454,25 +443,19 @@ function setDown(s: number, standX: number): Blocking {
         [
           [2.3, 4],
           [2.58, 0],
-          [2.72, 0],
-          [3.2, 5],
         ],
         s,
       ),
-      y: track(
-        [
-          [2.72, 0],
-          [3.2, -20],
-        ],
-        s,
-      ),
+      y: 0,
     },
     reach: {
+      // Down a little ahead of in toward Jeff, which keeps her elbow nearer
+      // her side.
       x:
         track(
           [
-            [1.15, 0],
-            [1.9, 1],
+            [1.3, 0],
+            [2.15, 1],
           ],
           s,
         ) *
@@ -480,30 +463,21 @@ function setDown(s: number, standX: number): Blocking {
       y:
         track(
           [
-            [1.3, 0],
-            [2.1, 1, settle],
+            [1.15, 0],
+            [2.15, 1, settle],
           ],
           s,
         ) *
         (1 - leaveDesk),
     },
-    handAngle: track(
-      [
-        [1.3, -2],
-        [2.1, 0],
-        [2.7, 0],
-        [3.25, -10],
-        [3.9, -4],
-        [5.45, 4],
-      ],
-      s,
-    ),
     grip: track(
       [
         [2.62, 1],
-        [2.88, 0.05],
-        [3.2, 0.05],
-        [3.9, 0.4],
+        [2.9, 0.1],
+        [3.1, 0.1],
+        [3.6, 0.45],
+        [3.95, 0.45],
+        [4.5, 0.6],
       ],
       s,
     ),
@@ -541,27 +515,11 @@ export function poseAt(t: number, from: Side): Pose {
     : pickUp(t, STAND_X[side]);
   const { carried, atDesk, reach, ...rest } = blocking;
   const shoulder = shoulderOf(rest.root);
-  const wrist = {
-    x: lerp(shoulder.x + carried.x, GRIP.x + atDesk.x, reach.x),
-    y: lerp(shoulder.y + carried.y, GRIP.y + atDesk.y, reach.y),
+  const fist = {
+    x: lerp(shoulder.x + carried.x, MUG.handle.x + atDesk.x, reach.x),
+    y: lerp(shoulder.y + carried.y, MUG.handle.y + atDesk.y, reach.y),
   };
-  const span = Math.hypot(wrist.x - shoulder.x, wrist.y - shoulder.y);
-  const drawn = Math.min(
-    1,
-    Math.max(SHORTEST, span / (STRAIGHT * (ARM.upper + ARM.fore))),
-  );
-  return {
-    ...rest,
-    side,
-    wrist,
-    arm: solveArm(
-      rest.root,
-      wrist,
-      rest.handAngle,
-      ARM.upper * drawn,
-      ARM.fore * drawn,
-    ),
-  };
+  return { ...rest, side, fist, arm: solveArm(rest.root, fist) };
 }
 
 /** Stage x of a point blocked for the right of the desk. */

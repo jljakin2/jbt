@@ -1,5 +1,5 @@
 import { MugArt } from "../mug";
-import { ARM, type RigAttributes } from "./wife-rig";
+import { ARM, FIST, type RigAttributes } from "./wife-rig";
 
 // She is drawn around the base of her neck and stands behind the desk, so the
 // body goes in midstage and the reaching arm, with whatever it holds, goes
@@ -20,12 +20,7 @@ export function WifeBody({ at }: PartProps) {
         />
         <path d="M-13 40H13L12 74H-12Z" fill="var(--hero-wife-hair-deep)" />
       </g>
-      <g data-rig="farArm" transform={t.farArm}>
-        <path
-          d="M-14 -4C-15 -14 15 -14 14 -4L11 92C11 102 -11 102 -11 92Z"
-          fill="var(--hero-wife-skin)"
-        />
-      </g>
+      {/* Her other arm hangs behind her; only its shoulder shows. */}
       <g data-rig="neck" transform={t.neck}>
         <path d="M-13 -30H13L15 0H-15Z" fill="var(--hero-wife-skin)" />
         <g style={{ mixBlendMode: "multiply" }} opacity="0.5">
@@ -75,8 +70,7 @@ export function WifeBody({ at }: PartProps) {
           <g style={{ mixBlendMode: "multiply" }}>
             <path
               data-rig="mouth"
-              transform={t.mouth}
-              d="M-8.5 18.8C-3 21 3 21 8.5 18.8C4 23.6 -4 23.6 -8.5 18.8Z"
+              d={at.d.mouth}
               fill="var(--hero-skin-shade)"
             />
           </g>
@@ -112,15 +106,10 @@ export function WifeBody({ at }: PartProps) {
 }
 
 const FINGERS = [
-  { x: -13.4, length: 28 },
-  { x: -6.7, length: 32 },
-  { x: 0, length: 31 },
-  { x: 6.7, length: 26 },
-];
-const CREASES = [
-  { x: -7.15, length: 15 },
-  { x: -0.45, length: 17 },
-  { x: 6.25, length: 14 },
+  { x: -9.2, length: 18 },
+  { x: -4.6, length: 20 },
+  { x: 0, length: 19 },
+  { x: 4.6, length: 16 },
 ];
 
 export function WifeArm({ at }: PartProps) {
@@ -137,57 +126,40 @@ export function WifeArm({ at }: PartProps) {
         <g data-rig="upper" transform={t.upper}>
           <g data-rig="fore" transform={t.fore}>
             <path
-              data-rig="foreBone"
-              transform={t.foreBone}
-              d={`M-12.5 0H12.5L11 ${fore}H-11Z`}
+              d={`M-12.5 0H12.5L10.5 ${fore}H-10.5Z`}
               fill="var(--hero-wife-skin)"
             />
-            <g data-rig="hand" transform={t.hand}>
-              <circle r="11" fill="var(--hero-wife-skin)" />
-              <path
-                data-rig="thumb"
-                transform={t.thumb}
-                d="M12 2C18 4 20 12 17 20C15 22 12.5 21 12.5 18Z"
-                fill="var(--hero-wife-skin)"
-              />
-              <path
-                d="M-10 -7H10C13 -5 14.5 6 13.3 21H-13.4C-14.5 6 -13 -5 -10 -7Z"
-                fill="var(--hero-wife-skin)"
-              />
+            {/* The hand: a fist seen side-on, its middle FIST past the wrist. */}
+            <g transform={`translate(0 ${fore})`}>
+              <circle r="10.5" fill="var(--hero-wife-skin)" />
               <g data-rig="fingers" transform={t.fingers}>
                 {FINGERS.map(({ x, length }) => (
                   <rect
                     key={x}
                     x={x}
-                    y="6"
-                    width="6.6"
+                    y={FIST + 2}
+                    width="4.6"
                     height={length}
-                    rx="3.3"
+                    rx="2.3"
                     fill="var(--hero-wife-skin)"
                   />
                 ))}
-                <g style={{ mixBlendMode: "multiply" }}>
-                  <g data-rig="creases" opacity={at.opacity.creases}>
-                    {CREASES.map(({ x, length }) => (
-                      <rect
-                        key={x}
-                        x={x}
-                        y="15"
-                        width="0.9"
-                        height={length}
-                        rx="0.45"
-                        fill="var(--hero-skin-shade)"
-                      />
-                    ))}
-                  </g>
-                </g>
               </g>
+              <rect
+                data-rig="thumb"
+                transform={t.thumb}
+                x="-7"
+                y="-13.5"
+                width="13"
+                height="7"
+                rx="3.5"
+                fill="var(--hero-wife-skin)"
+              />
+              <circle cy={FIST} r="9" fill="var(--hero-wife-skin)" />
             </g>
             <circle r="12.5" fill="var(--hero-wife-skin)" />
           </g>
           <path
-            data-rig="upperBone"
-            transform={t.upperBone}
             d={`M-14.5 0H14.5L12.5 ${upper}H-12.5Z`}
             fill="var(--hero-wife-skin)"
           />

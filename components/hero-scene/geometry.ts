@@ -24,6 +24,11 @@ export const MUG = {
   cx: 406.887,
   top: 239.6,
   leftCx: 88,
+  /**
+   * Where a hand closes on the handle: on its outer bar, so the loop still
+   * shows above, below and inside the fist.
+   */
+  handle: { x: 372, y: 269.75 },
 } as const;
 
 export const MIRROR_X = MUG.cx + MUG.leftCx;

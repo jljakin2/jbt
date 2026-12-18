@@ -3,7 +3,7 @@
 //   npx esbuild components/hero-scene/vignettes/coffee-swap/timeline.check.ts --bundle --platform=node | node
 import {
   ARM,
-  GRIP,
+  FIST,
   HAIR_TOP,
   HEAD_SCALE,
   rotate,
@@ -13,6 +13,10 @@ import { EDGE_FADE, MUG, STAGE, type Side } from "../../geometry";
 import { CUES, DURATION, OFFSTAGE, poseAt, stageX } from "./timeline";
 
 const FPS = 240;
+/** Shoulder to the middle of the fist with the arm straight. */
+const REACH = ARM.upper + ARM.fore + FIST;
+/** Half the width of the mug's body, which is as wide as its rim. */
+const MUG_HALF_WIDTH = 40.2136 / 2;
 const FACE_HALF_WIDTH = 31 * HEAD_SCALE;
 /** Stretches of each run where she stands still at the desk. */
 const HOLDS: [number, number][] = [
@@ -23,14 +27,13 @@ const HOLDS: [number, number][] = [
 
 const worst = {
   reachError: 0,
-  shortest: Infinity,
-  lengthStep: 0,
+  spanMax: 0,
+  spanMin: Infinity,
+  restSpan: Infinity,
   elbowMin: Infinity,
   elbowMax: -Infinity,
-  mugOffset: 0,
-  mugTilt: 0,
   handover: 0,
-  wristStep: 0,
+  fistStep: 0,
   elbowStep: 0,
   faceInset: Infinity,
   headroom: Infinity,
@@ -42,12 +45,11 @@ function joints(from: Side, t: number) {
   const { root, arm } = pose;
   const shoulder = shoulderOf(root);
   const upperAngle = root.lean + arm.upper;
-  const foreAngle = upperAngle + arm.fore;
-  const u = rotate({ x: 0, y: arm.upperLength }, upperAngle);
-  const f = rotate({ x: 0, y: arm.foreLength }, foreAngle);
+  const u = rotate({ x: 0, y: ARM.upper }, upperAngle);
+  const f = rotate({ x: 0, y: ARM.fore + FIST }, upperAngle + arm.fore);
   const elbow = { x: shoulder.x + u.x, y: shoulder.y + u.y };
-  const wrist = { x: elbow.x + f.x, y: elbow.y + f.y };
-  return { pose, elbow, wrist, handAngle: foreAngle + arm.hand };
+  const fist = { x: elbow.x + f.x, y: elbow.y + f.y };
+  return { pose, shoulder, elbow, fist };
 }
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
@@ -58,45 +60,43 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   for (let i = 0; i <= DURATION * FPS; i++) {
     const t = i / FPS;
     const now = joints(from, t);
-    const { pose, elbow, wrist, handAngle } = now;
+    const { pose, shoulder, elbow, fist } = now;
 
-    // Forward kinematics from the solved angles must land on the target.
-    worst.reachError = Math.max(worst.reachError, dist(wrist, pose.wrist));
-    // Both bones are drawn shorter together when the arm comes toward us.
-    worst.shortest = Math.min(worst.shortest, pose.arm.upperLength / ARM.upper);
+    // Forward kinematics from the solved angles must land on the target. The
+    // arm is always drawn at its full length, so a target it cannot reach, or
+    // one that folds it flat, would show as the fist missing it. The held mug
+    // is drawn from the target, so the same number is how far its handle is
+    // from her fist.
+    worst.reachError = Math.max(worst.reachError, dist(fist, pose.fist));
+    const span = dist(shoulder, pose.fist) / REACH;
+    worst.spanMax = Math.max(worst.spanMax, span);
+    worst.spanMin = Math.min(worst.spanMin, span);
+    const [restFrom, restTo] = HOLDS[2];
+    if (t >= restFrom + 0.1 && t <= restTo - 0.2)
+      worst.restSpan = Math.min(worst.restSpan, span);
+    worst.elbowMin = Math.min(worst.elbowMin, pose.arm.fore);
+    worst.elbowMax = Math.max(worst.elbowMax, pose.arm.fore);
     worst.headroom = Math.min(
       worst.headroom,
       pose.root.y + pose.head.y - HAIR_TOP * HEAD_SCALE,
     );
-    worst.elbowMin = Math.min(worst.elbowMin, pose.arm.fore);
-    worst.elbowMax = Math.max(worst.elbowMax, pose.arm.fore);
 
-    if (pose.holding) {
-      // The mug is drawn from the asked-for wrist and hand angle; the hand is
-      // drawn from the solved joints. Its rim must sit where the hand is.
-      const rim = { x: MUG.cx - GRIP.x, y: MUG.top - GRIP.y };
-      const drawn = rotate(rim, pose.handAngle);
-      const held = rotate(rim, handAngle);
-      worst.mugOffset = Math.max(
-        worst.mugOffset,
-        dist(
-          { x: pose.wrist.x + drawn.x, y: pose.wrist.y + drawn.y },
-          { x: wrist.x + held.x, y: wrist.y + held.y },
-        ),
-      );
-      worst.mugTilt = Math.max(worst.mugTilt, Math.abs(pose.handAngle));
-      if (pose.grip < 0.999)
-        failures.push(`${from} ${t}: holding with an open hand`);
-    }
+    if (pose.holding && pose.grip < 0.999)
+      failures.push(`${from} ${t}: holding with an open hand`);
+
+    // No part of an empty fist goes above the rim while it is over the cup.
+    // Whenever she is not holding it, the cup is on the desk on her side.
+    if (
+      !pose.holding &&
+      Math.abs(pose.fist.x - MUG.cx) <= MUG_HALF_WIDTH + FIST &&
+      pose.fist.y - FIST < MUG.top
+    )
+      failures.push(`${from} ${t}: empty hand over the rim`);
 
     if (before) {
       if (before.pose.side === pose.side) {
-        worst.wristStep = Math.max(worst.wristStep, dist(wrist, before.wrist));
+        worst.fistStep = Math.max(worst.fistStep, dist(fist, before.fist));
         worst.elbowStep = Math.max(worst.elbowStep, dist(elbow, before.elbow));
-        worst.lengthStep = Math.max(
-          worst.lengthStep,
-          Math.abs(pose.arm.upperLength - before.pose.arm.upperLength),
-        );
       } else {
         // She changes sides only while out of the picture.
         [before, now].forEach(({ pose: p }) => {
@@ -122,11 +122,7 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   // At each handover the held mug must be exactly where the desk draws it.
   [CUES.pickUp, CUES.setDown].forEach((t) => {
     const { pose } = joints(from, t);
-    worst.handover = Math.max(
-      worst.handover,
-      dist(pose.wrist, GRIP),
-      Math.abs(pose.handAngle),
-    );
+    worst.handover = Math.max(worst.handover, dist(pose.fist, MUG.handle));
   });
 
   // She starts and ends out of the picture.
@@ -139,23 +135,26 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
 });
 
 const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
-  ["reachError", "wrist to its target (units)", (v) => v < 0.01],
-  ["shortest", "arm drawn shortest (of its length)", (v) => v >= 0.5],
   [
-    "lengthStep",
-    `upper arm length change per 1/${FPS}s (units)`,
-    (v) => v < 0.9,
+    "reachError",
+    "fist, and the held mug's handle, to its target (units)",
+    (v) => v < 0.01,
+  ],
+  ["spanMax", "shoulder to fist, most (of the arm's length)", (v) => v < 0.99],
+  ["spanMin", "shoulder to fist, least (of the arm's length)", (v) => v > 0.4],
+  [
+    "restSpan",
+    "shoulder to fist with her arm at her side after the set-down",
+    (v) => v >= 0.9,
   ],
   ["elbowMin", "elbow bend, most (deg)", (v) => v > -150],
   ["elbowMax", "elbow bend, least (deg)", (v) => v < -5],
-  ["mugOffset", "mug rim against the hand while held (units)", (v) => v < 0.01],
-  ["mugTilt", "mug tilt while held (deg)", (v) => v <= 4],
   [
     "handover",
-    "mug off its resting place at a handover (units, deg)",
+    "mug off its resting place at a handover (units)",
     (v) => v < 0.01,
   ],
-  ["wristStep", `wrist travel per 1/${FPS}s (units)`, (v) => v < 1.5],
+  ["fistStep", `fist travel per 1/${FPS}s (units)`, (v) => v < 1.5],
   ["elbowStep", `elbow travel per 1/${FPS}s (units)`, (v) => v < 1.5],
   ["faceInset", "face inside the soft edge at holds (units)", (v) => v >= 0],
   [
