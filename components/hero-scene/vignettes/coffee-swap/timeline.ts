@@ -1,5 +1,11 @@
 import { shoulderOf, solveArm, type WifePose } from "../../actors/wife-rig";
-import { MIRROR_X, MUG, type Side } from "../../geometry";
+import {
+  EDGE_FADE,
+  EDGE_FADE_SETTLED,
+  MIRROR_X,
+  MUG,
+  type Side,
+} from "../../geometry";
 
 // The coffee swap as a function of time. She walks on at the mug's side,
 // lifts the finished cup and carries it off; after a beat with the desk bare
@@ -475,7 +481,12 @@ export type Pose = WifePose & {
   /** 0 to 1: how far Jeff's eyes have gone to the fresh cup. */
   jeffGlance: number;
   jeffPauses: boolean;
+  /** Width of the soft edge: it draws in as she comes to her spot. */
+  edgeFade: number;
 };
+
+/** How far from her spot the soft edge starts to draw in. */
+const SETTLE_WITHIN = 44;
 
 /** Her pose `t` seconds into a swap that starts with the mug on `from`. */
 export function poseAt(t: number, from: Side): Pose {
@@ -488,7 +499,9 @@ export function poseAt(t: number, from: Side): Pose {
     x: lerp(shoulder.x + carried.x, MUG.handle.x + atDesk.x, reach.x),
     y: lerp(shoulder.y + carried.y, MUG.handle.y + atDesk.y, reach.y),
   };
-  return { ...rest, side, fist, arm: solveArm(rest.root, fist) };
+  const away = Math.min(Math.abs(rest.root.x - STAND_X) / SETTLE_WITHIN, 1);
+  const edgeFade = lerp(EDGE_FADE_SETTLED, EDGE_FADE, inOut(away));
+  return { ...rest, side, fist, arm: solveArm(rest.root, fist), edgeFade };
 }
 
 /** Stage x of a point blocked for the left of the desk. */

@@ -114,11 +114,11 @@ export function MugArt({ design, state, onFinished }: MugArtProps) {
         {/* What a finished cup has down its side. */}
         <rect
           className={styles.mugDrip}
-          x="5.2"
+          x="4.6"
           y="251"
-          width="3"
-          height="10.5"
-          rx="1.5"
+          width="3.8"
+          height="13"
+          rx="1.9"
           fill="var(--hero-coffee)"
         />
         {state === "cooling" && (

@@ -16,9 +16,8 @@ type HeroSceneProps = {
   downstage?: React.ReactNode;
 };
 
-// jbt_hero.svg redrawn as layers, back to front, with its mug turned to face
-// outward and its plant gone. The parts that move are the arms, the head, the
-// eyes and the mug.
+// The hero picture as layers, back to front. The parts of Jeff's own desk
+// that move are his arms, his head, his eyes, the laptop's lid and the mug.
 export default function HeroScene({
   className,
   backstage,

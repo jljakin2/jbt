@@ -9,7 +9,7 @@ import {
   rotate,
   shoulderOf,
 } from "../../actors/wife-rig";
-import { EDGE_FADE, MUG, STAGE, type Side } from "../../geometry";
+import { MUG, STAGE, type Side } from "../../geometry";
 import { CUES, DURATION, OFFSTAGE, poseAt, stageX } from "./timeline";
 
 const FPS = 240;
@@ -114,8 +114,8 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
       const head = rotate(pose.head, pose.root.lean);
       const centre = stageX(pose.root.x + head.x, pose.side);
       const inset = Math.min(
-        centre - FACE_HALF_WIDTH - EDGE_FADE,
-        STAGE.width - EDGE_FADE - (centre + FACE_HALF_WIDTH),
+        centre - FACE_HALF_WIDTH - pose.edgeFade,
+        STAGE.width - pose.edgeFade - (centre + FACE_HALF_WIDTH),
       );
       worst.faceInset = Math.min(worst.faceInset, inset);
     }
@@ -128,8 +128,8 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
         const x = stageX(joint.x, pose.side);
         worst.armInset = Math.min(
           worst.armInset,
-          x - ARM_HALF_WIDTH[i] - EDGE_FADE,
-          STAGE.width - EDGE_FADE - (x + ARM_HALF_WIDTH[i]),
+          x - ARM_HALF_WIDTH[i] - pose.edgeFade,
+          STAGE.width - pose.edgeFade - (x + ARM_HALF_WIDTH[i]),
         );
       });
     }

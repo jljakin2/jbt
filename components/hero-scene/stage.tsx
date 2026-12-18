@@ -109,11 +109,15 @@ export function Stage({ label, children }: StageProps) {
   }, [frame]);
 
   // While a vignette has Jeff it moves him frame by frame, so his own eased
-  // moves are off; when it lets go he is put back exactly as he was.
+  // moves are off, but not before he has eased back from a break it may have
+  // caught him in. When it lets go he is put back exactly as he was.
   useEffect(() => {
     if (!frame || !directed) return;
-    frame.dataset.jeff = "directed";
+    const handOver = window.setTimeout(() => {
+      frame.dataset.jeff = "directed";
+    }, HAND_OVER);
     return () => {
+      window.clearTimeout(handOver);
       restJeff(frame);
       delete frame.dataset.jeff;
     };
@@ -147,6 +151,9 @@ export function Stage({ label, children }: StageProps) {
   );
 }
 
+/** Milliseconds: as long as his head takes to come back from a break. */
+const HAND_OVER = 650;
+
 const WINGS_ID = "hero-stage-wings";
 const BEHIND_DESK_ID = "hero-stage-behind-desk";
 
@@ -159,8 +166,12 @@ export function StageWings() {
     <defs>
       <linearGradient id={`${WINGS_ID}-sides`}>
         <stop offset="0" className={styles.maskHidden} />
-        <stop offset={edge} className={styles.maskShown} />
-        <stop offset={1 - edge} className={styles.maskShown} />
+        <stop data-wing="left" offset={edge} className={styles.maskShown} />
+        <stop
+          data-wing="right"
+          offset={1 - edge}
+          className={styles.maskShown}
+        />
         <stop offset="1" className={styles.maskHidden} />
       </linearGradient>
       <mask
@@ -182,6 +193,17 @@ export function StageWings() {
       </clipPath>
     </defs>
   );
+}
+
+/** For a vignette to change how wide the soft edge is while it is on. */
+export function setWings(frame: SVGSVGElement | null, fade: number) {
+  const edge = String(Math.round((fade / STAGE.width) * 1e4) / 1e4);
+  const left = frame?.querySelector('[data-wing="left"]');
+  if (!left || left.getAttribute("offset") === edge) return;
+  left.setAttribute("offset", edge);
+  frame
+    ?.querySelector('[data-wing="right"]')
+    ?.setAttribute("offset", String(1 - Number(edge)));
 }
 
 type SlotProps = {

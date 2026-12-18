@@ -33,7 +33,12 @@ export const MUG = {
 
 export const MIRROR_X = STAGE.width;
 
-/** Width of the soft edge actors pass through at either side of the frame. */
-export const EDGE_FADE = 8;
+/**
+ * Width of the soft edge actors pass through at either side of the frame,
+ * and what it draws in to once someone has stopped near the edge, so that
+ * all of them shows.
+ */
+export const EDGE_FADE = 26;
+export const EDGE_FADE_SETTLED = 8;
 
 export type Side = "left" | "right";
