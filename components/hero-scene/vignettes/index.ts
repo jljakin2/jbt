@@ -15,4 +15,8 @@ export const VIGNETTES: Vignette[] = [
     load: () =>
       import("./coffee-swap/coffee-swap").then((module) => module.CoffeeSwap),
   },
+  {
+    id: "kids-run",
+    load: () => import("./kids-run/kids-run").then((module) => module.KidsRun),
+  },
 ];

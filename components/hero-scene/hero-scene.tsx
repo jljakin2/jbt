@@ -1,3 +1,4 @@
+import { Backdrop } from "./backdrop/backdrop";
 import { Director } from "./director";
 import { STAGE } from "./geometry";
 import { JeffIdle } from "./jeff-idle";
@@ -27,6 +28,8 @@ export default function HeroScene({
   return (
     <div className={className}>
       <Stage label="Jeff working on a project on his laptop">
+        <Backdrop />
+
         <g data-layer="ground" style={{ mixBlendMode: "multiply" }}>
           <rect x="22" y="314" width="422" height="7" fill="var(--hero-ink)" />
         </g>
