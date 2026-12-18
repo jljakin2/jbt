@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { STAGE } from "./geometry";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
+import { EDGE_FADE, STAGE, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 
 type StageProps = {
@@ -9,49 +17,149 @@ type StageProps = {
   children: React.ReactNode;
 };
 
+/** The mug is a prop of the stage: actors can take it and put it back. */
+type MugState = { side: Side; onDesk: boolean; steaming: boolean };
+
+type StageState = {
+  /** The frame once mounted, for reaching the parts of the base artwork. */
+  frame: SVGSVGElement | null;
+  /** True only while the scene may move. */
+  playing: boolean;
+  /** True once the visitor is known to have asked for reduced motion. */
+  reducedMotion: boolean;
+  mug: MugState;
+  setMug: (change: Partial<MugState>) => void;
+};
+
+const StageContext = createContext<StageState | null>(null);
+
+export function useStage() {
+  const stage = useContext(StageContext);
+  if (!stage) throw new Error("useStage must be used inside <Stage>");
+  return stage;
+}
+
 // Renders the frame and decides when the scene may move: only once hydrated,
 // while the tab is visible and the frame is on screen, and never for someone
 // who asked for reduced motion.
 export function Stage({ label, children }: StageProps) {
-  const ref = useRef<SVGSVGElement>(null);
+  const [frame, setFrame] = useState<SVGSVGElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [mug, setMugState] = useState<MugState>({
+    side: "right",
+    onDesk: true,
+    steaming: true,
+  });
+  const setMug = useCallback(
+    (change: Partial<MugState>) => setMugState((m) => ({ ...m, ...change })),
+    [],
+  );
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    if (!frame) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let onScreen = false;
     const sync = () => {
-      const playing = onScreen && !document.hidden && !reducedMotion.matches;
-      el.dataset.stage = playing ? "playing" : "paused";
+      const mayMove = onScreen && !document.hidden && !still.matches;
+      frame.dataset.stage = mayMove ? "playing" : "paused";
+      setPlaying(mayMove);
+      setReducedMotion(still.matches);
     };
 
     const observer = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
       sync();
     });
-    observer.observe(el);
+    observer.observe(frame);
     document.addEventListener("visibilitychange", sync);
-    reducedMotion.addEventListener("change", sync);
+    still.addEventListener("change", sync);
 
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
-      reducedMotion.removeEventListener("change", sync);
-      delete el.dataset.stage;
+      still.removeEventListener("change", sync);
+      delete frame.dataset.stage;
     };
-  }, []);
+  }, [frame]);
+
+  const stage = useMemo(
+    () => ({ frame, playing, reducedMotion, mug, setMug }),
+    [frame, playing, reducedMotion, mug, setMug],
+  );
 
   return (
     <svg
-      ref={ref}
+      ref={setFrame}
       className={styles.stage}
       viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
       fill="none"
       role="img"
       aria-label={label}
     >
-      {children}
+      <StageContext.Provider value={stage}>{children}</StageContext.Provider>
     </svg>
+  );
+}
+
+const WINGS_ID = "hero-stage-wings";
+const BEHIND_DESK_ID = "hero-stage-behind-desk";
+
+// The soft edge actors pass through at the sides of the frame, and the line
+// where anyone standing behind the desk stops. Both are only ever applied to
+// actors, so the base artwork keeps its hard edges.
+export function StageWings() {
+  const edge = EDGE_FADE / STAGE.width;
+  return (
+    <defs>
+      <linearGradient id={`${WINGS_ID}-sides`}>
+        <stop offset="0" className={styles.maskHidden} />
+        <stop offset={edge} className={styles.maskShown} />
+        <stop offset={1 - edge} className={styles.maskShown} />
+        <stop offset="1" className={styles.maskHidden} />
+      </linearGradient>
+      <mask
+        id={WINGS_ID}
+        maskUnits="userSpaceOnUse"
+        x="0"
+        y="0"
+        width={STAGE.width}
+        height={STAGE.height}
+      >
+        <rect
+          width={STAGE.width}
+          height={STAGE.height}
+          fill={`url(#${WINGS_ID}-sides)`}
+        />
+      </mask>
+      <clipPath id={BEHIND_DESK_ID}>
+        <rect width={STAGE.width} height={STAGE.deskTop + 1} />
+      </clipPath>
+    </defs>
+  );
+}
+
+type SlotProps = {
+  layer: "backstage" | "midstage" | "downstage";
+  children: React.ReactNode;
+};
+
+// Puts an actor's part into one of the stage's layers, behind the wings.
+// Anything behind the desk ends inside it, so nothing shows underneath. The
+// frame's label already describes the picture, so actors stay out of it.
+export function Slot({ layer, children }: SlotProps) {
+  const { frame } = useStage();
+  const target = frame?.querySelector(`[data-layer="${layer}"]`);
+  if (!target) return null;
+  return createPortal(
+    <g
+      aria-hidden="true"
+      mask={`url(#${WINGS_ID})`}
+      clipPath={layer === "downstage" ? undefined : `url(#${BEHIND_DESK_ID})`}
+    >
+      {children}
+    </g>,
+    target,
   );
 }

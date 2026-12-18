@@ -24,6 +24,19 @@
   --hero-leaf-shade: #338a84;
   --hero-laptop: #71717a;
   --hero-laptop-base: #424242;
+  --hero-wife-skin: #fbd5b4;
+  --hero-wife-hair: #4a2b17;
+  --hero-wife-hair-light: #6b4023;
+  --hero-wife-hair-deep: #3a2010;
+  --hero-wife-top: #27272a;
+  --hero-wife-gold: #e2a93b;
+}
+
+/* Dark brown hair needs a lift to stand off the dark page. */
+:global(.dark) .stage {
+  --hero-wife-hair: #5e3a20;
+  --hero-wife-hair-light: #7e5030;
+  --hero-wife-hair-deep: #472a16;
 }
 
 /* Motion. Nothing animates until Stage marks the frame after hydration.
@@ -216,4 +229,23 @@
     opacity: 0;
     transform: translateY(2px) scaleY(0.8);
   }
+}
+
+/* The mug's steam leaves when the mug is picked up and comes back a moment
+   after a fresh one is set down. */
+.steamSway {
+  transition: opacity 600ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.steamGone {
+  opacity: 0;
+}
+
+/* The wings mask: actors show where it is white. */
+.maskShown {
+  stop-color: white;
+}
+
+.maskHidden {
+  stop-color: black;
 }
