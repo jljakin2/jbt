@@ -16,22 +16,22 @@ export const WINGS = {
   right: { from: STAGE.width, to: STAGE.width + 160 },
 } as const;
 
-// The mug as the base artwork draws it, on the right of the desk, and the
-// spot it lands on the left. Mirroring about MIRROR_X swaps the two, so a
-// scene blocked for one side plays on the other with the handle still
-// facing Jeff.
+// The mug where it stands on the left of the desk, its handle on the outside,
+// away from Jeff. The right of the stage is the left mirrored about the
+// middle, so a scene blocked for the left plays on the right as well.
 export const MUG = {
-  cx: 406.887,
+  /** Middle of the cup's body. */
+  cx: 75,
+  /** Rim of the tallest cup. */
   top: 239.6,
-  leftCx: 88,
   /**
    * Where a hand closes on the handle: on its outer bar, so the loop still
    * shows above, below and inside the fist.
    */
-  handle: { x: 372, y: 269.75 },
+  handle: { x: 40, y: 269.75 },
 } as const;
 
-export const MIRROR_X = MUG.cx + MUG.leftCx;
+export const MIRROR_X = STAGE.width;
 
 /** Width of the soft edge actors pass through at either side of the frame. */
 export const EDGE_FADE = 22;

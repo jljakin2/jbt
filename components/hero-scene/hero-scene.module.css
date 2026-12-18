@@ -18,10 +18,11 @@
   --hero-mug: #0ea5e9;
   --hero-coffee: #995802;
   --hero-white: white;
-  --hero-pot: #d1d5db;
+  --hero-steam: #b4b4bd;
+  --hero-mug-gold: #e2a93b;
+  --hero-mug-teal: #49baac;
+  --hero-mug-stone: #d1d5db;
   --hero-pale: #f7f9fa;
-  --hero-leaf: #49baac;
-  --hero-leaf-shade: #338a84;
   --hero-laptop: #71717a;
   --hero-laptop-base: #424242;
   --hero-wife-skin: #fbd5b4;
@@ -32,8 +33,10 @@
   --hero-wife-gold: #e2a93b;
 }
 
-/* Dark brown hair needs a lift to stand off the dark page. */
+/* Dark brown hair needs a lift to stand off the dark page, and steam shows
+   there as white. */
 :global(.dark) .stage {
+  --hero-steam: white;
   --hero-wife-hair: #5e3a20;
   --hero-wife-hair-light: #7e5030;
   --hero-wife-hair-deep: #472a16;
@@ -231,14 +234,88 @@
   }
 }
 
-/* The mug's steam leaves when the mug is picked up and comes back a moment
-   after a fresh one is set down. */
-.steamSway {
-  transition: opacity 600ms cubic-bezier(0.23, 1, 0.32, 1);
+/* The cup. Unless told otherwise it is finished: no steam, and only the
+   dregs left at the bottom of what shows of its inside. */
+.mugCoffee,
+.mugSteam {
+  transition-duration: 600ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.steamGone {
+.mugCoffee {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(0.18);
+  transition-property: transform;
+}
+
+.mugSteam {
   opacity: 0;
+  transition-property: opacity;
+}
+
+.mugFull .mugCoffee {
+  transform: none;
+}
+
+/* A fresh cup on the desk goes cold and is drunk a sip at a time, in less
+   time than anyone takes to come back for it. It runs once and stays at its
+   end, which is the finished cup above; so does a cup that may not move. */
+.stage[data-stage] .mugCooling :is(.mugCoffee, .mugSteam) {
+  animation-duration: 170s;
+  animation-fill-mode: both;
+}
+
+.stage[data-stage] .mugCooling .mugCoffee {
+  animation-name: mug-drink;
+  animation-timing-function: step-end;
+}
+
+.stage[data-stage] .mugCooling .mugSteam {
+  animation-name: mug-steam;
+  animation-timing-function: linear;
+}
+
+@keyframes mug-drink {
+  0% {
+    transform: scaleY(1);
+  }
+  13% {
+    transform: scaleY(0.86);
+  }
+  27% {
+    transform: scaleY(0.72);
+  }
+  40% {
+    transform: scaleY(0.58);
+  }
+  56% {
+    transform: scaleY(0.44);
+  }
+  71% {
+    transform: scaleY(0.3);
+  }
+  87%,
+  100% {
+    transform: scaleY(0.18);
+  }
+}
+
+@keyframes mug-steam {
+  0% {
+    opacity: 0;
+  }
+  1.2%,
+  30% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.45;
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
 }
 
 /* The wings mask: actors show where it is white. */

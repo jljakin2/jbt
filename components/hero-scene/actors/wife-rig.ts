@@ -1,24 +1,24 @@
 import { MIRROR_X, MUG, type Side } from "../geometry";
 
-// One rig, posed by numbers. Positions are blocked for the right of the desk
-// and the whole figure is mirrored for the left, so her tucked ear and the
-// arm she works with always face Jeff.
+// One rig, posed by numbers. Positions are blocked for the left of the desk
+// and the whole figure is mirrored for the right, so the arm she works with
+// is always the one on the outside, where the cup's handle is.
 
 /** Shoulder pivot relative to the base of her neck, then two bones. */
 export const ARM = {
-  shoulder: { x: -54, y: 26 },
+  shoulder: { x: -52, y: 26 },
   upper: 52,
   fore: 44,
 } as const;
 /** From her wrist to the middle of her fist, which is what holds things. */
-export const FIST = 12;
+export const FIST = 13;
 
 export const HEAD_SCALE = 1.15;
 /** Top of her hair above the head's centre, before the head is scaled. */
 export const HAIR_TOP = 60;
 
 export type WifePose = {
-  /** Which side of the desk she is working; left is the mirrored layout. */
+  /** Which side of the desk she is working; right is the mirrored layout. */
   side: Side;
   /** Base of the neck, and the lean of everything above the desk. */
   root: { x: number; y: number; lean: number };
@@ -86,8 +86,7 @@ const n = (v: number) => String(Math.round(v * 100) / 100);
 
 export type RigAttributes = ReturnType<typeof rigAttributes>;
 
-// Closed lips: a level line at rest, which the smile bows downward and
-// widens.
+// Closed lips: a level line at 0, which the smile bows downward and widens.
 function mouthPath(smile: number) {
   const half = 8 + 2 * smile;
   const top = 19.4 - 0.9 + 4.7 * smile;
@@ -99,7 +98,7 @@ function mouthPath(smile: number) {
 export function rigAttributes(pose: WifePose) {
   const { root, head, look, arm, fist, grip } = pose;
   const mirror =
-    pose.side === "left" ? `translate(${n(MIRROR_X)} 0) scale(-1 1)` : "";
+    pose.side === "right" ? `translate(${n(MIRROR_X)} 0) scale(-1 1)` : "";
   const placed = `${mirror} translate(${n(root.x)} ${n(root.y)}) rotate(${n(root.lean)})`;
   const headAt = `translate(${n(head.x)} ${n(head.y)}) rotate(${n(head.tilt)}) scale(${HEAD_SCALE})`;
   // The thumb only comes out once the fingers are most of the way closed.
@@ -124,7 +123,7 @@ export function rigAttributes(pose: WifePose) {
       // forearm is turned, and tucks behind the palm when the hand is open.
       thumb: `translate(0 ${FIST}) rotate(${n(-root.lean - arm.upper - arm.fore)}) translate(0 ${n(8 * (1 - thumbOut))})`,
       // The held mug hangs upright from her fist by its handle.
-      mug: `translate(${n(fist.x - MUG.handle.x)} ${n(fist.y - MUG.handle.y)})`,
+      mug: `translate(${n(fist.x - MUG.handle.x + MUG.cx)} ${n(fist.y - MUG.handle.y)})`,
     },
     opacity: {
       mug: pose.holding ? 1 : 0,

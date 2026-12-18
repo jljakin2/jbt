@@ -13,8 +13,9 @@ type HeroSceneProps = {
   downstage?: React.ReactNode;
 };
 
-// jbt_hero.svg redrawn as layers, back to front. At rest it is the same
-// picture; the parts that move are the forearms, the eyes and the steam.
+// jbt_hero.svg redrawn as layers, back to front, with its mug turned to face
+// outward and its plant gone. The parts that move are the forearms, the eyes
+// and the mug.
 export default function HeroScene({
   className,
   backstage,
@@ -124,84 +125,7 @@ export default function HeroScene({
 
         <g data-layer="desk">
           <rect x="2" y="294" width="462" height="19" fill="var(--hero-desk)" />
-          <DeskMug at="right" />
-          <g data-part="plant">
-            <path
-              d="M78.8443 293.998H47.234C45.3077 294 43.7019 292.526 43.5418 290.609L40.2477 251.884C40.1589 250.851 40.5081 249.829 41.2101 249.066C41.9121 248.303 42.9025 247.87 43.94 247.871H81.4778C82.5033 247.871 83.4829 248.296 84.1828 249.045C84.8827 249.794 85.2402 250.799 85.17 251.82L82.5366 290.546C82.4036 292.486 80.7915 293.993 78.8443 293.998Z"
-              fill="var(--hero-pot)"
-            />
-            <rect
-              x="42.5996"
-              y="249.053"
-              width="39.0308"
-              height="4.73101"
-              rx="2.3655"
-              fill="var(--hero-pale)"
-            />
-            <path
-              d="M61.5236 253.784C61.5236 253.784 65.2147 234.01 95.8234 232.494C95.8234 232.494 90.4435 251.747 61.5236 253.784Z"
-              fill="var(--hero-leaf)"
-            />
-            <path
-              d="M62.7064 253.784C62.7064 253.784 59.0624 234.01 28.4066 232.494C28.4066 232.494 33.7942 251.747 62.7064 253.784Z"
-              fill="var(--hero-leaf)"
-            />
-            <path
-              d="M62.7335 244.322C62.7335 244.322 60.9483 226.126 86.3614 217.119C86.3614 217.119 86.5756 235.288 62.7335 244.322Z"
-              fill="var(--hero-leaf)"
-            />
-            <path
-              d="M62.6628 244.322C62.6628 244.322 64.806 226.434 39.0514 217.119C39.0877 217.119 38.561 235.008 62.6628 244.322Z"
-              fill="var(--hero-leaf)"
-            />
-            <path
-              d="M62.6285 236.042C62.6285 236.042 56.334 222.126 73.7918 207.656C73.7918 207.656 78.8344 222.008 62.6285 236.042Z"
-              fill="var(--hero-leaf)"
-            />
-            <path
-              d="M62.3162 228.947C62.3162 228.947 52.5492 219.763 62.3162 201.744C62.334 201.744 71.1687 211.782 62.3162 228.947Z"
-              fill="var(--hero-leaf)"
-            />
-            <path
-              d="M61.9333 234.86C61.9333 234.86 67.4576 220.753 48.9702 207.656C48.9702 207.656 44.7546 222.084 61.9333 234.86Z"
-              fill="var(--hero-leaf)"
-            />
-            <path
-              d="M55.8635 221.85L54.4271 252.601H69.8029L67.8425 221.85H55.8635V221.85Z"
-              fill="var(--hero-leaf)"
-            />
-            <g opacity="0.44">
-              <path
-                d="M86.3745 217.439L62.2061 244.293C62.2061 244.293 84.6723 237.042 86.3745 217.439Z"
-                fill="var(--hero-leaf-shade)"
-              />
-              <path
-                d="M95.8235 231.66L62.2516 252.602C62.2516 252.602 86.7205 252.458 95.8235 231.66Z"
-                fill="var(--hero-leaf-shade)"
-              />
-              <path
-                d="M73.9216 207L59.8484 239.621C59.8484 239.621 78.1818 224.231 73.9216 207Z"
-                fill="var(--hero-leaf-shade)"
-              />
-              <path
-                d="M62.1969 201.744L61.2866 231.661C61.2866 231.661 71.8006 216.199 62.1969 201.744Z"
-                fill="var(--hero-leaf-shade)"
-              />
-              <path
-                d="M38.5747 217.242L62.2425 244.293C62.2425 244.293 41.4148 239.109 38.5747 217.242Z"
-                fill="var(--hero-leaf-shade)"
-              />
-              <path
-                d="M28.4066 231.66L62.2516 252.602C62.2516 252.602 37.6917 252.683 28.4066 231.66Z"
-                fill="var(--hero-leaf-shade)"
-              />
-              <path
-                d="M48.9248 207.377L61.0409 233.772C61.0409 233.772 45.5567 223.189 48.9248 207.377Z"
-                fill="var(--hero-leaf-shade)"
-              />
-            </g>
-          </g>
-          <DeskMug at="left" />
+          <DeskMug />
         </g>
 
         {/* Under each forearm sits a still strip of skin along the desk, so the

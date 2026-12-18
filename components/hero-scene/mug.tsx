@@ -1,76 +1,164 @@
 "use client";
 
-import { MIRROR_X, type Side } from "./geometry";
+import { MIRROR_X, MUG, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { useStage } from "./stage";
 
-/** The mug where the illustration first drew it, on the right of the desk. */
-export function MugArt({ steam }: { steam?: "rising" | "gone" }) {
+// The cups in the cupboard. Each is drawn around the middle of its body with
+// the handle on the left, and they all share that handle, so a hand closes
+// on any of them in the same place.
+const CUPS = [
+  { colour: "var(--hero-mug)", drop: 0, trim: null },
+  { colour: "var(--hero-mug-gold)", drop: 9, trim: "band" },
+  { colour: "var(--hero-mug-teal)", drop: 0, trim: "stripes" },
+  { colour: "var(--hero-mug-stone)", drop: 5, trim: "dot" },
+] as const;
+
+export const CUP_COUNT = CUPS.length;
+
+const BODY = { x: -20.107, top: 239.591, width: 40.2136, bottom: 296.363 };
+
+type MugArtProps = {
+  design: number;
+  /** A full cup, a full one going cold on the desk, or a finished one. */
+  state: "full" | "cooling" | "finished";
+  onFinished?: () => void;
+};
+
+export function MugArt({ design, state, onFinished }: MugArtProps) {
+  const { colour, drop, trim } = CUPS[design % CUPS.length];
+  const top = BODY.top + drop;
   return (
-    <>
+    <g
+      className={
+        state === "cooling"
+          ? styles.mugCooling
+          : state === "full"
+            ? styles.mugFull
+            : undefined
+      }
+    >
       <rect
-        x="426.994"
-        y="296.363"
-        width="40.2136"
-        height="56.7721"
+        x="-29.574"
+        y="258.524"
+        width="10.662"
+        height="22.456"
+        rx="2.6"
+        stroke={colour}
+        strokeWidth="4.72"
+      />
+      <rect
+        x={BODY.x}
+        y={top}
+        width={BODY.width}
+        height={BODY.bottom - top}
         rx="9.55"
-        transform="rotate(-180 426.994 296.363)"
-        fill="var(--hero-mug)"
+        fill={colour}
       />
-      <rect
-        x="422.263"
-        y="251.418"
-        width="31.9343"
-        height="7.09651"
-        rx="3.54825"
-        transform="rotate(-180 422.263 251.418)"
-        fill="var(--hero-white)"
-      />
-      <path
-        d="M418.963 245.56C420.06 245.333 421.178 245.831 421.798 246.824C422.418 247.816 422.418 249.109 421.798 250.102C421.178 251.094 420.06 251.593 418.963 251.365H393.629C392.531 251.593 391.413 251.094 390.793 250.102C390.174 249.109 390.174 247.816 390.793 246.824C391.413 245.831 392.531 245.333 393.629 245.56H418.963Z"
-        fill="var(--hero-coffee)"
-      />
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M374.953 278.331V261.173C374.962 258.403 377.19 256.16 379.94 256.15H385.342C388.094 256.155 390.324 258.401 390.329 261.173V278.331C390.324 281.103 388.094 283.349 385.342 283.354H379.94C377.19 283.344 374.962 281.101 374.953 278.331ZM379.94 260.898C379.792 260.907 379.675 261.026 379.666 261.174V278.332C379.675 278.48 379.792 278.598 379.94 278.607H385.342C385.489 278.598 385.607 278.48 385.615 278.332V261.174C385.607 261.026 385.489 260.907 385.342 260.898H379.94Z"
-        fill="var(--hero-mug)"
-      />
-      {steam && (
-        <g
-          data-part="steam"
-          className={
-            steam === "gone"
-              ? `${styles.steamSway} ${styles.steamGone}`
-              : styles.steamSway
-          }
-        >
-          <path
-            className={styles.steamRise}
-            opacity="0.74"
-            d="M402.293 188.732C402.293 188.732 388.678 199.546 402.293 220.272C402.293 220.272 412.345 228.833 402.293 245.504C402.293 245.504 424.261 233.79 415.445 217.118C406.628 200.447 403.528 213.514 402.293 188.732Z"
+      {trim === "band" && (
+        <rect
+          x={BODY.x}
+          y="266"
+          width={BODY.width}
+          height="9"
+          fill="var(--hero-white)"
+        />
+      )}
+      {trim === "stripes" && (
+        <>
+          <rect
+            x={BODY.x}
+            y="259"
+            width={BODY.width}
+            height="3.4"
             fill="var(--hero-white)"
           />
-        </g>
+          <rect
+            x={BODY.x}
+            y="266"
+            width={BODY.width}
+            height="3.4"
+            fill="var(--hero-white)"
+          />
+        </>
       )}
-    </>
+      {trim === "dot" && <circle cy="272" r="7" fill="var(--hero-mug)" />}
+      <g transform={`translate(0 ${drop})`}>
+        <rect
+          x="-15.967"
+          y="244.321"
+          width="31.934"
+          height="7.097"
+          rx="3.548"
+          fill="var(--hero-white)"
+        />
+        {/* The inside of the cup, which shows as the coffee goes down. */}
+        <rect
+          x="-15.9"
+          y="245.56"
+          width="31.8"
+          height="5.83"
+          rx="2.9"
+          fill={colour}
+        />
+        <rect
+          x="-15.9"
+          y="245.56"
+          width="31.8"
+          height="5.83"
+          rx="2.9"
+          fill="var(--hero-ink)"
+          opacity="0.5"
+        />
+        <rect
+          className={styles.mugCoffee}
+          x="-15.9"
+          y="245.56"
+          width="31.8"
+          height="5.83"
+          rx="2.9"
+          fill="var(--hero-coffee)"
+        />
+        {state === "cooling" && (
+          <g
+            className={styles.mugSteam}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget) onFinished?.();
+            }}
+          >
+            <g className={styles.steamSway}>
+              <path
+                className={styles.steamRise}
+                opacity="0.74"
+                d="M-4.594 188.732C-4.594 188.732 -18.209 199.546 -4.594 220.272C-4.594 220.272 5.458 228.833 -4.594 245.504C-4.594 245.504 17.374 233.79 8.558 217.118C-0.259 200.447 -3.359 213.514 -4.594 188.732Z"
+                fill="var(--hero-steam)"
+              />
+            </g>
+          </g>
+        )}
+      </g>
+    </g>
   );
 }
 
-// The desk has two places for the mug, one each side of the plant in paint
-// order, so on the left it stands in front of the leaves. Only the place the
-// mug is at draws anything.
-export function DeskMug({ at }: { at: Side }) {
-  const { mug } = useStage();
-  if (mug.side !== at || !mug.onDesk) return null;
+/** Puts something drawn for the left of the desk on the side it belongs. */
+export const sideTransform = (side: Side) =>
+  side === "right" ? `translate(${MIRROR_X} 0) scale(-1 1)` : undefined;
+
+// The mug on the desk. A fresh one steams, cools and is drunk over the next
+// few minutes, by which time it is ready to be taken away.
+export function DeskMug() {
+  const { mug, setMug } = useStage();
+  if (!mug.onDesk) return null;
   return (
-    <g
-      data-part="mug"
-      transform={
-        at === "left" ? `translate(${MIRROR_X} 0) scale(-1 1)` : undefined
-      }
-    >
-      <MugArt steam={mug.steaming ? "rising" : "gone"} />
+    <g data-part="mug" transform={sideTransform(mug.side)}>
+      <g transform={`translate(${MUG.cx} 0)`}>
+        <MugArt
+          design={mug.design}
+          state={mug.fresh ? "cooling" : "finished"}
+          onFinished={() => setMug({ fresh: false })}
+        />
+      </g>
     </g>
   );
 }

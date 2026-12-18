@@ -18,7 +18,14 @@ type StageProps = {
 };
 
 /** The mug is a prop of the stage: actors can take it and put it back. */
-type MugState = { side: Side; onDesk: boolean; steaming: boolean };
+type MugState = {
+  side: Side;
+  onDesk: boolean;
+  /** Which of the cups it is. */
+  design: number;
+  /** A fresh cup steams, then cools and empties; any other is finished. */
+  fresh: boolean;
+};
 
 type StageState = {
   /** The frame once mounted, for reaching the parts of the base artwork. */
@@ -49,7 +56,8 @@ export function Stage({ label, children }: StageProps) {
   const [mug, setMugState] = useState<MugState>({
     side: "right",
     onDesk: true,
-    steaming: true,
+    design: 0,
+    fresh: false,
   });
   const setMug = useCallback(
     (change: Partial<MugState>) => setMugState((m) => ({ ...m, ...change })),

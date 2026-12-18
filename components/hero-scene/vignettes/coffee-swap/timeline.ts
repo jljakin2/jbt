@@ -2,55 +2,45 @@ import { shoulderOf, solveArm, type WifePose } from "../../actors/wife-rig";
 import { MIRROR_X, MUG, type Side } from "../../geometry";
 
 // The coffee swap as a function of time. She walks on at the mug's side,
-// lifts the cup and carries it off; after a beat with the desk bare she
-// comes back on the other side and sets a fresh one down. Everything is
-// blocked once, for the right of the desk, and mirrored for the left.
+// lifts the finished cup and carries it off; after a beat with the desk bare
+// she comes back on the other side and sets a fresh one down. Everything is
+// blocked once, for the left of the desk, and mirrored for the right. The
+// cup's handle is on the outside, which is the side she comes from, so her
+// hand reaches it without ever crossing the cup.
 
 /** When the second half starts: she re-enters on the other side. */
 const RETURN_AT = 5.3;
 export const DURATION = RETURN_AT + 6.5;
 
-/** Moments the mug changes hands, and when its steam goes and comes back. */
+/** Moments the mug changes hands. */
 export const CUES = {
-  steamOff: 0.95,
   pickUp: 1.94,
   setDown: RETURN_AT + 2.62,
-  steamOn: RETURN_AT + 3.2,
 } as const;
 
 /** When she is out of the picture: between the halves, and at the end. */
 export const OFFSTAGE = [0, 4, RETURN_AT, RETURN_AT + 5.45] as const;
 
-// Where she stands at the desk: the same distance from Jeff's forearm on
-// either side, which on the left is further from the mug. Both spots keep
-// her whole face inside the soft edge.
-const STAND_X: Record<Side, number> = { right: 418, left: 431 };
+// Where she stands at the desk: beside Jeff, with her working shoulder over
+// the cup's handle and her whole face inside the soft edge.
+const STAND_X = 86;
 /** Base of her neck when she stands straight; bending to the desk adds. */
 const STAND_Y = 133;
-const WALK_ON = 156;
-const WALK_OFF = 160;
+const WALK_ON = 164;
+const WALK_OFF = 166;
 const STEPS = 2;
 /** She steps a little past her spot and settles back onto it. */
 const OVERSHOOT = 2.5;
 /** Her head follows the lean of her body this many seconds late. */
 const HEAD_LAG = 0.08;
+/** Her resting face: lips closed, with the corners just turned up. */
+const AT_EASE = 0.32;
 
-// Her fist relative to the shoulder when it holds the cup by its handle in
-// front of her chest.
+// Her fist relative to the shoulder when the arm is not working at the desk:
+// hanging all but straight at her side, just outside the handle, and holding
+// the cup by its handle in front of her.
+const HANG = { x: -7, y: 103 };
 const CARRY = { x: 38, y: 26 };
-/** How far her fist hangs from her shoulder: the arm all but straight. */
-const HANG = 103;
-// Walking, her arm swings this far toward Jeff: ahead of her on the way in,
-// behind her on the way out. Her empty hand passes the cup in front of it,
-// level with the handle, and is on Jeff's side of it whenever she is still.
-const SWING = -20;
-/** Her hanging fist relative to the shoulder, `swung` of the way forward. */
-function hang(standX: number, swung: number) {
-  // At rest the fist is just on Jeff's side of the handle. On the left she
-  // stands further out, so it rests that much further across.
-  const x = STAND_X.right - standX - 4 + SWING * swung;
-  return { x, y: Math.sqrt(HANG * HANG - x * x) };
-}
 
 type Ease = (u: number) => number;
 const inOut: Ease = (u) =>
@@ -93,31 +83,32 @@ type Blocking = Omit<WifePose, "side" | "arm" | "fist"> & {
   jeffPauses: boolean;
 };
 
-function pickUp(s: number, standX: number): Blocking {
+function pickUp(s: number): Blocking {
   const x = track(
     [
-      [0, standX + WALK_ON],
-      [1.45, standX - OVERSHOOT, outQuad],
-      [1.85, standX],
-      [2.5, standX],
-      [4, standX + WALK_OFF, inQuad],
+      [0, STAND_X - WALK_ON],
+      [1.45, STAND_X + OVERSHOOT, outQuad],
+      [1.85, STAND_X],
+      [2.5, STAND_X],
+      [4, STAND_X - WALK_OFF, inQuad],
     ],
     s,
   );
   const leaving = s > 2.5;
-  const walkedOn = leaving ? WALK_ON : standX + WALK_ON - x;
-  const walkedOff = leaving ? x - standX : 0;
+  const walkedOn = leaving ? WALK_ON : x - (STAND_X - WALK_ON);
+  const walkedOff = leaving ? STAND_X - x : 0;
   const rise = bob(walkedOn, WALK_ON) + bob(walkedOff, WALK_OFF);
+  // Into her walk on the way in, over the cup at the desk, into her walk out.
   const lean = (at: number) =>
     track(
       [
-        [1.1, -6],
+        [0.9, 3],
         [1.6, -4, out],
         [1.9, -6],
         [2.05, -6],
-        [2.6, 0],
-        [3.2, 5],
-        [4, 6],
+        [2.6, -3],
+        [3.2, -5],
+        [4, -6],
       ],
       at,
     );
@@ -129,13 +120,6 @@ function pickUp(s: number, standX: number): Blocking {
     ],
     s,
   );
-  const swung = track(
-    [
-      [0.6, 1],
-      [1.3, 0.15],
-    ],
-    s,
-  );
   const leaveDesk = track(
     [
       [2.3, 0],
@@ -143,7 +127,6 @@ function pickUp(s: number, standX: number): Blocking {
     ],
     s,
   );
-  const hanging = hang(standX, swung);
 
   return {
     root: {
@@ -164,8 +147,8 @@ function pickUp(s: number, standX: number): Blocking {
       x: track(
         [
           [0.75, 0],
-          [1.45, -8],
-          [2.1, -8],
+          [1.45, -5],
+          [2.1, -5],
           [2.6, 0],
         ],
         s,
@@ -173,8 +156,8 @@ function pickUp(s: number, standX: number): Blocking {
       y: track(
         [
           [0.75, -58],
-          [1.45, -50],
-          [2.1, -50],
+          [1.45, -54],
+          [2.1, -54],
           [2.6, -58],
         ],
         s,
@@ -182,34 +165,33 @@ function pickUp(s: number, standX: number): Blocking {
       tilt:
         track(
           [
-            [0.65, -2],
-            [1.4, -9],
-            [2.1, -9],
-            [2.6, 2],
-            [4, 3],
+            [0.65, 1],
+            [1.4, -4],
+            [2.1, -4],
+            [2.6, -1],
           ],
           s,
         ) +
         lean(s - HEAD_LAG) -
         lean(s),
     },
-    // Her eyes find the cup as she walks up, and the way out before she
-    // turns to go.
+    // Her eyes find the cup as she walks up, and lift again as she turns to
+    // go.
     look: {
       x: track(
         [
-          [0.5, -3],
-          [0.9, -5],
-          [2.2, -5],
-          [2.38, 4],
+          [0.5, 2],
+          [0.9, -3.5],
+          [2.2, -3.5],
+          [2.38, -3],
         ],
         s,
       ),
       y: track(
         [
-          [0.5, 1],
-          [0.9, 5],
-          [2.2, 5],
+          [0.5, 0.5],
+          [0.9, 3],
+          [2.2, 3],
           [2.38, 0.5],
         ],
         s,
@@ -223,13 +205,13 @@ function pickUp(s: number, standX: number): Blocking {
       ],
       s,
     ),
-    smile: 0,
+    smile: AT_EASE,
     carried: {
-      x: lerp(hanging.x, CARRY.x, toCarry),
-      y: lerp(hanging.y, CARRY.y, toCarry) + 0.6 * rise,
+      x: lerp(HANG.x, CARRY.x, toCarry),
+      y: lerp(HANG.y, CARRY.y, toCarry) + 0.6 * rise,
     },
-    // Her hand comes to the handle from Jeff's side of the cup, level with
-    // it. She lifts the cup straight up before bringing it in.
+    // Her hand comes down onto the handle from her own side of the cup. She
+    // lifts the cup straight up before bringing it in.
     atDesk: {
       x: 0,
       y: track(
@@ -275,43 +257,44 @@ function pickUp(s: number, standX: number): Blocking {
   };
 }
 
-function setDown(s: number, standX: number): Blocking {
+function setDown(s: number): Blocking {
   const x = track(
     [
-      [0, standX + WALK_ON],
-      [1.4, standX - OVERSHOOT, outQuad],
-      [1.8, standX],
-      [3.95, standX],
-      [5.45, standX + WALK_OFF, inQuad],
+      [0, STAND_X - WALK_ON],
+      [1.4, STAND_X + OVERSHOOT, outQuad],
+      [1.8, STAND_X],
+      [3.95, STAND_X],
+      [5.45, STAND_X - WALK_OFF, inQuad],
     ],
     s,
   );
   const leaving = s > 3.95;
-  const walkedOn = leaving ? WALK_ON : standX + WALK_ON - x;
-  const walkedOff = leaving ? x - standX : 0;
+  const walkedOn = leaving ? WALK_ON : x - (STAND_X - WALK_ON);
+  const walkedOff = leaving ? STAND_X - x : 0;
   const rise = bob(walkedOn, WALK_ON) + bob(walkedOff, WALK_OFF);
   const lean = (at: number) =>
     track(
       [
-        [1.05, -6],
-        [1.55, -4, out],
-        [1.6, -4],
+        [1.05, 3],
+        [1.55, -3, out],
+        [1.6, -3],
         [2.05, -6],
         [2.75, -6],
-        [3.3, -3],
-        [3.9, -3],
-        [4.55, 3],
-        [5.45, 4],
+        [3.3, -2],
+        [3.9, -2],
+        [4.55, -4],
+        [5.45, -5],
       ],
       at,
     );
 
   // The cup goes down, she lets go, and her arm drops back to her side,
-  // clear of the handle. It trails behind her as she walks off.
+  // clear of the handle. Where it will hang is settled while she still has
+  // hold of the cup, so the hand leaves the handle outward.
   const toHang = track(
     [
-      [2.7, 0],
-      [3.3, 1],
+      [2.15, 0],
+      [2.6, 1],
     ],
     s,
   );
@@ -322,18 +305,6 @@ function setDown(s: number, standX: number): Blocking {
     ],
     s,
   );
-  const swung = track(
-    [
-      [3.95, 0],
-      [4.6, 0.4],
-    ],
-    s,
-  );
-  const hanging = hang(standX, swung);
-  const away = {
-    x: lerp(CARRY.x, hanging.x, toHang),
-    y: lerp(CARRY.y, hanging.y, toHang),
-  };
 
   return {
     root: {
@@ -356,10 +327,10 @@ function setDown(s: number, standX: number): Blocking {
       x: track(
         [
           [1, 0],
-          [1.7, -8],
-          [2.75, -8],
-          [3.25, -7],
-          [3.9, -7],
+          [1.7, -5],
+          [2.75, -5],
+          [3.25, 3],
+          [3.9, 3],
           [4.5, 0],
         ],
         s,
@@ -367,10 +338,10 @@ function setDown(s: number, standX: number): Blocking {
       y: track(
         [
           [1, -58],
-          [1.7, -50],
-          [2.75, -50],
-          [3.25, -55],
-          [3.9, -55],
+          [1.7, -54],
+          [2.75, -54],
+          [3.25, -57],
+          [3.9, -57],
           [4.5, -58],
         ],
         s,
@@ -378,12 +349,12 @@ function setDown(s: number, standX: number): Blocking {
       tilt:
         track(
           [
-            [0.9, -2],
-            [1.6, -9],
-            [2.75, -9],
-            [3.2, -5],
-            [3.9, -5],
-            [4.35, 2],
+            [0.9, 1],
+            [1.6, -4],
+            [2.75, -4],
+            [3.2, 4],
+            [3.9, 4],
+            [4.35, -1],
           ],
           s,
         ) +
@@ -394,20 +365,20 @@ function setDown(s: number, standX: number): Blocking {
     look: {
       x: track(
         [
-          [0.8, -3],
-          [1.2, -5],
-          [2.85, -5],
-          [3.05, -6.5],
-          [3.72, -6.5],
-          [3.9, 4],
+          [0.8, 2],
+          [1.2, -3.5],
+          [2.85, -3.5],
+          [3.05, 6],
+          [3.72, 6],
+          [3.9, -3],
         ],
         s,
       ),
       y: track(
         [
-          [0.8, 1],
-          [1.2, 5],
-          [2.85, 5],
+          [0.8, 0.5],
+          [1.2, 3],
+          [2.85, 3],
           [3.05, 0.5],
         ],
         s,
@@ -426,22 +397,22 @@ function setDown(s: number, standX: number): Blocking {
     ),
     smile: track(
       [
-        [3, 0],
+        [3, AT_EASE],
         [3.35, 1],
         [3.75, 1],
-        [4.3, 0],
+        [4.3, AT_EASE],
       ],
       s,
     ),
     carried: {
-      x: away.x,
-      y: away.y + 0.6 * rise,
+      x: lerp(CARRY.x, HANG.x, toHang),
+      y: lerp(CARRY.y, HANG.y, toHang) + 0.6 * rise,
     },
     atDesk: {
       // It lands a little short, and she slides it over to him.
       x: track(
         [
-          [2.3, 4],
+          [2.3, -4],
           [2.58, 0],
         ],
         s,
@@ -510,9 +481,7 @@ export type Pose = WifePose & {
 export function poseAt(t: number, from: Side): Pose {
   const returning = t >= RETURN_AT;
   const side: Side = returning ? (from === "right" ? "left" : "right") : from;
-  const blocking = returning
-    ? setDown(t - RETURN_AT, STAND_X[side])
-    : pickUp(t, STAND_X[side]);
+  const blocking = returning ? setDown(t - RETURN_AT) : pickUp(t);
   const { carried, atDesk, reach, ...rest } = blocking;
   const shoulder = shoulderOf(rest.root);
   const fist = {
@@ -522,6 +491,6 @@ export function poseAt(t: number, from: Side): Pose {
   return { ...rest, side, fist, arm: solveArm(rest.root, fist) };
 }
 
-/** Stage x of a point blocked for the right of the desk. */
+/** Stage x of a point blocked for the left of the desk. */
 export const stageX = (x: number, side: Side) =>
-  side === "left" ? MIRROR_X - x : x;
+  side === "right" ? MIRROR_X - x : x;

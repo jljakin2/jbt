@@ -15,8 +15,6 @@ import { CUES, DURATION, OFFSTAGE, poseAt, stageX } from "./timeline";
 const FPS = 240;
 /** Shoulder to the middle of the fist with the arm straight. */
 const REACH = ARM.upper + ARM.fore + FIST;
-/** Half the width of the mug's body, which is as wide as its rim. */
-const MUG_HALF_WIDTH = 40.2136 / 2;
 const FACE_HALF_WIDTH = 31 * HEAD_SCALE;
 /** Stretches of each run where she stands still at the desk. */
 const HOLDS: [number, number][] = [
@@ -84,14 +82,10 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     if (pose.holding && pose.grip < 0.999)
       failures.push(`${from} ${t}: holding with an open hand`);
 
-    // No part of an empty fist goes above the rim while it is over the cup.
-    // Whenever she is not holding it, the cup is on the desk on her side.
-    if (
-      !pose.holding &&
-      Math.abs(pose.fist.x - MUG.cx) <= MUG_HALF_WIDTH + FIST &&
-      pose.fist.y - FIST < MUG.top
-    )
-      failures.push(`${from} ${t}: empty hand over the rim`);
+    // An empty hand never goes further in than the handle, so it is never
+    // in front of the cup.
+    if (!pose.holding && pose.fist.x > MUG.handle.x + 0.5)
+      failures.push(`${from} ${t}: empty hand in front of the cup`);
 
     if (before) {
       if (before.pose.side === pose.side) {
@@ -100,7 +94,7 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
       } else {
         // She changes sides only while out of the picture.
         [before, now].forEach(({ pose: p }) => {
-          const nearEdge = stageX(p.root.x - 76, p.side);
+          const nearEdge = stageX(p.root.x + 76, p.side);
           if (nearEdge > 0 && nearEdge < STAGE.width)
             failures.push(`${from} ${t}: changed sides in view`);
         });
@@ -128,7 +122,7 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   // She starts and ends out of the picture.
   [...OFFSTAGE, DURATION].forEach((t) => {
     const { root, side } = poseAt(t, from);
-    const nearEdge = stageX(root.x - 76, side);
+    const nearEdge = stageX(root.x + 76, side);
     if (nearEdge > 0 && nearEdge < STAGE.width)
       failures.push(`${from} ${t}: still in the picture`);
   });

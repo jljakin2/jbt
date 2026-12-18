@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { WifeArm, WifeBody } from "../../actors/wife";
 import {
@@ -9,6 +9,7 @@ import {
   rigAttributes,
   type RigParts,
 } from "../../actors/wife-rig";
+import { CUP_COUNT } from "../../mug";
 import { Slot, useStage } from "../../stage";
 import { useTimeline } from "../use-timeline";
 import { CUES, DURATION, poseAt } from "./timeline";
@@ -16,11 +17,19 @@ import { CUES, DURATION, poseAt } from "./timeline";
 /** How far Jeff's eyes travel to the fresh cup, in stage units. */
 const GLANCE = { x: 5.5, y: 2.4 };
 
-// She takes the mug away and brings a fresh one back on the other side.
+// She takes the finished cup away and brings a fresh one, in a different cup,
+// back on the other side.
 export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
   const { frame, mug, setMug } = useStage();
   const from = useRef(mug.side).current;
   const to = from === "right" ? "left" : "right";
+  const fresh = useRef(
+    (mug.design + 1 + Math.floor(Math.random() * (CUP_COUNT - 1))) % CUP_COUNT,
+  ).current;
+  const [inHand, setInHand] = useState({
+    design: mug.design,
+    state: "finished" as "finished" | "full",
+  });
 
   const body = useRef<SVGGElement>(null);
   const arm = useRef<SVGGElement>(null);
@@ -31,13 +40,18 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
   // Mug changes go through React straight away, so the cup in her hand and
   // the cup on the desk are never both missing for a frame.
   const cues = [
-    { at: CUES.steamOff, run: () => setMug({ steaming: false }) },
+    // Whatever is left in the cup she has come for, it is finished now.
+    { at: 0.9, run: () => setMug({ fresh: false }) },
     { at: CUES.pickUp, run: () => flushSync(() => setMug({ onDesk: false })) },
+    // Out of sight between the halves, the cup in her hand becomes the new one.
+    { at: 4.5, run: () => setInHand({ design: fresh, state: "full" }) },
     {
       at: CUES.setDown,
-      run: () => flushSync(() => setMug({ side: to, onDesk: true })),
+      run: () =>
+        flushSync(() =>
+          setMug({ side: to, onDesk: true, design: fresh, fresh: true }),
+        ),
     },
-    { at: CUES.steamOn, run: () => setMug({ steaming: true }) },
   ];
 
   useTimeline(
@@ -95,14 +109,14 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
 
   return (
     <>
-      <Slot layer="midstage">
+      <Slot layer="backstage">
         <g ref={body}>
           <WifeBody at={offstage} />
         </g>
       </Slot>
       <Slot layer="downstage">
         <g ref={arm}>
-          <WifeArm at={offstage} />
+          <WifeArm at={offstage} mug={inHand} />
         </g>
       </Slot>
     </>

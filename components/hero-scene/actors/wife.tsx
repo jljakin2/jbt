@@ -4,8 +4,8 @@ import { ARM, FIST, type RigAttributes } from "./wife-rig";
 // She is drawn around the base of her neck and stands behind the desk, so the
 // body goes in midstage and the reaching arm, with whatever it holds, goes
 // downstage. Each `data-rig` part is moved by poseRig; `at` gives the pose
-// the parts are first drawn in. The side drawn at -x is the one facing Jeff:
-// her ear is tucked there and that arm does the work.
+// the parts are first drawn in. The side drawn at -x is the outside of the
+// desk: her ear is tucked there and that arm does the work.
 
 type PartProps = { at: RigAttributes };
 
@@ -33,7 +33,7 @@ export function WifeBody({ at }: PartProps) {
       {/* Bare shoulders, then the top with its armholes curving over them.
           The top runs on well past the desk; the slot clips it there. */}
       <path
-        d="M-18 -2C-38 1 -58 6 -66 18C-71 26 -70 40 -62 46L62 46C70 40 71 26 66 18C58 6 38 1 18 -2Z"
+        d="M-18 -2C-36 1 -54 6 -61 17C-65 25 -65 38 -60 46L60 46C65 38 65 25 61 17C54 6 36 1 18 -2Z"
         fill="var(--hero-wife-skin)"
       />
       <path
@@ -56,11 +56,11 @@ export function WifeBody({ at }: PartProps) {
         />
         <g data-rig="features" transform={t.features}>
           <path
-            d="M-20.5 -9.6C-17.5 -12.8 -11.5 -13.4 -7 -11C-11.5 -11.3 -16 -10.9 -20.5 -9.6Z"
+            d="M-20.5 -10.4C-17 -13.2 -11 -13.2 -7.5 -10.6C-11 -11.7 -17 -11.7 -20.5 -10.4Z"
             fill="var(--hero-wife-hair)"
           />
           <path
-            d="M20.5 -9.6C17.5 -12.8 11.5 -13.4 7 -11C11.5 -11.3 16 -10.9 20.5 -9.6Z"
+            d="M20.5 -10.4C17 -13.2 11 -13.2 7.5 -10.6C11 -11.7 17 -11.7 20.5 -10.4Z"
             fill="var(--hero-wife-hair)"
           />
           <g data-rig="eyes" transform={t.eyes}>
@@ -106,41 +106,50 @@ export function WifeBody({ at }: PartProps) {
 }
 
 const FINGERS = [
-  { x: -9.2, length: 18 },
-  { x: -4.6, length: 20 },
-  { x: 0, length: 19 },
-  { x: 4.6, length: 16 },
+  { x: -10.8, length: 21 },
+  { x: -5.4, length: 23 },
+  { x: 0, length: 22 },
+  { x: 5.4, length: 18 },
 ];
 
-export function WifeArm({ at }: PartProps) {
+type ArmProps = PartProps & {
+  /** The cup in her hand, which only shows while she is holding it. */
+  mug: Pick<React.ComponentProps<typeof MugArt>, "design" | "state">;
+};
+
+export function WifeArm({ at, mug }: ArmProps) {
   const t = at.transform;
   const { upper, fore } = ARM;
   return (
     <>
       <g data-rig="stage" transform={t.stage}>
         <g data-rig="mug" transform={t.mug} opacity={at.opacity.mug}>
-          <MugArt />
+          <MugArt {...mug} />
         </g>
       </g>
       <g data-rig="armRoot" transform={t.armRoot}>
         <g data-rig="upper" transform={t.upper}>
           <g data-rig="fore" transform={t.fore}>
             <path
-              d={`M-12.5 0H12.5L10.5 ${fore}H-10.5Z`}
+              d={`M-8.5 0H8.5L7 ${fore}H-7Z`}
               fill="var(--hero-wife-skin)"
             />
             {/* The hand: a fist seen side-on, its middle FIST past the wrist. */}
             <g transform={`translate(0 ${fore})`}>
-              <circle r="10.5" fill="var(--hero-wife-skin)" />
+              <path
+                d={`M-7 0L-11 ${FIST}H11L7 0Z`}
+                fill="var(--hero-wife-skin)"
+              />
+              <circle r="7" fill="var(--hero-wife-skin)" />
               <g data-rig="fingers" transform={t.fingers}>
                 {FINGERS.map(({ x, length }) => (
                   <rect
                     key={x}
                     x={x}
                     y={FIST + 2}
-                    width="4.6"
+                    width="5.4"
                     height={length}
-                    rx="2.3"
+                    rx="2.7"
                     fill="var(--hero-wife-skin)"
                   />
                 ))}
@@ -148,22 +157,22 @@ export function WifeArm({ at }: PartProps) {
               <rect
                 data-rig="thumb"
                 transform={t.thumb}
-                x="-7"
-                y="-13.5"
-                width="13"
-                height="7"
-                rx="3.5"
+                x="-8"
+                y="-15.5"
+                width="15"
+                height="8"
+                rx="4"
                 fill="var(--hero-wife-skin)"
               />
-              <circle cy={FIST} r="9" fill="var(--hero-wife-skin)" />
+              <circle cy={FIST} r="11" fill="var(--hero-wife-skin)" />
             </g>
-            <circle r="12.5" fill="var(--hero-wife-skin)" />
+            <circle r="8.5" fill="var(--hero-wife-skin)" />
           </g>
           <path
-            d={`M-14.5 0H14.5L12.5 ${upper}H-12.5Z`}
+            d={`M-10 0H10L8.5 ${upper}H-8.5Z`}
             fill="var(--hero-wife-skin)"
           />
-          <circle r="14.5" fill="var(--hero-wife-skin)" />
+          <circle r="10" fill="var(--hero-wife-skin)" />
         </g>
       </g>
     </>
