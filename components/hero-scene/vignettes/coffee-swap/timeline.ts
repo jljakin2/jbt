@@ -487,6 +487,7 @@ export type Pose = WifePose & {
 
 /** How far from her spot the soft edge starts to draw in. */
 const SETTLE_WITHIN = 44;
+const EDGE_STEP = 3;
 
 /** Her pose `t` seconds into a swap that starts with the mug on `from`. */
 export function poseAt(t: number, from: Side): Pose {
@@ -500,7 +501,12 @@ export function poseAt(t: number, from: Side): Pose {
     y: lerp(shoulder.y + carried.y, MUG.handle.y + atDesk.y, reach.y),
   };
   const away = Math.min(Math.abs(rest.root.x - STAND_X) / SETTLE_WITHIN, 1);
-  const edgeFade = lerp(EDGE_FADE_SETTLED, EDGE_FADE, inOut(away));
+  // In a few steps, not every frame: redrawing the edge costs a repaint of
+  // everyone behind it, and nobody can see the steps while she is walking.
+  const edgeFade =
+    EDGE_FADE_SETTLED +
+    EDGE_STEP *
+      Math.round(((EDGE_FADE - EDGE_FADE_SETTLED) * inOut(away)) / EDGE_STEP);
   return { ...rest, side, fist, arm: solveArm(rest.root, fist), edgeFade };
 }
 
