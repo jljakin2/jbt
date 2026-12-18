@@ -1,4 +1,5 @@
 import { MIRROR_X, MUG, type Side } from "../geometry";
+import { SHAPES } from "./wife-shapes";
 
 // One rig, posed by numbers. Positions are blocked for the left of the desk
 // and the whole figure is mirrored for the right, so the arm she works with
@@ -105,30 +106,45 @@ const n = (v: number) => String(Math.round(v * 100) / 100);
 
 export type RigAttributes = ReturnType<typeof rigAttributes>;
 
+const mix = (from: number, to: number, by: number) => from + (to - from) * by;
+
 // Closed lips: a level line at 0, which the smile bows downward and widens.
-function mouthPath(smile: number) {
+// Three-quarters on, the half of them on her far side is the shorter.
+function mouthPath(smile: number, by: number, way: 1 | -1) {
   const half = 8 + 2 * smile;
-  const top = 19.4 - 0.9 + 4.7 * smile;
-  const bottom = 19.4 + 0.9 + 7.1 * smile;
-  return `M${n(-half)} 19.4C${n(-half / 3)} ${n(top)} ${n(half / 3)} ${n(top)} ${n(half)} 19.4C${n(half / 2)} ${n(bottom)} ${n(-half / 2)} ${n(bottom)} ${n(-half)} 19.4Z`;
-}
-
-// The same lips seen three-quarters on: the far half is the shorter.
-function turnedMouthPath(smile: number) {
   const near = 10.5 - 1.8 * smile;
-  const far = 17.5 + 5 + 1.2 * smile;
+  const far = 22.5 + 1.2 * smile;
+  const left = mix(-half, way > 0 ? near : -far, by);
+  const right = mix(half, way > 0 ? far : -near, by);
   const top = 19.4 - 0.9 + 4.7 * smile;
   const bottom = 19.4 + 0.9 + 7.1 * smile;
-  const third = (far - near) / 3;
-  return `M${n(near)} 19.4C${n(near + third)} ${n(top)} ${n(far - third)} ${n(top)} ${n(far)} 19.4C${n(far - third / 2)} ${n(bottom)} ${n(near + third / 2)} ${n(bottom)} ${n(near)} 19.4Z`;
+  const third = (right - left) / 3;
+  const under = (right - left) * mix(0.25, 1 / 6, by);
+  return `M${n(left)} 19.4C${n(left + third)} ${n(top)} ${n(right - third)} ${n(top)} ${n(right)} 19.4C${n(right - under)} ${n(bottom)} ${n(left + under)} ${n(bottom)} ${n(left)} 19.4Z`;
 }
 
-/** How turned she has to be before she is drawn three-quarters on. */
+/** An ellipse as a path, so that it can be redrawn like any other outline. */
+function oval(cx: number, cy: number, rx: number, ry: number) {
+  const kx = 0.5523 * rx;
+  const ky = 0.5523 * ry;
+  return `M${n(cx - rx)} ${n(cy)}C${n(cx - rx)} ${n(cy - ky)} ${n(cx - kx)} ${n(cy - ry)} ${n(cx)} ${n(cy - ry)}C${n(cx + kx)} ${n(cy - ry)} ${n(cx + rx)} ${n(cy - ky)} ${n(cx + rx)} ${n(cy)}C${n(cx + rx)} ${n(cy + ky)} ${n(cx + kx)} ${n(cy + ry)} ${n(cx)} ${n(cy + ry)}C${n(cx - kx)} ${n(cy + ry)} ${n(cx - rx)} ${n(cy + ky)} ${n(cx - rx)} ${n(cy)}Z`;
+}
+
+/** How turned she has to be before her far arm is the one behind her. */
 export const TURNED_FROM = 0.5;
 /** Shoulders seen three-quarters on, as a share of their full width. */
 export const TURNED_WIDTH = 0.7;
-/** How much narrower she is drawn at the moment the drawings change over. */
-const SQUASH = 0.16;
+/**
+ * She is drawn square on up to the first of these and three-quarters on
+ * from the second; between them every outline is on its way across.
+ */
+const TURNING = [0.36, 0.96];
+
+/** 0 drawn square on, 1 three-quarters on. */
+export function turnedBy(turn: number) {
+  const by = (Math.abs(turn) - TURNING[0]) / (TURNING[1] - TURNING[0]);
+  return Math.min(1, Math.max(0, by));
+}
 
 /** The transform, opacity and outline of every moving part for a pose. */
 export function rigAttributes(pose: WifePose) {
@@ -141,16 +157,11 @@ export function rigAttributes(pose: WifePose) {
   const headAt = `translate(${n(head.x)} ${n(head.y)}) rotate(${n(head.tilt)}) scale(${HEAD_SCALE})`;
   // The thumb only comes out once the fingers are most of the way closed.
   const thumbOut = Math.max(0, 2 * grip - 1);
-  // Three-quarters on she is one drawing, flipped for the way she faces.
   const turned = Math.abs(turn) >= TURNED_FROM;
   const way = turn < 0 ? -1 : 1;
-  // Either side of the frame where one drawing gives way to the other she is
-  // drawn narrower, as someone edge-on is.
-  const edgeOn =
-    1 - SQUASH * Math.max(0, 1 - Math.abs(Math.abs(turn) - TURNED_FROM) / 0.16);
-  const faced = `scale(${n(way * edgeOn)} 1)`;
-  const square = `scale(${n(edgeOn)} 1)`;
-  const turnedHeadAt = `translate(${n(way * head.x)} ${n(head.y)}) rotate(${n(way * head.tilt)}) scale(${HEAD_SCALE})`;
+  const by = turnedBy(turn);
+  // What only shows once she has turned is drawn on the side she faces.
+  const sided = `scale(${way} 1)`;
   const show = (on: boolean) => (on ? "inline" : "none");
   const upper = `translate(${n(shoulderX)} ${n(shoulderY)}) rotate(${n(arm.upper)})`;
   // The same arm drawn the other way round, on her other shoulder.
@@ -162,24 +173,19 @@ export function rigAttributes(pose: WifePose) {
       body: placed,
       armRoot: placed,
       stage: mirror,
-      torso: `scale(${n(root.width)} 1)`,
+      // Her shoulders narrow as she turns, and their outline is redrawn
+      // narrower as well, so the two are not counted twice.
+      torso: `scale(${n(root.width * mix(1, 1 / TURNED_WIDTH, by))} 1)`,
       hairBack: `${headAt} rotate(${n(pose.hair)} 0 -30)`,
       locks: `rotate(${n(1.3 * pose.hair)} 0 -20)`,
       head: headAt,
       // The neck keeps its base on the shoulders and its top under the chin.
       neck: `matrix(1 0 ${n(-head.x / 60)} ${n((-20 - head.y) / 30)} 0 14)`,
-      features: `translate(${n(look.x + 12 * turn)} ${n(look.y)})`,
+      features: `translate(${n(mix(look.x + 12 * turn, 0.35 * look.x, by))} ${n(look.y)})`,
       eyes: `translate(0 -1.5) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1.5)`,
-      frontBody: square,
-      frontHead: square,
-      turnedBody: faced,
-      turnedTorso: `scale(${n(root.width / TURNED_WIDTH)} 1)`,
-      turnedHairBack: `${turnedHeadAt} rotate(${n(way * pose.hair)} 0 -30)`,
-      turnedNeck: `matrix(1 0 ${n((-way * head.x) / 60)} ${n((-20 - head.y) / 30)} 0 14)`,
-      turnedHead: `${faced} ${turnedHeadAt}`,
-      turnedLocks: `rotate(${n(1.3 * way * pose.hair)} 0 -20)`,
-      turnedFeatures: `translate(${n(0.35 * way * look.x)} ${n(look.y)})`,
-      turnedEyes: `translate(0 -1.5) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1.5)`,
+      strandsBack: sided,
+      strandsLock: sided,
+      earShade: sided,
       upper,
       upperBehind: upper,
       farUpper,
@@ -200,24 +206,54 @@ export function rigAttributes(pose: WifePose) {
     },
     opacity: {
       mug: pose.holding ? 1 : 0,
+      hairDeep: 1 - by,
+      strands: 1 - by,
+      strandsBack: by,
+      strandsLock: by,
+      earShade: by,
+      // Facing the wings it is her other ear, and its hoop, that show.
+      otherEar: way < 0 ? 1 : 0,
+      ring: way < 0 ? 1 - by : 1,
+      otherRing: way < 0 ? by : 0,
     },
     // Whichever arm is on her far side as she walks is drawn behind her,
     // unless it is carrying something.
     display: {
-      frontBody: show(!turned),
-      frontHead: show(!turned),
-      turnedBody: show(turned),
-      turnedHead: show(turned),
       arm: show(!turned || way > 0 || pose.holding),
       armBehind: show(turned && way < 0 && !pose.holding),
       farArm: show(!turned || way < 0),
       farArmBehind: show(turned && way > 0),
     },
     d: {
-      mouth: mouthPath(pose.smile),
-      turnedMouth: turnedMouthPath(pose.smile),
+      ...outlines(by, way),
+      mouth: mouthPath(pose.smile, by, way),
+      eyeLeft: oval(
+        mix(-13.2, way > 0 ? 7 : -23.5, by),
+        -1.5,
+        mix(2.6, way > 0 ? 2.6 : 2.1, by),
+        2.6,
+      ),
+      eyeRight: oval(
+        mix(13.2, way > 0 ? 23.5 : -7, by),
+        -1.5,
+        mix(2.6, way > 0 ? 2.1 : 2.6, by),
+        2.6,
+      ),
+      ring: oval(
+        way > 0 ? mix(-34.5, -24, by) : -34.5,
+        mix(16.5, 15.5, by),
+        4.4,
+        4.4,
+      ),
     },
   };
+}
+
+function outlines(by: number, way: 1 | -1) {
+  const names = Object.keys(SHAPES) as (keyof typeof SHAPES)[];
+  return Object.fromEntries(
+    names.map((name) => [name, SHAPES[name](by, way)]),
+  ) as Record<keyof typeof SHAPES, string>;
 }
 
 export type RigParts = Partial<
@@ -258,6 +294,7 @@ export function poseRig(parts: RigParts, pose: WifePose) {
   (Object.keys(display) as (keyof typeof display)[]).forEach((part) =>
     write(parts[part], "display", display[part]),
   );
-  write(parts.mouth, "d", d.mouth);
-  write(parts.turnedMouth, "d", d.turnedMouth);
+  (Object.keys(d) as (keyof typeof d)[]).forEach((part) =>
+    write(parts[part], "d", d[part]),
+  );
 }

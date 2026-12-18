@@ -10,7 +10,7 @@ import {
   shoulderOf,
   TURNED_FROM,
 } from "../../actors/wife-rig";
-import { EDGE_FADE, MUG, PAINTED, STAGE, type Side } from "../../geometry";
+import { MUG, PAINTED, STAGE, type Side } from "../../geometry";
 import {
   CUES,
   DURATION,
@@ -36,9 +36,8 @@ const STANDS: [number, number][] = [
   [1.3, 1.78],
   [RETURN_AT + 1.3, RETURN_AT + 2.55],
 ];
-/** Past this she is in the soft edge, and past the second out of sight. */
-const SHOWN = PAINTED;
-const IN_SIGHT = PAINTED + EDGE_FADE;
+/** Past this she is beyond the wall's paint, and so out of sight. */
+const IN_SIGHT = PAINTED;
 /** Half the width of her arm at the shoulder and elbow, and of her hand. */
 const ARM_HALF_WIDTH = [8.5, 8.5, 11];
 
@@ -135,8 +134,8 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
       const head = rotate(pose.head, pose.root.lean);
       const centre = stageX(pose.root.x + head.x, pose.side);
       const inset = Math.min(
-        centre - FACE_HALF_WIDTH + SHOWN,
-        STAGE.width + SHOWN - (centre + FACE_HALF_WIDTH),
+        centre - FACE_HALF_WIDTH + IN_SIGHT,
+        STAGE.width + IN_SIGHT - (centre + FACE_HALF_WIDTH),
       );
       worst.faceInset = Math.min(worst.faceInset, inset);
     }
@@ -149,8 +148,8 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
         const x = stageX(joint.x, pose.side);
         worst.armInset = Math.min(
           worst.armInset,
-          x - ARM_HALF_WIDTH[i] + SHOWN,
-          STAGE.width + SHOWN - (x + ARM_HALF_WIDTH[i]),
+          x - ARM_HALF_WIDTH[i] + IN_SIGHT,
+          STAGE.width + IN_SIGHT - (x + ARM_HALF_WIDTH[i]),
         );
       });
     }

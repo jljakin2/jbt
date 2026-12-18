@@ -1,5 +1,5 @@
 import { KIDS, type KidPose, type KidSpec } from "../../actors/kid-rig";
-import { EDGE_FADE, PAINTED, STAGE, type Side } from "../../geometry";
+import { PAINTED, STAGE, type Side } from "../../geometry";
 
 // A chase in two passes behind Jeff. First the littlest runs across from
 // one side to the other, looking back and laughing, with his brothers after
@@ -8,10 +8,10 @@ import { EDGE_FADE, PAINTED, STAGE, type Side } from "../../geometry";
 // blocked for a first pass from the left, and mirrored for the other way.
 
 /**
- * A boy this far past the frame is out of sight: the picture shows people out
- * to where its soft edge ends, beyond the wall's paint.
+ * A boy this far past the frame is out of sight: the picture shows people
+ * only against the wall's paint.
  */
-export const GONE = PAINTED + EDGE_FADE + 50;
+export const GONE = PAINTED + 50;
 /** Where each boy waits and where he stops: an arm's reach further out. */
 const OFFSTAGE = GONE + 35;
 const FROM = -OFFSTAGE;
@@ -138,6 +138,21 @@ export type KidsRunFrame = {
   jeff: { across: number; down: number; typing: boolean };
 };
 
+/** How far inside the paint a boy has to be before his arms are fully out. */
+const ELBOW_ROOM = 110;
+/** And how far inside it he is before they start to come out at all. */
+const HEAD_IN = 45;
+
+// A boy's arms reach further than the rest of him, so they stay tucked in
+// while he is at the edge of the picture and come out once he is well in.
+function tuckAt(x: number) {
+  const inside = Math.min(x + PAINTED, STAGE.width + PAINTED - x);
+  return (
+    1 -
+    inOut(Math.min(1, Math.max(0, (inside - HEAD_IN) / (ELBOW_ROOM - HEAD_IN))))
+  );
+}
+
 /** The whole scene at `t`, for boys who first come in by `enter`. */
 export function frameAt(t: number, enter: Side): KidsRunFrame {
   const flip = enter === "left" ? 1 : -1;
@@ -160,6 +175,7 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
         back: acting.back ? track(acting.back, t) : 0,
         reach: acting.reach ? track(acting.reach, t) : 0,
         laugh: acting.laugh ? track(acting.laugh, t) : 0,
+        tuck: tuckAt(blocked),
       } satisfies KidPose,
     };
   });

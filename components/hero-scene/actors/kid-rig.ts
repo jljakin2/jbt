@@ -75,6 +75,8 @@ export type KidPose = {
   back: number;
   /** 0 arms running, 1 both hands out in front to catch someone. */
   reach: number;
+  /** 0 arms as they are, 1 both tucked in against his chest. */
+  tuck: number;
   /** 0 a smile, 1 laughing out loud. */
   laugh: number;
 };
@@ -124,11 +126,17 @@ export function kidAttributes(spec: KidSpec, pose: KidPose) {
     lead: { upper: -84 + 6 * follow, fore: -10 - 8 * follow },
     trail: { upper: -66 - 6 * follow, fore: -22 + 8 * follow },
   };
+  // Tucked, his elbows are at his sides and his hands are up by his shoulders.
+  const tucked = { upper: 14, fore: -158 };
   const angle = (side: "lead" | "trail", part: "upper" | "fore") =>
     mix(
-      running[side][part] * (part === "upper" ? 1 : effort),
-      reaching[side][part],
-      reach,
+      mix(
+        running[side][part] * (part === "upper" ? 1 : effort),
+        reaching[side][part],
+        reach,
+      ),
+      tucked[part],
+      pose.tuck,
     );
 
   const mirror = pose.direction === -1 ? "scale(-1 1)" : "";

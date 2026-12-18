@@ -34,11 +34,9 @@ export const MUG = {
 export const MIRROR_X = STAGE.width;
 
 /**
- * How far the wall's paint runs past the frame at either side. Actors are
- * seen as far out as that, and come and go through a soft edge of this width
- * beyond it.
+ * How far the wall's paint runs past the frame at its widest. Actors are
+ * seen only against the paint, so nobody shows further out than this.
  */
-export const PAINTED = 39;
-export const EDGE_FADE = 26;
+export const PAINTED = 41;
 
 export type Side = "left" | "right";

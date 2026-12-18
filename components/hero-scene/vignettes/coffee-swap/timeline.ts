@@ -39,9 +39,9 @@ export const OFFSTAGE = [0, 2.85, RETURN_AT, RETURN_AT + 3.6] as const;
 /** The furthest she is drawn from the base of her neck, cup and all. */
 export const HALF_WIDTH = 70;
 
-// Where she stands at the desk: far enough out from Jeff that the arm at her
-// side shows between him and the cup, with the cup's handle in front of her.
-const STAND = { x: 52, y: 133 };
+// Where she stands at the desk: behind the cup, with all of her inside the
+// ends of the desk and the cup's handle in front of her outer hand.
+const STAND = { x: 72, y: 133 };
 /** From the base of her neck down to her hips, which is where she bends. */
 const HIP = 152;
 /** Both far enough that all of her is past the soft edge, beyond the wall. */
@@ -63,8 +63,8 @@ const PITCH = 0.8;
 /** Degrees her free arm swings either way, and its hang at rest. */
 const ARM_SWING = 13;
 const FAR_HANG = { upper: -3, fore: -4 };
-/** At the desk it bends to bring that hand to her hip, by this much. */
-const CLEAR = { upper: 12, fore: -108 };
+/** At the desk that arm hangs with the elbow bent, the hand by her hip. */
+const CLEAR = { upper: 12, fore: -50 };
 /** Her head follows the lean of her body this many seconds late. */
 const HEAD_LAG = 0.09;
 /** Her resting face: lips closed, with the corners just turned up. */
@@ -210,6 +210,8 @@ type Blocking = Omit<
   /** Fist relative to the shoulder, for when the arm travels with her. */
   carried: { x: number; y: number };
   /** Fist relative to the resting mug's handle, for work at the desk. */
+  /** 0 to 1: how far her other arm has bent to rest by her hip. */
+  rest: number;
   atDesk: { x: number; y: number };
   /** How far the fist has left the body for the desk, per axis. */
   reach: { x: number; y: number };
@@ -391,6 +393,15 @@ function pickUp(s: number): Blocking {
     ),
     holding: s >= CUES.pickUp,
     far: farArm(step),
+    rest: track(
+      [
+        [0.86, 0],
+        [1.16, 1],
+        [1.34, 1],
+        [1.62, 0],
+      ],
+      s,
+    ),
     hair: hairTrail((when) => walkAt(when).x, s),
     jeffGlance: 0,
     jeffPauses: false,
@@ -622,6 +633,15 @@ function setDown(s: number): Blocking {
     ),
     holding: s < CUES.setDown - RETURN_AT,
     far: farArm(step),
+    rest: track(
+      [
+        [0.9, 0],
+        [1.3, 1],
+        [2.3, 1],
+        [2.66, 0],
+      ],
+      s,
+    ),
     hair: hairTrail((when) => walkAt(when).x, s),
     // He looks up at the cup as it arrives, and once more as she goes.
     jeffGlance: track(
@@ -652,7 +672,7 @@ export function poseAt(t: number, from: Side): Pose {
   const returning = t >= RETURN_AT;
   const side: Side = returning ? (from === "right" ? "left" : "right") : from;
   const blocking = returning ? setDown(t - RETURN_AT) : pickUp(t);
-  const { step, lean, bow, drop, carried, atDesk, reach, ...blocked } =
+  const { step, lean, bow, drop, carried, atDesk, reach, rest, ...blocked } =
     blocking;
   const { turn } = blocked;
   // She bends at the hips, which the desk hides, so what shows of it is her
@@ -676,12 +696,10 @@ export function poseAt(t: number, from: Side): Pose {
   return {
     ...blocked,
     head: { ...blocked.head, y: blocked.head.y + 0.3 * BOW * bow },
-    // Square to the desk, her other hand comes to rest on her hip, clear of
-    // the cup.
+    // While she is at the desk her other arm rests bent, the hand by her hip.
     far: {
-      ...blocked.far,
-      upper: blocked.far.upper + CLEAR.upper * (1 - Math.abs(turn)),
-      fore: blocked.far.fore + CLEAR.fore * (1 - Math.abs(turn)),
+      upper: blocked.far.upper + CLEAR.upper * rest,
+      fore: blocked.far.fore + CLEAR.fore * rest,
     },
     root,
     side,

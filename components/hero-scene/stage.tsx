@@ -9,7 +9,8 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { EDGE_FADE, PAINTED, STAGE, type Side } from "./geometry";
+import { WALL_EDGE } from "./backdrop/backdrop";
+import { STAGE, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { poseJeff, restJeff, type JeffPose } from "./jeff";
 
@@ -157,65 +158,66 @@ const HAND_OVER = 650;
 const WINGS_ID = "hero-stage-wings";
 const BEHIND_DESK_ID = "hero-stage-behind-desk";
 
-/** How far outside the frame an actor can still be seen. */
-const IN_SIGHT = PAINTED + EDGE_FADE;
-const SIGHT = { x: -IN_SIGHT, width: STAGE.width + 2 * IN_SIGHT };
+/** Room for the wall's paint, which runs past the frame on three sides. */
+const SIGHT = { x: -60, y: -40, width: STAGE.width + 120 };
 /** The desk stops just short of the frame at either end. */
 const DESK_END = 2;
-/** How far above the desk's line someone past its ends starts to thin out. */
-const FEATHER = 10;
+/** How far in from the edge of the paint an actor is all there. */
+const FEATHER = 13;
+/** How many steps they thin out in on the way to it: too fine to see. */
+const STEPS = 9;
+/** How far in from a desk end someone standing behind it is all there. */
+const DESK_FADE = 8;
 
-// The soft edge actors pass through beyond the wall's paint at either side,
-// and the line where anyone standing behind the desk stops. Past the ends of
-// the desk there is nothing to stop them at, so there the line they end on
-// is a soft one. All of it is only ever applied to actors, so the base artwork
-// keeps its hard edges.
+// Actors are seen where the wall is painted, and thin out with the paint at
+// its ragged edge, so they come and go where the picture does. Behind the
+// desk they are all there whether the paint reaches or not, fading only at
+// the desk's two ends, and the desk's top is the line they stop at. All of
+// it is only ever applied to actors, so the base artwork keeps its edges.
 export function StageWings() {
-  const edge = EDGE_FADE / SIGHT.width;
+  const fade = DESK_FADE / (STAGE.width - 2 * DESK_END);
   return (
     <defs>
-      <linearGradient
-        id={`${WINGS_ID}-sides`}
-        gradientUnits="userSpaceOnUse"
-        x1={SIGHT.x}
-        x2={SIGHT.x + SIGHT.width}
-      >
-        <stop offset="0" className={styles.maskHidden} />
-        <stop offset={edge} className={styles.maskShown} />
-        <stop offset={1 - edge} className={styles.maskShown} />
-        <stop offset="1" className={styles.maskHidden} />
-      </linearGradient>
-      <linearGradient id={`${WINGS_ID}-foot`} x2="0" y2="1">
-        <stop offset="0" className={styles.maskHidden} stopOpacity="0" />
-        <stop offset="1" className={styles.maskHidden} />
+      <linearGradient id={`${WINGS_ID}-desk`}>
+        <stop offset="0" className={styles.maskShown} stopOpacity="0" />
+        <stop offset={fade} className={styles.maskShown} />
+        <stop offset={1 - fade} className={styles.maskShown} />
+        <stop offset="1" className={styles.maskShown} stopOpacity="0" />
       </linearGradient>
       <mask
         id={WINGS_ID}
         maskUnits="userSpaceOnUse"
         x={SIGHT.x}
-        y="0"
+        y={SIGHT.y}
         width={SIGHT.width}
-        height={STAGE.height}
+        height={STAGE.height - SIGHT.y}
       >
-        <rect
-          x={SIGHT.x}
-          width={SIGHT.width}
-          height={STAGE.height}
-          fill={`url(#${WINGS_ID}-sides)`}
-        />
-        {[SIGHT.x, STAGE.width - DESK_END].map((x) => (
-          <rect
-            key={x}
-            x={x}
-            y={STAGE.deskTop - FEATHER}
-            width={IN_SIGHT + DESK_END}
-            height={FEATHER + 2}
-            fill={`url(#${WINGS_ID}-foot)`}
+        <path d={WALL_EDGE} className={styles.maskPaint} />
+        {/* Each stroke lies half inside the paint and takes an equal share
+            of what is left, so the last and narrowest leaves nothing. */}
+        {Array.from({ length: STEPS }, (_, step) => (
+          <path
+            key={step}
+            d={WALL_EDGE}
+            className={styles.maskFeather}
+            strokeWidth={(2 * FEATHER * (STEPS - step)) / STEPS}
+            strokeOpacity={1 / (STEPS - step)}
           />
         ))}
+        <rect
+          x={DESK_END}
+          width={STAGE.width - 2 * DESK_END}
+          height={STAGE.deskTop + 1}
+          fill={`url(#${WINGS_ID}-desk)`}
+        />
       </mask>
       <clipPath id={BEHIND_DESK_ID}>
-        <rect x={SIGHT.x} width={SIGHT.width} height={STAGE.deskTop + 1} />
+        <rect
+          x={SIGHT.x}
+          y={SIGHT.y}
+          width={SIGHT.width}
+          height={STAGE.deskTop + 1 - SIGHT.y}
+        />
       </clipPath>
     </defs>
   );

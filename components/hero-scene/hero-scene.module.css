@@ -356,6 +356,14 @@
   stop-color: white;
 }
 
-.maskHidden {
-  stop-color: black;
+.maskPaint {
+  fill: white;
+}
+
+/* Laid over the paint's own outline, each narrower than the last, so an
+   actor thins out toward its edge. */
+.maskFeather {
+  fill: none;
+  stroke: black;
+  stroke-linejoin: round;
 }
