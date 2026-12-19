@@ -21,7 +21,10 @@ const BODY = { x: -20, top: MUG.top, width: 40, bottom: 296.4 };
 
 type MugArtProps = {
   design: number;
-  /** A fresh cup in a hand, one going cold on the desk, or a finished one. */
+  /**
+   * A fresh cup in a hand, one going cold on the desk, or a finished one,
+   * which is as clean as a fresh one and only has no steam.
+   */
   state: "full" | "cooling" | "finished";
   onFinished?: () => void;
 };
@@ -91,12 +94,6 @@ export function MugArt({ design, state, onFinished }: MugArtProps) {
           rx="1.2"
           fill="var(--hero-white)"
           opacity="0.55"
-        />
-        {/* What a finished cup has on its lip and down its side. */}
-        <path
-          className={styles.mugDrip}
-          d={`M1.6 ${BODY.top + 1.2}A1.2 1.2 0 0 1 2.8 ${BODY.top}H12.8A1.2 1.2 0 0 1 14 ${BODY.top + 1.2}V${BODY.top + 2.6}H12.4V${BODY.top + 12.4}A1.8 1.8 0 0 1 8.8 ${BODY.top + 12.4}V${BODY.top + 2.6}H1.6Z`}
-          fill="var(--hero-coffee)"
         />
         {state !== "finished" && (
           <g
