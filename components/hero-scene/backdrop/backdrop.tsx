@@ -1,11 +1,8 @@
 import { STAGE } from "../geometry";
 import styles from "./backdrop.module.css";
-import { WALL_SHAPE } from "./wall-shape";
+import { WALL } from "./wall";
 
 const ID = "hero-room";
-
-/** The wall stops this far short of the page laid over it, on every side. */
-const WALL = { inset: 4 };
 
 /** The uprights of the built-in shelves, and the boards between them. */
 const UPRIGHTS = [4, 83, 162, 241, 316];
@@ -99,9 +96,9 @@ const BOOK_COLORS = ["a", "b", "c", "d", "e", "f", "g"].map(
 );
 
 // The room Jeff works in: the far wall of it, behind everyone. The wall runs
-// past the frame, and the stage fades it into the page in a soft shape.
-// On it are his built-in shelves, the window, and his guitar on its stand
-// under the window. Nothing moves.
+// past the frame, and the stage fades its edges into the page. On it are
+// his built-in shelves, the window, and his guitar on its stand under the
+// window. Nothing moves.
 export function Backdrop() {
   return (
     <g data-layer="room" className={styles.room}>
@@ -115,14 +112,14 @@ export function Backdrop() {
         </clipPath>
       </defs>
 
-      {/* Painted well past the frame. The stage lays the page back over
-          the room where the wall's shape runs out. */}
+      {/* A plain rectangle that runs past the frame. The stage fades its
+          sides and top into the page. */}
       <rect
         data-part="wall"
-        x={WALL_SHAPE.x + WALL.inset}
-        y={WALL_SHAPE.y + WALL.inset}
-        width={WALL_SHAPE.width - 2 * WALL.inset}
-        height={STAGE.deskTop - WALL_SHAPE.y - WALL.inset}
+        x={WALL.x}
+        y={WALL.y}
+        width={WALL.width}
+        height={STAGE.deskTop - WALL.y}
         fill="var(--hero-room-wall)"
       />
 
@@ -541,79 +538,71 @@ export function Backdrop() {
         />
       </g>
 
-      {/* His guitar on its floor stand under the window, at the size of the
-          room: drawn about the middle of the foot of its body, with the
-          stand's legs running on down behind the desk. */}
-      <g
-        data-part="guitar"
-        transform="translate(441 287) rotate(-4) scale(0.86)"
-      >
-        {/* The stand: a post up the back with a yoke the neck rests in, two
-            legs, and the two arms the body sits on. */}
+      {/* His guitar on a floor stand under the window: a dreadnought at the
+          size of the room, in a real one's proportions. It is drawn about
+          the foot of its body, which is down behind the desk with the
+          stand's legs, so only the yoke that holds its neck shows. */}
+      <g data-part="guitar" transform="translate(434 305) scale(0.9)">
         <path
-          d="M0 -73V-10M0 -10L-24 14M0 -10L24 14M-7 -77V-73Q-7 -71 -5 -71H5Q7 -71 7 -73V-77"
+          d="M-7.5 -103V-99Q-7.5 -96.5 -5 -96.5H5Q7.5 -96.5 7.5 -99V-103"
           stroke="var(--hero-room-stand)"
           strokeWidth="2.6"
           strokeLinecap="round"
-          strokeLinejoin="round"
         />
         <path
-          d="M-15 2.5H-8M8 2.5H15"
-          stroke="var(--hero-room-stand)"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M0 0C14 0 24 -8 24 -20C24 -30 16 -34 15 -40C14 -46 18 -50 18 -54C18 -60 10 -62 0 -62C-10 -62 -18 -60 -18 -54C-18 -50 -14 -46 -15 -40C-16 -34 -24 -30 -24 -20C-24 -8 -14 0 0 0Z"
+          d="M0 0C13 0 24.2 -6 24.2 -18C24.2 -27 17 -31 16 -38C15.2 -43.5 17.8 -46 17.8 -51.5C17.8 -58.5 11 -62 0 -62C-11 -62 -17.8 -58.5 -17.8 -51.5C-17.8 -46 -15.2 -43.5 -16 -38C-17 -31 -24.2 -27 -24.2 -18C-24.2 -6 -13 0 0 0Z"
           fill="var(--hero-room-guitar)"
+          stroke="var(--hero-room-guitar-edge)"
+          strokeWidth="1.4"
         />
         <path
-          d="M0 -1.5C13.3 -1.5 22.5 -9 22.5 -20C22.5 -29 14.7 -33 13.5 -40C12.5 -46.4 16.5 -50 16.5 -54C16.5 -58.7 9.6 -60.5 0 -60.5C-9.6 -60.5 -16.5 -58.7 -16.5 -54C-16.5 -50 -12.5 -46.4 -13.5 -40C-14.7 -33 -22.5 -29 -22.5 -20C-22.5 -9 -13.3 -1.5 0 -1.5Z"
-          stroke="var(--hero-room-guitar-edge)"
-          strokeWidth="1.2"
-        />
-        <rect
-          x="-8"
-          y="-17"
-          width="16"
-          height="3.6"
-          rx="1"
+          d="M1 -50C9 -50.5 14.2 -45 13.8 -38C13.5 -33 9.5 -31 6 -33C3 -34.8 1.5 -37 0 -39Z"
           fill="var(--hero-room-guitar-neck)"
         />
         <circle
           cx="0"
-          cy="-38"
-          r="8.4"
+          cy="-42.5"
+          r="7.6"
+          fill="var(--hero-room-guitar)"
           stroke="var(--hero-room-guitar-edge)"
-          strokeWidth="1.6"
+          strokeWidth="1.2"
         />
-        <circle cx="0" cy="-38" r="6.4" fill="var(--hero-room-guitar-hole)" />
+        <circle cx="0" cy="-42.5" r="5.8" fill="var(--hero-room-guitar-hole)" />
+        <rect
+          x="-9.5"
+          y="-28.5"
+          width="19"
+          height="3.8"
+          rx="1.2"
+          fill="var(--hero-room-guitar-neck)"
+        />
+        {/* The fretboard from the soundhole up to the nut, then the head. */}
         <path
-          d="M-3.6 -44H3.6V-112L5.6 -115L6 -132Q6 -134 4 -134H-4Q-6 -134 -6 -132L-5.6 -115L-3.6 -112Z"
+          d="M-3.5 -48.5H3.5L2.7 -105.7L4.6 -109L5 -125.5Q5 -127.5 3 -127.5H-3Q-5 -127.5 -5 -125.5L-4.6 -109L-2.7 -105.7Z"
           fill="var(--hero-room-guitar-neck)"
         />
         <path
-          d="M-3.6 -54H3.6M-3.6 -63H3.6M-3.6 -73H3.6M-3.6 -84H3.6M-3.6 -97H3.6"
+          d="M-2.8 -101.3H2.8M-2.9 -93.2H2.9M-3 -86H3M-3.1 -79.5H3.1M-3.1 -73.8H3.1M-3.2 -66.4H3.2M-3.3 -60.1H3.3M-3.4 -54.6H3.4"
           stroke="var(--hero-room-guitar-fret)"
-          strokeWidth="0.9"
+          strokeWidth="0.7"
         />
         <path
-          d="M-3.8 -112.5H3.8"
+          d="M-3 -105.7H3M-4 -27H4"
           stroke="var(--hero-room-guitar-fret)"
-          strokeWidth="1.6"
+          strokeWidth="1.4"
         />
         <path
-          d="M-1.6 -16V-128M1.6 -16V-128"
+          d="M-1.9 -27L-1.5 -121M0 -27V-121M1.9 -27L1.5 -121"
           stroke="var(--hero-room-guitar-fret)"
-          strokeWidth="0.5"
+          strokeWidth="0.4"
         />
-        <g fill="var(--hero-room-guitar-fret)">
-          <circle cx="-7.6" cy="-119" r="1.7" />
-          <circle cx="-7.8" cy="-125" r="1.7" />
-          <circle cx="-8" cy="-131" r="1.7" />
-          <circle cx="7.6" cy="-119" r="1.7" />
-          <circle cx="7.8" cy="-125" r="1.7" />
-          <circle cx="8" cy="-131" r="1.7" />
+        <g fill="var(--hero-room-stand)">
+          <circle cx="-6.6" cy="-112" r="1.6" />
+          <circle cx="-6.8" cy="-117.5" r="1.6" />
+          <circle cx="-7" cy="-123" r="1.6" />
+          <circle cx="6.6" cy="-112" r="1.6" />
+          <circle cx="6.8" cy="-117.5" r="1.6" />
+          <circle cx="7" cy="-123" r="1.6" />
         </g>
       </g>
     </g>
