@@ -8,11 +8,12 @@ import {
 import { MIRROR_X, MUG, type Side } from "../../geometry";
 
 // The coffee swap as a function of time. She walks on at the mug's side,
-// lifts the finished cup and carries it off; after a beat with the desk bare
-// she comes back on the other side and sets a fresh one down. Everything is
-// blocked once, for the left of the desk, and mirrored for the right. The
-// cup's handle is on the outside, which is the side she comes from, so her
-// hand reaches it without ever crossing the cup.
+// lifts the finished cup and carries it off the way she came; after a beat
+// with the desk bare she comes back the same way and sets a fresh one down
+// where the old one stood. Everything is blocked once, for the left of the
+// desk, and mirrored for the right. The cup's handle is on the outside, which
+// is the side she comes from, so her hand reaches it without ever crossing
+// the cup.
 //
 // It is blocked pose to pose. Walking, she is seen three-quarters on: each
 // footfall is a contact, low, and each passing between them is high. At the
@@ -23,7 +24,7 @@ import { MIRROR_X, MUG, type Side } from "../../geometry";
 // first, her chest carries on and comes back, and her head and hair settle
 // last.
 
-/** When the second half starts: she re-enters on the other side. */
+/** When the second half starts: she comes back in with the fresh cup. */
 export const RETURN_AT = 3.3;
 export const DURATION = RETURN_AT + 3.75;
 
@@ -667,11 +668,9 @@ export type Pose = WifePose & {
   jeffPauses: boolean;
 };
 
-/** Her pose `t` seconds into a swap that starts with the mug on `from`. */
-export function poseAt(t: number, from: Side): Pose {
-  const returning = t >= RETURN_AT;
-  const side: Side = returning ? (from === "right" ? "left" : "right") : from;
-  const blocking = returning ? setDown(t - RETURN_AT) : pickUp(t);
+/** Her pose `t` seconds into a swap of the mug that stands on `side`. */
+export function poseAt(t: number, side: Side): Pose {
+  const blocking = t >= RETURN_AT ? setDown(t - RETURN_AT) : pickUp(t);
   const { step, lean, bow, drop, carried, atDesk, reach, rest, ...blocked } =
     blocking;
   const { turn } = blocked;

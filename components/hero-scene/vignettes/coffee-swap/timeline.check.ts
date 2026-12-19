@@ -54,6 +54,7 @@ const worst = {
   faceInset: Infinity,
   armInset: Infinity,
   headroom: Infinity,
+  away: 0,
 };
 const failures: string[] = [];
 
@@ -74,6 +75,7 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
 
 (["right", "left"] as Side[]).forEach((from) => {
   let before: ReturnType<typeof joints> | null = null;
+  let awayFrames = 0;
   for (let i = 0; i <= DURATION * FPS; i++) {
     const t = i / FPS;
     const now = joints(from, t);
@@ -107,26 +109,26 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     if (!pose.holding && pose.fist.x > MUG.handle.x + 0.5)
       failures.push(`${from} ${t}: empty hand in front of the cup`);
 
-    if (before) {
-      if (before.pose.side === pose.side) {
-        worst.fistStep = Math.max(worst.fistStep, dist(fist, before.fist));
-        // Her elbow changes sides in the one frame she is redrawn turned
-        // away, and at no other time.
-        const redrawn =
-          before.pose.turn > -TURNED_FROM !== pose.turn > -TURNED_FROM;
-        if (!redrawn)
-          worst.elbowStep = Math.max(
-            worst.elbowStep,
-            dist(elbow, before.elbow),
-          );
-      } else {
-        // She changes sides only while out of the picture.
-        [before, now].forEach(({ pose: p }) => {
-          const nearEdge = stageX(p.root.x + HALF_WIDTH, p.side);
-          if (nearEdge > -IN_SIGHT && nearEdge < STAGE.width + IN_SIGHT)
-            failures.push(`${from} ${t}: changed sides in view`);
-        });
-      }
+    // The desk is bare from when she lifts the cup until she sets the fresh
+    // one down, and for part of that she is out of the picture as well.
+    const nearEdge = stageX(pose.root.x + HALF_WIDTH, pose.side);
+    const inSight = nearEdge > -IN_SIGHT && nearEdge < STAGE.width + IN_SIGHT;
+    if (!inSight && t > CUES.pickUp && t < CUES.setDown)
+      worst.away = Math.max(worst.away, ++awayFrames / FPS);
+
+    // She comes and goes by the side the cup stands on.
+    if (pose.side !== from) failures.push(`${from} ${t}: changed sides`);
+
+    // Out of the picture she is put back where the second half starts, so
+    // her hand only has to move smoothly while she can be seen.
+    if (before && inSight) {
+      worst.fistStep = Math.max(worst.fistStep, dist(fist, before.fist));
+      // Her elbow changes sides in the one frame she is redrawn turned
+      // away, and at no other time.
+      const redrawn =
+        before.pose.turn > -TURNED_FROM !== pose.turn > -TURNED_FROM;
+      if (!redrawn)
+        worst.elbowStep = Math.max(worst.elbowStep, dist(elbow, before.elbow));
     }
     before = now;
 
@@ -203,7 +205,9 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
     "top of her hair below the top of the frame (units)",
     (v) => v >= 0,
   ],
+  ["away", "out of the picture between the two halves (s)", (v) => v <= 1],
 ];
+if (DURATION > 8) failures.push(`the swap takes ${DURATION}s`);
 
 limits.forEach(([key, label, ok]) => {
   const pass = ok(worst[key]);

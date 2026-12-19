@@ -18,11 +18,10 @@ import { CUES, DURATION, poseAt } from "./timeline";
 const GLANCE = { x: 5.5, y: 2.4 };
 
 // She takes the finished cup away and brings a fresh one, in a different cup,
-// back on the other side.
+// back to the same place.
 export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
   const { mug, setMug, directJeff } = useStage();
-  const from = useRef(mug.side).current;
-  const to = from === "right" ? "left" : "right";
+  const side = useRef(mug.side).current;
   const fresh = useRef(
     (mug.design + 1 + Math.floor(Math.random() * (CUP_COUNT - 1))) % CUP_COUNT,
   ).current;
@@ -47,9 +46,7 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
     {
       at: CUES.setDown,
       run: () =>
-        flushSync(() =>
-          setMug({ side: to, onDesk: true, design: fresh, fresh: true }),
-        ),
+        flushSync(() => setMug({ onDesk: true, design: fresh, fresh: true })),
     },
   ];
 
@@ -61,11 +58,11 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
         cues[cue.current++].run();
       }
 
-      const pose = poseAt(t, from);
+      const pose = poseAt(t, side);
       poseRig(rig.current, pose);
 
       // Jeff only spends his eyes on it, and stops typing while he looks.
-      const toward = to === "left" ? -1 : 1;
+      const toward = side === "left" ? -1 : 1;
       directJeff({
         gaze: {
           x: toward * GLANCE.x * pose.jeffGlance,
@@ -77,7 +74,7 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
     onEnd,
   );
 
-  const offstage = rigAttributes(poseAt(0, from));
+  const offstage = rigAttributes(poseAt(0, side));
 
   return (
     <>
