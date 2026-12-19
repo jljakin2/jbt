@@ -33,10 +33,11 @@ export const OFFSTAGE = [
   [LEAN.leaves + LEAN.out, DURATION],
 ] as const;
 
-// Where the base of her neck is at the desk: behind the cup, with her outer
-// arm well inside the picture and the cup's handle in front of her outer
-// hand. She stands there leaning a little toward him.
-export const STAND = { x: 100, y: 150 };
+// Where the base of her neck is at the desk: behind the cup, far enough
+// from him that her other arm shows beside his shoulder, with the cup's
+// handle in front of her outer hand. She stands there leaning a little
+// toward him.
+export const STAND = { x: 72, y: 150 };
 const TILT = 4;
 /** What she swings about, and where her neck is when the page has all of her. */
 const PIVOT = { x: -10, y: 900 };

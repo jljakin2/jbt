@@ -160,23 +160,6 @@ export function Kid({ spec, at }: KidProps) {
           </g>
         )}
         <g data-rig="features" transform={t.features}>
-          {/* Round cheeks, pinker the younger he is. */}
-          <g style={{ mixBlendMode: "multiply" }} opacity={0.55 - 0.2 * grown}>
-            <ellipse
-              cx="-14"
-              cy="12"
-              rx="5.5"
-              ry="4"
-              fill="var(--hero-skin-shade)"
-            />
-            <ellipse
-              cx="14"
-              cy="12"
-              rx="5.5"
-              ry="4"
-              fill="var(--hero-skin-shade)"
-            />
-          </g>
           <g data-rig="brows" transform={t.brows}>
             <path
               d="M-18 -4.500C-15.5 -7.2 -11 -7.6 -7 -5.700C-10.5 -6 -14.5 -5.6 -18 -4.500Z"

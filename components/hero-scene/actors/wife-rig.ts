@@ -14,7 +14,7 @@ export const SCALE = 1.26;
 
 /** Shoulder pivot relative to the base of her neck, then two bones. */
 export const ARM = {
-  shoulder: { x: -38, y: 23 },
+  shoulder: { x: -44, y: 23 },
   upper: 52,
   fore: 44,
 } as const;
@@ -99,7 +99,7 @@ export function shoulderOf(root: WifePose["root"], drop = 0) {
  * from us, and the arm is seen shorter for it: never less than `least` of
  * its length, and only once the hand is nearer than `within` of her reach.
  */
-const DRAWN_BACK = { least: 0.6, within: 0.84 };
+const DRAWN_BACK = { least: 0.4, within: 1.0 };
 
 // Two-bone arm from the shoulder to the fist; the hand stays in line with
 // the forearm. The elbow bends out from the desk, or in when `out` is -1.
@@ -155,11 +155,11 @@ export const TURNED_WIDTH = 0.7;
  */
 const HEAD_TURNED = { slid: 7, squeeze: 0.28, narrow: 0.1, hair: 5 };
 /**
- * Her other arm is always behind her. It hangs this far out from its
- * shoulder: square on, where it shows beside her; facing the middle of the
- * stage, where she hides it; and facing the wings, where it trails her.
+ * Her other arm hangs at her side, behind her body, this far out from its
+ * shoulder: square on; facing the middle of the stage; and facing the
+ * wings, where it trails her.
  */
-const FAR_OUT = { square: 8, toward: -10, away: 4 };
+const FAR_OUT = { square: 8, toward: 6, away: 4 };
 
 /** Where the cup goes once it is out of her hand: nowhere near. */
 const WAITING = "translate(-2000 0)";
@@ -200,8 +200,6 @@ export function rigAttributes(pose: WifePose) {
       // The neck keeps its base on the shoulders and its top under the chin.
       neck: `matrix(1 0 ${n(-head.x / 60)} ${n((-20 - head.y) / 30)} 0 14)`,
       features: `translate(${n(look.x)} ${n(look.y)}) ${turned}`,
-      // Her cheeks turn with her head, and stay where they are for a glance.
-      cheeks: turned,
       eyes: lids,
       upper: `translate(${n(shoulderX)} ${n(shoulderY)}) rotate(${n(arm.upper)})`,
       // The same arm drawn the other way round, on her other shoulder.

@@ -28,7 +28,6 @@ const SKIN = "var(--hero-wife-skin)";
 const TOP = "var(--hero-wife-top)";
 const HAIR = "var(--hero-wife-hair)";
 const HAIR_DEEP = "var(--hero-wife-hair-deep)";
-const FACE_ID = "hero-wife-face";
 
 /** Her other arm, which hangs at her side with the hand relaxed. */
 function FarArm({ at }: PartProps) {
@@ -158,14 +157,11 @@ export function WifeBody({ at }: PartProps) {
 
 // Only her features move inside her head: they slide with her gaze and as
 // she turns it, her eyes close on a blink, and her mouth is redrawn as she
-// smiles. Her cheeks are kept to her face however far it has turned.
+// smiles.
 function Head({ at }: PartProps) {
   const t = at.transform;
   return (
     <>
-      <clipPath id={FACE_ID}>
-        <path d={HEAD.face} />
-      </clipPath>
       <path d={HEAD.face} fill={SKIN} />
       {HEAD.ears.map((ear) => (
         <path key={ear} d={ear} fill={SKIN} />
@@ -174,13 +170,6 @@ function Head({ at }: PartProps) {
         {HEAD.earShades.map((shade) => (
           <path key={shade} d={shade} opacity="0.5" />
         ))}
-        <g clipPath={`url(#${FACE_ID})`}>
-          <g data-rig="cheeks" transform={t.cheeks}>
-            {HEAD.blush.map((cx) => (
-              <ellipse key={cx} cx={cx} cy="12" rx="5.5" ry="4" opacity="0.4" />
-            ))}
-          </g>
-        </g>
       </g>
       <g data-rig="features" transform={t.features}>
         {HEAD.brows.map((brow) => (
