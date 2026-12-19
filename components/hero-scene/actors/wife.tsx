@@ -7,7 +7,7 @@ import { COLLAR, HEAD } from "./wife-shapes";
 // body goes in backstage and the reaching arm, with whatever it holds, goes
 // downstage. Each `data-rig` part is moved by poseRig; `at` gives the pose
 // the parts are first drawn in. The side drawn at -x is the outside of the
-// desk: her ear is tucked there and that arm does the work.
+// desk, and that arm does the work.
 //
 // Her drawing is in wife-shapes. Her head is one drawing whose features
 // slide as she turns it; her neck, shoulders and top are redrawn from
@@ -165,12 +165,23 @@ function Head({ at }: PartProps) {
   return (
     <>
       <path d={HEAD.face} fill={SKIN} />
-      <path d={HEAD.ear} fill={SKIN} />
+      {HEAD.ears.map((ear) => (
+        <path key={ear} d={ear} fill={SKIN} />
+      ))}
       <g style={{ mixBlendMode: "multiply" }} fill="var(--hero-skin-shade)">
-        <path d={HEAD.earShade} opacity="0.5" />
+        {HEAD.earShades.map((shade) => (
+          <path key={shade} d={shade} opacity="0.5" />
+        ))}
         <g data-rig="cheeks" transform={t.cheeks}>
-          {HEAD.blush.map(([cx, cy, rx, ry]) => (
-            <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} opacity="0.3" />
+          {HEAD.blush.map((cx) => (
+            <ellipse
+              key={cx}
+              cx={cx}
+              cy="13"
+              rx="5.5"
+              ry="3.2"
+              opacity="0.26"
+            />
           ))}
         </g>
       </g>
@@ -179,14 +190,17 @@ function Head({ at }: PartProps) {
           <path key={brow} d={brow} fill={HAIR_DEEP} />
         ))}
         <g data-rig="eyes" transform={t.eyes}>
-          <g fill="var(--hero-wife-hair-deep)">
-            {HEAD.eyes.map(([cx, cy, rx, ry]) => (
-              <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} />
-            ))}
-          </g>
-          <g stroke={HAIR_DEEP} strokeWidth="1.3" strokeLinecap="round">
-            {HEAD.lashes.map((lash) => (
-              <path key={lash} d={lash} />
+          {HEAD.eyes.map((cx) => (
+            <g key={cx} transform={`translate(${cx} ${HEAD.eyeY})`}>
+              <ellipse rx="5.6" ry="4.2" fill="var(--hero-pale)" />
+              <circle cy="-0.3" r="3.6" fill="var(--hero-wife-iris)" />
+              <circle cy="-0.3" r="1.7" fill="var(--hero-wife-pupil)" />
+              <circle cx="1.2" cy="-1.5" r="0.8" fill="var(--hero-pale)" />
+            </g>
+          ))}
+          <g stroke={HAIR_DEEP} strokeWidth="1.5" strokeLinecap="round">
+            {HEAD.lids.map((lid) => (
+              <path key={lid} d={lid} />
             ))}
           </g>
         </g>
@@ -195,6 +209,7 @@ function Head({ at }: PartProps) {
           stroke="var(--hero-wife-nose)"
           strokeWidth="1.3"
           strokeLinecap="round"
+          strokeLinejoin="round"
         />
         <path
           data-rig="lipUpper"
@@ -213,13 +228,15 @@ function Head({ at }: PartProps) {
       {HEAD.hairLight.map((plane) => (
         <path key={plane} d={plane} fill="var(--hero-wife-hair-light)" />
       ))}
-      <circle
-        cx={HEAD.ring[0]}
-        cy={HEAD.ring[1]}
-        r="4.6"
-        stroke="var(--hero-wife-gold)"
-        strokeWidth="1.7"
-      />
+      {HEAD.studs.map((cx) => (
+        <circle
+          key={cx}
+          cx={cx}
+          cy="9.5"
+          r="1.8"
+          fill="var(--hero-wife-stud)"
+        />
+      ))}
     </>
   );
 }

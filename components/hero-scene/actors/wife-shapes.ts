@@ -4,55 +4,61 @@ import { morph } from "./morph";
 // turns it by what is on it: her features slide across her face and close
 // up on its far side, and the hair behind her shows more on the side she
 // has turned from. Everything is in head units, about the middle of her
-// head. -x is the side her hair is tucked behind her ear, where the hoop
-// shows.
+// head.
 //
-// Her hair is parted in the middle and lies close to her head, then falls
-// past her shoulders in loose waves. Three tones, as Jeff has two: a deep
-// one for what hangs behind her, her own brown for what frames her face,
-// and a light plane either side of the parting.
-
-type Oval = [cx: number, cy: number, rx: number, ry: number];
+// Her face is a long oval with a high forehead. Her hair is straight,
+// parted a little off the middle, swept back off her forehead and tucked
+// behind both ears, and falls to her shoulders, where it turns in. Three
+// tones, as Jeff has two: a deep one for what hangs behind her, her own
+// brown for what lies on her head, and a light plane either side of the
+// parting.
 
 export const HEAD = {
   hairBack:
-    "M0 -47C-22 -47 -35.5 -34 -35.5 -12C-35.5 2 -40 12 -43 24C-46 36 -41 46 -44 58C-46 68 -42 78 -34 82C-27 85 -21 81 -19 74L19 74C21 81 27 85 34 82C42 78 46 68 44 58C41 46 46 36 43 24C40 12 35.5 2 35.5 -12C35.5 -34 22 -47 0 -47Z",
-  face: "M-25 -8C-25 -29 -15 -40 0 -40C15 -40 25 -29 25 -8C25 6 22 17 15.5 26C10 33 5 37.5 0 37.5C-5 37.5 -10 33 -15.5 26C-22 17 -25 6 -25 -8Z",
-  ear: "M-24 -4C-29 -8 -32 -1 -30.5 6C-29.5 11 -26 13 -24 10Z",
-  earShade: "M-25.5 -1C-28.5 -2 -29.5 2 -28.8 5.5C-28 8 -26.5 8.5 -25.5 7Z",
-  /** What frames her face: over her brow to each side, and down in front. */
-  hair: [
-    "M0 -47C-22 -47 -35.5 -34 -35.5 -12C-35.5 -8 -34.5 -4 -33 -1L-28.5 -3C-28 -8 -27 -12 -25 -15C-20 -24 -10 -29.5 0 -31Z",
-    "M-28 10C-35 17 -40.5 26 -41.5 36C-42.5 46 -38.5 52 -40.5 62C-41.5 70 -38 78 -31 80C-27 74 -29.5 66 -27.5 58C-25.5 48 -30 42 -29 32C-28.5 24 -26.5 18 -24.5 13Z",
-    "M-0.8 -47C22 -47 35.5 -34 35.5 -12C35.5 0 40 12 42 24C44 36 40 46 42 58C43 68 40 78 32 80C28 74 30.5 66 28.5 58C26.5 48 31 42 30 32C29 22 26 14 25.5 4C25.3 -3 26.5 -9 25 -15C20 -24 10 -29.5 -0.8 -31Z",
+    "M0 -47C-21 -47 -33 -35 -33 -13C-33 2 -35.5 16 -36.5 30C-37.5 44 -37 54 -34 62C-31 67 -24 68 -19.5 64L19.5 64C24 68 31 67 34 62C37 54 37.5 44 36.5 30C35.5 16 33 2 33 -13C33 -35 21 -47 0 -47Z",
+  face: "M-23.5 -9C-23.5 -30 -14 -41 0 -41C14 -41 23.5 -30 23.5 -9C23.5 5 21.5 15 17 24C12.5 32.5 7 38 0 38C-7 38 -12.5 32.5 -17 24C-21.5 15 -23.5 5 -23.5 -9Z",
+  ears: [
+    "M-23 -5C-28 -9 -31 -2 -29.5 5C-28.5 10 -25 12 -23 9Z",
+    "M23 -5C28 -9 31 -2 29.5 5C28.5 10 25 12 23 9Z",
   ],
-  /** Light planes: either side of her parting, and down one wave. */
+  earShades: [
+    "M-24.5 -2C-27.5 -3 -28.5 1 -27.8 4.5C-27 7 -25.5 7.5 -24.5 6Z",
+    "M24.5 -2C27.5 -3 28.5 1 27.8 4.5C27 7 25.5 7.5 24.5 6Z",
+  ],
+  /** What lies on her head, from her parting back to behind each ear. */
+  hair: [
+    "M4 -47C-20 -47.5 -33 -35 -33 -13C-33 -8 -32.5 -3 -31.5 1L-27.5 -5C-26.5 -8 -25 -11.5 -23 -15C-18 -24 -8 -30.5 4 -32.5Z",
+    "M3.4 -47C22 -47 33 -35 33 -13C33 -8 32.5 -3 31.5 1L27.5 -5C26.5 -8 25 -11.5 23 -15C19.5 -23 12.5 -29.5 3.4 -32.5Z",
+  ],
+  /** Light planes: either side of her parting, and down its length. */
   hairLight: [
-    "M-3 -43.5C-15 -42.5 -26.5 -35.5 -31 -22C-24 -30.5 -14 -36 -3 -37.5Z",
-    "M3 -43.5C15 -42.5 26.5 -35.5 31 -22C24 -30.5 14 -36 3 -37.5Z",
-    "M35 8C38.5 18 40 28 38.5 38C37 28 35 18 33 9Z",
+    "M1 -43.5C-12 -43 -24 -36.5 -29 -23C-22 -31 -11 -36.5 1 -38Z",
+    "M7 -43.5C17 -42.5 25.5 -36 29 -24C23.5 -31 16 -36 7 -37.5Z",
+    "M-34 14C-35.5 28 -35.5 42 -33.5 54C-32.5 42 -32 28 -31.5 15Z",
   ],
   brows: [
-    "M-20.5 -9C-17 -13.2 -11 -13.8 -6.5 -11.4L-6.8 -9.2C-11.5 -11 -16.5 -10.8 -20.5 -9Z",
-    "M20.5 -9C17 -13.2 11 -13.8 6.5 -11.4L6.8 -9.2C11.5 -11 16.5 -10.8 20.5 -9Z",
+    "M-19 -10.6C-15.5 -13.6 -10 -14 -5.5 -12.2L-5.7 -10.9C-10 -12.4 -15 -12.2 -19 -10.6Z",
+    "M19 -10.6C15.5 -13.6 10 -14 5.5 -12.2L5.7 -10.9C10 -12.4 15 -12.2 19 -10.6Z",
   ],
-  eyes: [
-    [-12, -1, 3.1, 3.2],
-    [12, -1, 3.1, 3.2],
-  ] as Oval[],
-  /** An upper-lid line over each eye, flicked at its outer corner. */
-  lashes: [
-    "M-8.6 -2.4C-10 -5 -14 -5.2 -15.6 -3L-17 -4.1",
-    "M8.6 -2.4C10 -5 14 -5.2 15.6 -3L17 -4.1",
+  /** Middle of each eye: its white, and the iris and pupil in it. */
+  eyes: [-11.5, 11.5],
+  eyeY: -2,
+  /** The edge of each upper lid, level from corner to corner. */
+  lids: [
+    "M-17.3 -2.8C-15.6 -7.4 -7.6 -7.6 -5.7 -2.8",
+    "M17.3 -2.8C15.6 -7.4 7.6 -7.6 5.7 -2.8",
   ],
-  nose: "M-2.2 12.5C-1 14.2 1.4 14.2 2.6 12.5",
-  blush: [
-    [-15.5, 12.5, 5.5, 3.2],
-    [15.5, 12.5, 5.5, 3.2],
-  ] as Oval[],
+  /** Down one side of her nose, and round under its tip. */
+  nose: "M2.6 4C2.9 7.5 3.2 10 3.3 11.8C3.4 13.8 1.8 14.8 0 14.8C-1.8 14.8 -3.1 14.1 -3.3 12.8",
+  blush: [-14.5, 14.5],
   /** Middle of her lips, and how far they run to each side. */
-  lip: [0, 21.5, 8, 8] as [cx: number, y: number, left: number, right: number],
-  ring: [-29, 15.5],
+  lip: [0, 23, 8.5, 8.5] as [
+    cx: number,
+    y: number,
+    left: number,
+    right: number,
+  ],
+  studs: [-27.5, 27.5],
 } as const;
 
 /** Collarbones, square on only, in the torso's own units. */

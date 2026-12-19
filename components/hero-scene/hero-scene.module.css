@@ -34,14 +34,17 @@
   --hero-pale: #f7f9fa;
   --hero-laptop: #71717a;
   --hero-laptop-base: #424242;
-  --hero-wife-skin: #fbd5b4;
-  --hero-wife-hair: #4a2b17;
-  --hero-wife-hair-deep: #38200f;
-  --hero-wife-hair-light: #6b4226;
-  --hero-wife-lip: #cf7468;
-  --hero-wife-lip-light: #e08e80;
-  --hero-wife-nose: #eeb08a;
+  --hero-wife-skin: #fcd9c5;
+  --hero-wife-hair: #6b4429;
+  --hero-wife-hair-deep: #54341d;
+  --hero-wife-hair-light: #89603d;
+  --hero-wife-lip: #c96f6d;
+  --hero-wife-lip-light: #dc8b86;
+  --hero-wife-nose: #e6a58e;
   --hero-wife-top: #27272a;
+  --hero-wife-iris: #7c9fba;
+  --hero-wife-pupil: #2a3340;
+  --hero-wife-stud: #f3ece2;
   --hero-wife-gold: #e2a93b;
   --hero-dino: #6aa84f;
   --hero-screen: #9fd4ff;
@@ -55,9 +58,9 @@
   --hero-wall: #0d1627;
   --hero-steam: white;
   --hero-screen-strength: 0.4;
-  --hero-wife-hair: #5e3a20;
-  --hero-wife-hair-deep: #472a15;
-  --hero-wife-hair-light: #7d5230;
+  --hero-wife-hair: #775031;
+  --hero-wife-hair-deep: #5f3d23;
+  --hero-wife-hair-light: #946a45;
   --hero-wife-top: #3f3f46;
 }
 
