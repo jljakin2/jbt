@@ -46,11 +46,6 @@ const UNITS_PER_CM = 3.7;
 const EYE_LEVEL = { y: 82, height: 120 };
 /** The head every boy's head is scaled from, crown of his hair to chin. */
 const HEAD = { top: -39, chin: 31 };
-/**
- * Jeff's own head is drawn about a third bigger than life. Theirs are
- * drawn a little bigger than their head counts give, so they sit with his.
- */
-const HEAD_DRAWN = 1.12;
 /** How long the pool noodle is past the fist that holds it. */
 const NOODLE = 118;
 
@@ -65,7 +60,7 @@ export function kidFigure(spec: KidSpec) {
   // A head hardly grows between two and seven and everything below it
   // does: the little one's head is as wide as his shoulders, and his arms
   // only just reach over it.
-  const head = ((spec.height * UNITS_PER_CM) / spec.heads) * HEAD_DRAWN;
+  const head = (spec.height * UNITS_PER_CM) / spec.heads;
   const headScale = head / (HEAD.chin - HEAD.top);
   const headTop = EYE_LEVEL.y + (EYE_LEVEL.height - spec.height) * UNITS_PER_CM;
   const neck = 3 + 3 * grown;
