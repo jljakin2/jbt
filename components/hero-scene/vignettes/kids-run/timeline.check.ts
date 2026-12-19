@@ -1,21 +1,22 @@
 // Samples the whole chase, both ways round, and fails if it is not the
 // scene it is meant to be: the little one chased across, an empty room for
-// a moment, then the big two chased back the other way; nobody popping or
-// jumping, and Jeff back at work when it is over. Run it with:
+// a moment, then the big two chased back the other way by the little one
+// in his costume; nobody popping or jumping, and Jeff back at work when it
+// is over. Run it with:
 //   npx esbuild components/hero-scene/vignettes/kids-run/timeline.check.ts --bundle --platform=node | node
 import { STAGE, type Side } from "../../geometry";
 import { DURATION, frameAt, GONE } from "./timeline";
 
 const FPS = 240;
 /** The most anything may change in one sample, as a rate per second. */
-const LIMITS = { x: 340, acting: 8, glance: 8 };
+const LIMITS = { x: 520, acting: 8, glance: 8 };
 /** How long the room stands empty between the passes. */
 const BEAT = [0.35, 0.7];
 /** The longest it may stand empty at any other time once the scene is on. */
 const EMPTY = 0.2;
 /** The least room between the little one and whoever is nearest him. */
 const APART = 55;
-const LENGTH = [6, 7.1];
+const LENGTH = [4.7, 5.3];
 
 const inFrame = (x: number) => x > 0 && x < STAGE.width;
 // The picture shows people some way past the frame itself.
@@ -33,6 +34,8 @@ const fail = (side: Side, t: number, what: string) =>
   let emptySince: number | null = null;
   let begun = false;
   const passes: number[] = [];
+  /** How many of them are seen dressed up on the way back. */
+  let costumes = 0;
 
   for (let i = 0; i <= Math.ceil(DURATION * FPS); i++) {
     const t = Math.min(i / FPS, DURATION);
@@ -58,6 +61,8 @@ const fail = (side: Side, t: number, what: string) =>
 
     if (seen.length) {
       const way = seen[0].pose.direction;
+      const dressed = seen.filter(({ pose }) => pose.dressed);
+      if (way === -out) costumes = Math.max(costumes, dressed.length);
       if (seen.some(({ pose }) => pose.direction !== way)) {
         fail(enter, t, "they are running both ways at once");
       }
@@ -85,6 +90,13 @@ const fail = (side: Side, t: number, what: string) =>
     if (before) {
       frame.kids.forEach(({ spec, pose }, k) => {
         const was = before!.kids[k].pose;
+        // He changes where nobody can see him, and only for the way back.
+        if (pose.dressed !== was.dressed && inSight(pose.x)) {
+          fail(enter, t, `${spec.id} changes in sight`);
+        }
+        if (pose.dressed && pose.direction === out) {
+          fail(enter, t, `${spec.id} is dressed up on the way out`);
+        }
         // Between the passes he is taken round to the other side, off stage.
         const parked = !inFrame(pose.x) && !inFrame(was.x);
         const rates = {
@@ -94,6 +106,7 @@ const fail = (side: Side, t: number, what: string) =>
               Math.abs(pose.back - was.back),
               Math.abs(pose.reach - was.reach),
               Math.abs(pose.laugh - was.laugh),
+              Math.abs(pose.scare - was.scare),
             ) * FPS,
         };
         (Object.keys(rates) as (keyof typeof rates)[]).forEach((part) => {
@@ -123,6 +136,7 @@ const fail = (side: Side, t: number, what: string) =>
   if (passes.length !== 2 || passes[0] !== out || passes[1] !== -out) {
     fail(enter, 0, `the passes run ${passes.join(", ")}`);
   }
+  if (costumes !== 1) fail(enter, 0, `${costumes} come back dressed up`);
   const beat = lulls.filter(({ from, until }) => until - from > EMPTY);
   lulls.forEach(({ from, until }) => {
     const long = until - from;

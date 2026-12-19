@@ -6,7 +6,7 @@ import {
   collectKid,
   kidAttributes,
   poseKid,
-  type KidParts,
+  type KidRig,
 } from "../../actors/kid-rig";
 import type { Side } from "../../geometry";
 import { Slot, useStage } from "../../stage";
@@ -26,7 +26,7 @@ export function KidsRun({ onEnd }: { onEnd: () => void }) {
   const toward = enter === "left" ? 1 : -1;
 
   const cast = useRef<SVGGElement>(null);
-  const rigs = useRef<KidParts[]>();
+  const rigs = useRef<KidRig[]>();
 
   useTimeline(
     DURATION,
