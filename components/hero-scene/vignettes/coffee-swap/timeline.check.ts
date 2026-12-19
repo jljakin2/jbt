@@ -30,14 +30,14 @@ const CUP_REACH = MUG.cx - MUG.handle.x + 20;
 /** Her arm is at the frame's edge until it is this far inside it. */
 const CROSSING = 30;
 /** Jeff notices her: his eyes start for her and are on her, in seconds. */
-const NOTICE: [number, number] = [0.1, 0.3];
+const NOTICE: [number, number] = [0.15, 0.4];
 /** She stands at the desk, arm at work or at rest. */
 const STANDS: [number, number][] = [
-  [0.5, 1.07],
-  [2.36, 3.4],
+  [1.4, 2.44],
+  [5.55, 7.61],
 ];
 /** The two of them look at each other. */
-const LOOK: [number, number] = [3.06, 3.32];
+const LOOK: [number, number] = [6.51, 7.43];
 
 const worst = {
   reachError: 0,
@@ -173,11 +173,12 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
       const { gaze, tilt } = pose.jeff;
       if (t < NOTICE[0] && (gaze.x || gaze.y || tilt))
         failures.push(`${at}: Jeff moves before he notices her`);
-      if (within(t, [NOTICE[1], 0.7]) && (gaze.x > -5.9 || tilt > -2.9))
+      if (within(t, [NOTICE[1], 1.75]) && (gaze.x > -5.9 || tilt > -2.9))
         failures.push(`${at}: Jeff has not noticed her`);
       // Jeff's arms are never asked for anything, and he types again after.
       if (
-        pose.jeff.typing !== (t < 0.1 || within(t, [1.36, 1.999]) || t >= 4.08)
+        pose.jeff.typing !==
+        (t < NOTICE[0] || within(t, [3.41, 4.4299]) || t >= 8.86)
       )
         failures.push(`${at}: typing out of turn`);
 
@@ -254,18 +255,18 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
     "top of her hair below the top of the frame (units)",
     (v) => v >= 0,
   ],
-  ["turnFrames", "shortest turn of her head or body (frames)", (v) => v >= 13],
-  ["turnStep", "most turn in one frame (of a quarter turn)", (v) => v <= 0.1],
+  ["turnFrames", "shortest turn of her head or body (frames)", (v) => v >= 20],
+  ["turnStep", "most turn in one frame (of a quarter turn)", (v) => v <= 0.06],
   [
     "swapLid",
     "eyes shut as her head's drawing changes (1 is shut)",
     (v) => v >= 0.7,
   ],
-  ["upperStep", "upper arm, most in one frame (deg)", (v) => v <= 12],
-  ["foreStep", "forearm, most in one frame (deg)", (v) => v <= 16],
-  ["farStep", "other arm, most in one frame (deg)", (v) => v <= 6],
-  ["fistStep", "fist travel in one frame (units)", (v) => v <= 16],
-  ["elbowStep", "elbow travel in one frame (units)", (v) => v <= 14],
+  ["upperStep", "upper arm, most in one frame (deg)", (v) => v <= 6],
+  ["foreStep", "forearm, most in one frame (deg)", (v) => v <= 10],
+  ["farStep", "other arm, most in one frame (deg)", (v) => v <= 3],
+  ["fistStep", "fist travel in one frame (units)", (v) => v <= 9],
+  ["elbowStep", "elbow travel in one frame (units)", (v) => v <= 6],
   [
     "outermost",
     "her outermost point inside the frame's edge while she stands (units)",
@@ -276,10 +277,10 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
     "her head or body further in than her arm and cup at the frame's edge (units)",
     (v) => v >= 4,
   ],
-  ["bare", "desk bare with nobody in sight (s)", (v) => v >= 0.25 && v <= 0.5],
-  ["look", "the two of them looking at each other (s)", (v) => v >= 0.3],
+  ["bare", "desk bare with nobody in sight (s)", (v) => v >= 0.4 && v <= 0.8],
+  ["look", "the two of them looking at each other (s)", (v) => v >= 0.9],
 ];
-if (DURATION > 4.3) failures.push(`the swap takes ${DURATION}s`);
+if (DURATION < 8 || DURATION > 9) failures.push(`the swap takes ${DURATION}s`);
 
 limits.forEach(([key, label, ok]) => {
   const pass = ok(worst[key]);

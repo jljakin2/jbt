@@ -57,8 +57,9 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
         if (frame && arm.current) steamInTime(frame, arm.current);
       }
 
-      // He does not blink while she is here: he is looking at her.
-      if (frame) eyesOpen.current ||= holdBlinks(frame);
+      // His blinks are put off while she is out for the fresh cup, so that
+      // his eyes are open when the two of them look at each other.
+      if (frame && t >= CUES.refill) eyesOpen.current ||= holdBlinks(frame);
 
       const { jeff, ...pose } = poseAt(t, side);
       poseRig(rig.current, pose);

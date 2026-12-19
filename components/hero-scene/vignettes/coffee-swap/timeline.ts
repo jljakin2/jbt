@@ -7,50 +7,51 @@ import {
 } from "../../actors/wife-rig";
 import { MIRROR_X, MUG, type Side } from "../../geometry";
 
-// The coffee swap as a function of time, at the pace of someone saying "I'm
-// married". She walks on at the mug's side, takes the finished cup by its
-// handle and is gone with it; the desk is bare for a breath; she is back the
-// same way with a fresh one, sets it down, and the two of them look at each
-// other before she goes. Everything is blocked once, for the left of the
-// desk, and mirrored for the right. The cup's handle is on the outside, which
-// is the side she comes from, so her hand reaches it without crossing the cup.
+// The coffee swap as a function of time, at the pace of someone in no hurry
+// in her own house. She walks on at the mug's side, takes the finished cup
+// by its handle and is gone with it; the desk is bare for a breath; she is
+// back the same way with a fresh one, sets it down, and the two of them look
+// at each other before she goes. Everything is blocked once, for the left
+// of the desk, and mirrored for the right. The cup's handle is on the
+// outside, which is the side she comes from, so her hand reaches it without
+// crossing the cup.
 //
 // Her head and her body turn separately, the head first, and each turn is
 // spread evenly over long enough to be seen as one. Her head has a drawing
 // for each view, which change over under a blink. Nothing of her changes
 // depth, and her elbow bends the same way throughout.
 
-export const DURATION = 4.2;
+export const DURATION = 9;
 
 /**
  * Moments the mug changes: into her hand, for the fresh one while she is out
  * of sight, and onto the desk.
  */
 export const CUES = {
-  pickUp: 0.8,
-  refill: 1.73,
-  setDown: 2.76,
+  pickUp: 1.85,
+  refill: 3.98,
+  setDown: 5.9,
 } as const;
 
 /** When she is out of the picture: before, between her visits, and after. */
 export const OFFSTAGE = [
   [0, 0],
-  [1.58, 1.88],
-  [3.95, DURATION],
+  [3.8, 4.15],
+  [8.95, DURATION],
 ] as const;
 
 // Where she stands at the desk: behind the cup, with her outer arm well
 // inside the picture and the cup's handle in front of her outer hand.
-export const STAND = { x: 82, y: 133 };
+export const STAND = { x: 83.5, y: 133 };
 /** Where her hips are when all of her is out of the picture. */
 const OFF = -70;
 /** From the base of her neck down to her hips, which is where she bends. */
 const HIP = 152;
 /** Steps she takes each way, the last of them landing her at the desk. */
-const STEPS = 1.5;
+const STEPS = 2.5;
 /** How long her walk takes to slow to a stop, and to get going. */
-const SLOWING = 0.2;
-const GATHERING = 0.15;
+const SLOWING = 0.5;
+const GATHERING = 0.4;
 /** How far her body rises between one footfall and the next. */
 const BOB = 9;
 /** How far she leans into her walk, in degrees. */
@@ -78,7 +79,7 @@ const SHOULDER_DROP = 5;
 /** Square to the desk she is still turned a little toward the cup. */
 const AT_DESK = 0.12;
 /** How far the steam of a carried cup trails at a walk, in degrees. */
-const STEAM_TRAIL = 14;
+const STEAM_TRAIL = 8;
 
 type Ease = (u: number) => number;
 const linear: Ease = (u) => u;
@@ -155,8 +156,8 @@ type Walk = {
 
 /** She walks on, stands at the desk and walks off, twice. */
 const VISITS = [
-  { on: 0, at: 0.5, leave: 1.1, off: 1.58 },
-  { on: 1.88, at: 2.36, leave: 3.45, off: 3.95 },
+  { on: 0, at: 1.4, leave: 2.5, off: 3.8 },
+  { on: 4.15, at: 5.55, leave: 7.7, off: 8.95 },
 ] as const;
 
 // Her feet keep time, so her steps shorten as she slows. A whole number of
@@ -168,7 +169,9 @@ function walk(t: number): Walk {
   if (t < visit.at) {
     const length = visit.at - visit.on;
     const { gone, stride } = arriving(t - visit.on, length, SLOWING);
-    const step = Math.ceil(STEPS) - (STEPS * (visit.at - t)) / length;
+    // Counted back from an even footfall, which has her working hand behind
+    // her on the last step in, clear of the cup.
+    const step = 2 * Math.ceil(STEPS / 2) - (STEPS * (visit.at - t)) / length;
     return {
       x: OFF + far * gone,
       rise: BOB * (0.4 + 0.6 * stride) * Math.sin(Math.PI * step) ** 2,
@@ -214,32 +217,32 @@ const LOOKING = 0.4;
 // Which way her head faces, and then her body, four frames behind it. Each
 // turn is even from end to end: it is the lean and the tilt that ease.
 const HEAD_TURN: Key[] = [
-  [0.36, 1],
-  [0.58, AT_DESK, linear],
-  [1.0, AT_DESK],
-  [1.22, -1, linear],
+  [0.95, 1],
+  [1.42, AT_DESK, linear],
+  [2.35, AT_DESK],
+  [2.8, -1, linear],
   [CUES.refill - 0.01, -1],
   [CUES.refill, 1, linear],
-  [2.22, 1],
-  [2.44, AT_DESK, linear],
-  [2.82, AT_DESK],
-  [3.04, LOOKING, linear],
-  [3.33, LOOKING],
-  [3.59, -1, linear],
+  [5.12, 1],
+  [5.63, AT_DESK, linear],
+  [5.96, AT_DESK],
+  [6.45, LOOKING, linear],
+  [7.47, LOOKING],
+  [8, -1, linear],
 ];
 const BODY_TURN: Key[] = [
-  [0.43, 1],
-  [0.65, AT_DESK, linear],
-  [1.07, AT_DESK],
-  [1.29, -1, linear],
+  [1.21, 1],
+  [1.59, AT_DESK, linear],
+  [2.44, AT_DESK],
+  [2.92, -1, linear],
   [CUES.refill - 0.01, -1],
   [CUES.refill, 1, linear],
-  [2.29, 1],
-  [2.51, AT_DESK, linear],
-  [2.86, AT_DESK],
-  [3.08, 0.3, linear],
-  [3.4, 0.3],
-  [3.64, -1, linear],
+  [5.34, 1],
+  [5.75, AT_DESK, linear],
+  [6.01, AT_DESK],
+  [6.52, 0.3, linear],
+  [7.61, 0.3],
+  [8.1, -1, linear],
 ];
 
 // She blinks as her head's drawing changes: two frames to shut, one shut,
@@ -284,7 +287,9 @@ export type JeffReacts = {
 const HER = { x: -8.5, y: -1.2 };
 const CUP = { x: -5.5, y: 2.4 };
 /** He notices her as she comes in: when his eyes start for her. */
-const NOTICES = 0.1;
+const NOTICES = 0.15;
+/** He types while she is away for the fresh cup, and again as she goes. */
+const TYPES = [3.41, 4.43, 8.86];
 
 function jeffAt(t: number): JeffReacts {
   const gaze = (her: number, cup: number) =>
@@ -292,25 +297,26 @@ function jeffAt(t: number): JeffReacts {
       [
         [NOTICES, 0],
         [NOTICES + 0.14, her, out],
-        [0.72, her],
+        [1.8, her],
         // His eyes follow her hand to the cup, and come back up to her.
-        [0.82, cup, out],
-        [0.86, cup],
-        [0.96, her, out],
-        [1.3, her],
-        [1.4, 0, out],
-        // Sooner the second time.
-        [2.0, 0],
-        [2.1, her, out],
-        [2.45, her],
-        [2.55, cup, out],
-        [2.86, cup],
-        [2.98, her, out],
+        [1.92, cup, out],
+        [2.05, cup],
+        [2.17, her, out],
+        // He watches her until she has turned to go.
+        [3.09, her],
+        [3.24, 0, out],
+        // She is a step into the room before he looks up again.
+        [4.43, 0],
+        [4.57, her, out],
+        [5.65, her],
+        [5.77, cup, out],
+        [6.01, cup],
+        [6.13, her, out],
         // He watches her go, then the cup, then the screen.
-        [3.8, her],
-        [3.9, cup, out],
-        [4.02, cup],
-        [4.14, 0, out],
+        [8.4, her],
+        [8.52, cup, out],
+        [8.72, cup],
+        [8.84, 0, out],
       ],
       t,
     );
@@ -319,17 +325,17 @@ function jeffAt(t: number): JeffReacts {
       [
         // His head comes round after his eyes.
         [NOTICES + 0.02, 0],
-        [NOTICES + 0.2, first],
-        [1.3, first],
-        [1.5, 0],
-        [2.0, 0],
-        [2.2, first],
-        [2.85, first],
-        [3.05, look],
-        [3.8, look],
-        [4.0, 0.3 * look],
-        [4.04, 0.3 * look],
-        [4.18, 0],
+        [NOTICES + 0.3, first],
+        [3.09, first],
+        [3.61, 0],
+        [4.43, 0],
+        [4.88, first],
+        [6.01, first],
+        [6.41, look],
+        [8.4, look],
+        [8.72, 0.3 * look],
+        [8.76, 0.3 * look],
+        [8.97, 0],
       ],
       t,
     );
@@ -337,7 +343,7 @@ function jeffAt(t: number): JeffReacts {
     gaze: { x: gaze(HER.x, CUP.x), y: gaze(HER.y, CUP.y) },
     tilt: head(-3, -6),
     lift: head(1.5, 2.5),
-    typing: t < NOTICES || (t >= 1.36 && t < 2.0) || t >= 4.08,
+    typing: t < NOTICES || (t >= TYPES[0] && t < TYPES[1]) || t >= TYPES[2],
   };
 }
 
@@ -353,33 +359,33 @@ export function poseAt(t: number, side: Side): Pose {
   // second time she straightens up for him before she goes.
   const lean = track(
     [
-      [0.3, INTO],
-      [0.55, 2.5],
-      [0.8, 2.5],
-      [1.05, 0.5, out],
-      [1.27, -INTO],
+      [0.85, INTO],
+      [1.41, 2.5],
+      [1.85, 2.5],
+      [2.4, 0.5, out],
+      [2.89, -INTO],
       [CUES.refill - 0.01, -INTO],
       [CUES.refill, INTO, linear],
-      [2.2, INTO],
-      [2.46, 2.5],
-      [2.8, 2.5],
-      [3.0, 0],
-      [3.38, 0],
-      [3.62, -INTO],
+      [5.05, INTO],
+      [5.66, 2.5],
+      [5.94, 2.5],
+      [6.33, 0],
+      [7.57, 0],
+      [8.06, -INTO],
     ],
     t,
   );
   // 0 to 1: bent over the desk, with her working shoulder dropped.
   const bow = track(
     [
-      [0.42, 0],
-      [0.72, 1, out],
-      [0.8, 1],
-      [1.05, 0, out],
-      [2.32, 0],
-      [2.76, 1, out],
-      [2.8, 1],
-      [3.0, 0, soft],
+      [1.19, 0],
+      [1.75, 1, out],
+      [1.85, 1],
+      [2.4, 0, out],
+      [5.2, 0],
+      [5.9, 1, out],
+      [5.94, 1],
+      [6.33, 0, soft],
     ],
     t,
   );
@@ -388,12 +394,12 @@ export function poseAt(t: number, side: Side): Pose {
   // down a little ahead of in toward Jeff, which keeps her elbow by her side.
   const leave = track(
     [
-      [0.95, 0],
-      [1.22, 1],
+      [2.18, 0],
+      [2.8, 1],
       [CUES.refill - 0.01, 1],
       [CUES.refill, 0, linear],
-      [2.84, 0],
-      [3.04, 1],
+      [5.98, 0],
+      [6.45, 1],
     ],
     t,
   );
@@ -401,12 +407,12 @@ export function poseAt(t: number, side: Side): Pose {
     x:
       track(
         [
-          [0.42, 0],
-          [0.72, 1, out],
+          [1.19, 0],
+          [1.75, 1, out],
           [CUES.refill - 0.01, 1],
           [CUES.refill, 0, linear],
-          [2.34, 0],
-          [2.76, 1, out],
+          [5.25, 0],
+          [CUES.setDown, 1, out],
         ],
         t,
       ) *
@@ -414,12 +420,12 @@ export function poseAt(t: number, side: Side): Pose {
     y:
       track(
         [
-          [0.42, 0],
-          [0.72, 1, out],
+          [1.19, 0],
+          [1.75, 1, out],
           [CUES.refill - 0.01, 1],
           [CUES.refill, 0, linear],
-          [2.32, 0],
-          [2.76, 1, out],
+          [5.2, 0],
+          [CUES.setDown, 1, out],
         ],
         t,
       ) *
@@ -432,25 +438,25 @@ export function poseAt(t: number, side: Side): Pose {
   const atDesk = {
     x: track(
       [
-        [0.46, -10],
-        [0.7, 0, out],
-        [2.85, 0],
-        [2.98, -7, out],
+        [1.29, -10],
+        [1.7, 0, out],
+        [6, 0],
+        [6.26, -7, out],
       ],
       t,
     ),
     y: track(
       [
-        [0.48, -16],
-        [0.72, 0, out],
-        [0.8, 0],
-        [1.05, -13, out],
+        [1.35, -16],
+        [1.75, 0, out],
+        [1.85, 0],
+        [2.4, -13, out],
         [CUES.refill - 0.01, -13],
         [CUES.refill, 0, linear],
         [CUES.setDown, 0],
-        [2.79, 3, out],
-        [2.83, 0],
-        [2.95, -3, out],
+        [5.93, 3, out],
+        [5.97, 0],
+        [6.17, -3, out],
       ],
       t,
     ),
@@ -474,7 +480,7 @@ export function poseAt(t: number, side: Side): Pose {
               track(
                 [
                   [VISITS[1].on + 0.08, 1],
-                  [2.3, 0],
+                  [5.36, 0],
                 ],
                 t,
               ),
@@ -482,10 +488,10 @@ export function poseAt(t: number, side: Side): Pose {
         };
   const carrying = track(
     [
-      [0.92, 0],
-      [1.2, 1],
-      [2.7, 1],
-      [2.84, 0],
+      [2.11, 0],
+      [2.75, 1],
+      [5.86, 1],
+      [5.98, 0],
     ],
     t,
   );
@@ -519,18 +525,18 @@ export function poseAt(t: number, side: Side): Pose {
     head: {
       x: track(
         [
-          [0.36, 2],
-          [0.58, 3],
-          [0.85, 3],
-          [1.22, -2],
+          [0.95, 2],
+          [1.42, 3],
+          [1.95, 3],
+          [2.8, -2],
           [CUES.refill - 0.01, -2],
           [CUES.refill, 2, linear],
-          [2.22, 2],
-          [2.44, 3],
-          [2.84, 3],
-          [3.02, 6],
-          [3.33, 6],
-          [3.59, -2],
+          [5.12, 2],
+          [5.63, 3],
+          [5.98, 3],
+          [6.39, 6],
+          [7.47, 6],
+          [8, -2],
         ],
         t,
       ),
@@ -539,34 +545,34 @@ export function poseAt(t: number, side: Side): Pose {
         0.3 * BOW * bow +
         track(
           [
-            [0.36, -58],
-            [0.6, -55],
-            [0.82, -55],
-            [1.0, -58],
-            [2.22, -58],
-            [2.46, -55],
-            [2.82, -55],
-            [3.02, -59],
-            [3.35, -59],
-            [3.57, -58],
+            [0.95, -58],
+            [1.47, -55],
+            [1.89, -55],
+            [2.35, -58],
+            [5.12, -58],
+            [5.66, -55],
+            [5.96, -55],
+            [6.39, -59],
+            [7.51, -59],
+            [7.96, -58],
           ],
           t,
         ),
       tilt: track(
         [
-          [0.36, 1.5],
-          [0.58, 3],
-          [0.85, 3],
-          [1.22, -1.5],
+          [0.95, 1.5],
+          [1.42, 3],
+          [1.95, 3],
+          [2.8, -1.5],
           [CUES.refill - 0.01, -1.5],
           [CUES.refill, 1.5, linear],
-          [2.22, 1.5],
-          [2.44, 3],
-          [2.84, 3],
+          [5.12, 1.5],
+          [5.63, 3],
+          [5.98, 3],
           // Her head goes over toward him.
-          [3.04, 7],
-          [3.33, 7],
-          [3.59, -1.5],
+          [6.45, 7],
+          [7.47, 7],
+          [8, -1.5],
         ],
         t,
       ),
@@ -577,33 +583,33 @@ export function poseAt(t: number, side: Side): Pose {
     look: {
       x: track(
         [
-          [0.3, 2],
-          [0.4, -1, out],
-          [0.85, -1],
-          [0.94, 3.5, out],
-          [1.12, 3.5],
-          [1.22, 0, out],
+          [0.95, 2],
+          [1.09, -1, out],
+          [2.03, -1],
+          [2.15, 3.5, out],
+          [2.62, 3.5],
+          [2.74, 0, out],
           [CUES.refill - 0.01, 0],
           [CUES.refill, 2, linear],
-          [2.18, 2],
-          [2.28, -1, out],
-          [2.86, -1],
-          [2.95, 1, out],
-          [3.42, 1],
-          [3.52, 0, out],
+          [5.14, 2],
+          [5.29, -1, out],
+          [6.05, -1],
+          [6.17, 1, out],
+          [7.65, 1],
+          [7.77, 0, out],
         ],
         t,
       ),
       y: track(
         [
-          [0.3, 0.5],
-          [0.4, 3, out],
-          [0.85, 3],
-          [0.94, 0, out],
-          [2.18, 0],
-          [2.28, 3, out],
-          [2.86, 3],
-          [2.95, 0, out],
+          [0.95, 0.5],
+          [1.09, 3, out],
+          [2.03, 3],
+          [2.15, 0, out],
+          [5.14, 0],
+          [5.29, 3, out],
+          [6.05, 3],
+          [6.17, 0, out],
         ],
         t,
       ),
@@ -611,14 +617,14 @@ export function poseAt(t: number, side: Side): Pose {
     lid: lid(t),
     smile: track(
       [
-        [0.86, AT_EASE],
-        [0.98, 0.6, out],
-        [1.08, 0.6],
-        [1.28, AT_EASE],
-        [2.95, AT_EASE],
-        [3.1, 1, out],
-        [3.35, 1],
-        [3.6, AT_EASE],
+        [1.97, AT_EASE],
+        [2.28, 0.6, out],
+        [2.46, 0.6],
+        [2.9, AT_EASE],
+        [6.17, AT_EASE],
+        [6.55, 1, out],
+        [7.51, 1],
+        [8.02, AT_EASE],
       ],
       t,
     ),
@@ -631,14 +637,14 @@ export function poseAt(t: number, side: Side): Pose {
     // letting go each take five frames.
     grip: track(
       [
-        [0.3, 0.5],
-        [0.5, 0.1],
-        [0.72, 0.1],
+        [0.85, 0.5],
+        [1.4, 0.1],
+        [1.75, 0.1],
         [CUES.pickUp, 1, linear],
         [CUES.setDown, 1],
-        [2.84, 0.1, linear],
-        [2.9, 0.1],
-        [3.1, 0.5],
+        [5.98, 0.1, linear],
+        [6.08, 0.1],
+        [6.55, 0.5],
       ],
       t,
     ),
