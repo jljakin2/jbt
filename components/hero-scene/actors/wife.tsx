@@ -1,6 +1,7 @@
 import { MugArt } from "../mug";
 import { ARM, FIST, type RigAttributes } from "./wife-rig";
-import { COLLAR, SQUARE, TURNED, type HeadArt } from "./wife-shapes";
+import { STAGE } from "../geometry";
+import { COLLAR, HEAD } from "./wife-shapes";
 
 // She is drawn around the base of her neck and stands behind the desk, so the
 // body goes in backstage and the reaching arm, with whatever it holds, goes
@@ -8,11 +9,11 @@ import { COLLAR, SQUARE, TURNED, type HeadArt } from "./wife-shapes";
 // the parts are first drawn in. The side drawn at -x is the outside of the
 // desk: her ear is tucked there and that arm does the work.
 //
-// Her drawing is in wife-shapes. Her head is there twice, square on for the
-// desk and three-quarters on for walking, and the rig shows one or the
-// other; her neck, shoulders and top are redrawn from the one view to the
-// other as she turns. Her other arm is always behind her, so no part of her
-// changes depth.
+// Her drawing is in wife-shapes. Her head is one drawing whose features
+// slide as she turns it; her neck, shoulders and top are redrawn from
+// square on to three-quarters on as she turns. Her other arm is always
+// behind her. The arm she works with hangs behind the desk and is in front
+// of it only while it is over the cup.
 
 type PartProps = { at: RigAttributes };
 
@@ -64,9 +65,14 @@ function WorkingArm({ at }: PartProps) {
   return (
     <g data-rig="upper" transform={t.upper}>
       <g data-rig="fore" transform={t.fore}>
-        <path d={`M-7.5 0H7.5L6.5 ${ARM.fore}H-6.5Z`} fill={SKIN} />
+        <path
+          data-rig="foreBone"
+          transform={t.foreBone}
+          d={`M-7.5 0H7.5L6.5 ${ARM.fore}H-6.5Z`}
+          fill={SKIN}
+        />
         {/* The hand: a fist seen side-on, its middle FIST past the wrist. */}
-        <g transform={`translate(0 ${ARM.fore})`}>
+        <g data-rig="hand" transform={t.hand}>
           <path d={`M-7 0L-11 ${FIST}H11L7 0Z`} fill={SKIN} />
           <circle r="7" fill={SKIN} />
           <g data-rig="fingers" transform={t.fingers}>
@@ -96,7 +102,12 @@ function WorkingArm({ at }: PartProps) {
         </g>
         <circle r="7.5" fill={SKIN} />
       </g>
-      <path d={`M-8.5 0H8.5L7.5 ${ARM.upper}H-7.5Z`} fill={SKIN} />
+      <path
+        data-rig="upperBone"
+        transform={t.upperBone}
+        d={`M-8.5 0H8.5L7.5 ${ARM.upper}H-7.5Z`}
+        fill={SKIN}
+      />
       <circle r="8.5" fill={SKIN} />
     </g>
   );
@@ -108,21 +119,12 @@ export function WifeBody({ at }: PartProps) {
   return (
     <g data-rig="body" transform={t.body}>
       <FarArm at={at} />
-      <g data-rig="hairBack" transform={t.hairBack}>
-        <path
-          data-rig="hairBackSquare"
-          d={SQUARE.hairBack}
-          fill={HAIR_DEEP}
-          display={at.display.hairBackSquare}
-        />
-        <g
-          data-rig="hairBackTurned"
-          transform={t.hairBackTurned}
-          display={at.display.hairBackTurned}
-        >
-          <path d={TURNED.hairBack} fill={HAIR_DEEP} />
-        </g>
-      </g>
+      <path
+        data-rig="hairBack"
+        transform={t.hairBack}
+        d={HEAD.hairBack}
+        fill={HAIR_DEEP}
+      />
       <g data-rig="neck" transform={t.neck}>
         <path data-rig="throat" d={d.throat} fill={SKIN} />
         <g style={{ mixBlendMode: "multiply" }} opacity="0.5">
@@ -136,8 +138,6 @@ export function WifeBody({ at }: PartProps) {
       <g data-rig="torso" transform={t.torso}>
         <path data-rig="shoulders" d={d.shoulders} fill={SKIN} />
         <g
-          data-rig="collar"
-          display={at.display.collar}
           style={{ mixBlendMode: "multiply" }}
           opacity="0.55"
           stroke="var(--hero-skin-shade)"
@@ -151,98 +151,71 @@ export function WifeBody({ at }: PartProps) {
         <path data-rig="top" d={d.top} fill="var(--hero-wife-top)" />
       </g>
       <g data-rig="head" transform={t.head}>
-        <g data-rig="headSquare" display={at.display.headSquare}>
-          <Head art={SQUARE} view="Square" at={at} />
-        </g>
-        <g
-          data-rig="headTurned"
-          transform={t.headTurned}
-          display={at.display.headTurned}
-        >
-          <Head art={TURNED} view="Turned" at={at} />
-        </g>
+        <Head at={at} />
       </g>
     </g>
   );
 }
 
-// One drawing of her head. Only her features move inside it: they slide
-// with her gaze, her lids close on a blink, and her lips are redrawn as she
+// Only her features move inside her head: they slide with her gaze and as
+// she turns it, her lids close on a blink, and her lips are redrawn as she
 // smiles.
-function Head({
-  art,
-  view,
-  at,
-}: PartProps & { art: HeadArt; view: "Square" | "Turned" }) {
+function Head({ at }: PartProps) {
   const t = at.transform;
-  const d = at.d;
   return (
     <>
-      <path d={art.face} fill={SKIN} />
-      <path d={art.ear} fill={SKIN} />
+      <path d={HEAD.face} fill={SKIN} />
+      <path d={HEAD.ear} fill={SKIN} />
       <g style={{ mixBlendMode: "multiply" }} fill="var(--hero-skin-shade)">
-        <path d={art.earShade} opacity="0.5" />
-        <g
-          data-rig={`cheeks${view}`}
-          transform={view === "Square" ? t.cheeksSquare : undefined}
-        >
-          {art.blush.map(([cx, cy, rx, ry]) => (
-            <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} opacity="0.34" />
+        <path d={HEAD.earShade} opacity="0.5" />
+        <g data-rig="cheeks" transform={t.cheeks}>
+          {HEAD.blush.map(([cx, cy, rx, ry]) => (
+            <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} opacity="0.3" />
           ))}
         </g>
       </g>
-      {art.hair.map((shape) => (
-        <path key={shape} d={shape} fill={HAIR} />
-      ))}
-      {art.sweep && (
-        <path
-          data-rig="sweep"
-          d={art.sweep}
-          fill={HAIR}
-          display={at.display.sweep}
-        />
-      )}
-      {art.hairLight.map((plane) => (
-        <path key={plane} d={plane} fill="var(--hero-wife-hair-light)" />
-      ))}
-      <g data-rig={`features${view}`} transform={t[`features${view}`]}>
-        {art.brows.map((brow) => (
+      <g data-rig="features" transform={t.features}>
+        {HEAD.brows.map((brow) => (
           <path key={brow} d={brow} fill={HAIR_DEEP} />
         ))}
-        <g data-rig={`eyes${view}`} transform={t[`eyes${view}`]}>
-          <g fill="var(--hero-eye)">
-            {art.eyes.map(([cx, cy, rx, ry]) => (
+        <g data-rig="eyes" transform={t.eyes}>
+          <g fill="var(--hero-wife-hair-deep)">
+            {HEAD.eyes.map(([cx, cy, rx, ry]) => (
               <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} />
             ))}
           </g>
           <g stroke={HAIR_DEEP} strokeWidth="1.3" strokeLinecap="round">
-            {art.lashes.map((lash) => (
+            {HEAD.lashes.map((lash) => (
               <path key={lash} d={lash} />
             ))}
           </g>
         </g>
         <path
-          d={art.nose}
+          d={HEAD.nose}
           stroke="var(--hero-wife-nose)"
           strokeWidth="1.3"
           strokeLinecap="round"
         />
         <path
-          data-rig={`lipUpper${view}`}
-          d={d[`lipUpper${view}`]}
+          data-rig="lipUpper"
+          d={at.d.lipUpper}
           fill="var(--hero-wife-lip)"
         />
         <path
-          data-rig={`lipLower${view}`}
-          d={d[`lipLower${view}`]}
+          data-rig="lipLower"
+          d={at.d.lipLower}
           fill="var(--hero-wife-lip-light)"
         />
       </g>
+      {HEAD.hair.map((shape) => (
+        <path key={shape} d={shape} fill={HAIR} />
+      ))}
+      {HEAD.hairLight.map((plane) => (
+        <path key={plane} d={plane} fill="var(--hero-wife-hair-light)" />
+      ))}
       <circle
-        data-rig={`ring${view}`}
-        display={view === "Turned" ? at.display.ringTurned : undefined}
-        cx={art.ring[0]}
-        cy={art.ring[1]}
+        cx={HEAD.ring[0]}
+        cy={HEAD.ring[1]}
         r="4.6"
         stroke="var(--hero-wife-gold)"
         strokeWidth="1.7"
@@ -259,7 +232,10 @@ type ArmProps = PartProps & {
   };
 };
 
-// Her working arm is in front of the desk, with the cup.
+const BEHIND_DESK_ID = "hero-wife-arm-behind-desk";
+
+// Her working arm is in the layer in front of the desk, with the cup. Until
+// her hand is on the cup it is cut off at the desk's top, as her body is.
 export function WifeArm({ at, mug }: ArmProps) {
   const t = at.transform;
   return (
@@ -272,8 +248,18 @@ export function WifeArm({ at, mug }: ArmProps) {
           <MugArt design={mug.fresh} state="full" steam={t.steam} />
         </g>
       </g>
-      <g data-rig="armRoot" transform={t.armRoot}>
-        <WorkingArm at={at} />
+      <clipPath id={BEHIND_DESK_ID}>
+        <rect
+          x={-STAGE.width}
+          y={-STAGE.height}
+          width={3 * STAGE.width}
+          height={STAGE.height + STAGE.deskTop + 1}
+        />
+      </clipPath>
+      <g data-rig="armDepth" clipPath={at.clipPath.armDepth}>
+        <g data-rig="armRoot" transform={t.armRoot}>
+          <WorkingArm at={at} />
+        </g>
       </g>
     </>
   );

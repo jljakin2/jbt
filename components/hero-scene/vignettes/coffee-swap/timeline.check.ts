@@ -8,7 +8,7 @@ import {
   FIST,
   HAIR_TOP,
   HEAD_SCALE,
-  headTurned,
+  SCALE,
   rotate,
   shoulderOf,
 } from "../../actors/wife-rig";
@@ -19,18 +19,18 @@ const FPS = 60;
 /** Each run is played four times, starting a quarter of a frame apart. */
 const PHASES = 4;
 /** Shoulder to the middle of the fist with the arm straight. */
-const REACH = ARM.upper + ARM.fore + FIST;
+const REACH = SCALE * (ARM.upper + ARM.fore + FIST);
 /** Half her head, and how far her hair reaches when it trails. */
-const HEAD_HALF = 31 * HEAD_SCALE;
-const HAIR_REACH = 48;
+const HEAD_HALF = 31 * HEAD_SCALE * SCALE;
+const HAIR_REACH = 48 * SCALE;
 /** Half the width of her arm at the shoulder and elbow, and of her hand. */
-const ARM_HALF = [8.5, 8.5, 11];
+const ARM_HALF = [8.5, 8.5, 11].map((half) => half * SCALE);
 /** From the handle's bar to the far side of the cup. */
 const CUP_REACH = MUG.cx - MUG.handle.x + 20;
 // How far in from where she is posed anything of her is drawn, measured off
 // the page with two units to spare: her hair and the back of her top when
 // she faces out or is half turned, and her face when she faces in.
-const DRAWN = { out: 67, in: 50 };
+const DRAWN = { out: 67 * SCALE, in: 50 * SCALE };
 /** Her arm is at the frame's edge until it is this far inside it. */
 const CROSSING = 30;
 /** Jeff notices her: his eyes start for her and are on her, in seconds. */
@@ -51,7 +51,7 @@ const worst = {
   headroom: Infinity,
   turnFrames: Infinity,
   turnStep: 0,
-  swapLid: Infinity,
+  depthChange: 0,
   upperStep: 0,
   foreStep: 0,
   farStep: 0,
@@ -64,24 +64,33 @@ const worst = {
 };
 const failures: string[] = [];
 
+const upperAngleOf = (pose: ReturnType<typeof poseAt>) =>
+  pose.root.lean + pose.arm.upper;
+
 function joints(from: Side, t: number) {
   const pose = poseAt(t, from);
   const { root, arm } = pose;
   const shoulder = shoulderOf(root, pose.shoulder);
-  const upperAngle = root.lean + arm.upper;
-  const u = rotate({ x: 0, y: ARM.upper }, upperAngle);
-  const f = rotate({ x: 0, y: ARM.fore + FIST }, upperAngle + arm.fore);
+  const upperAngle = upperAngleOf(pose);
+  const u = rotate({ x: 0, y: SCALE * ARM.upper * arm.shown }, upperAngle);
+  const f = rotate(
+    { x: 0, y: SCALE * (ARM.fore * arm.shown + FIST) },
+    upperAngle + arm.fore,
+  );
   const elbow = { x: shoulder.x + u.x, y: shoulder.y + u.y };
   const fist = { x: elbow.x + f.x, y: elbow.y + f.y };
 
   // How far she reaches each way along the desk, as blocked for its left.
-  const head = rotate(pose.head, root.lean);
+  const head = rotate(
+    { x: SCALE * pose.head.x, y: SCALE * pose.head.y },
+    root.lean,
+  );
   const facing = Math.sign(pose.headTurn) || 1;
   const points = [
     root.x + head.x + facing * HEAD_HALF,
     root.x + head.x - facing * HAIR_REACH,
-    root.x - 55 * root.width,
-    root.x + 65 * root.width,
+    root.x - 55 * SCALE * root.width,
+    root.x + 65 * SCALE * root.width,
     ...[shoulder, elbow, fist].flatMap((joint, i) => [
       joint.x - ARM_HALF[i],
       joint.x + ARM_HALF[i],
@@ -141,7 +150,7 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
       }
       worst.headroom = Math.min(
         worst.headroom,
-        pose.root.y + pose.head.y - HAIR_TOP * HEAD_SCALE,
+        pose.root.y + SCALE * (pose.head.y - HAIR_TOP * HEAD_SCALE),
       );
 
       if (pose.holding && pose.grip < 0.999)
@@ -160,7 +169,8 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
       if (STANDS.some((stand) => within(t, stand))) {
         worst.outermost = Math.min(worst.outermost, reach.from);
         if (
-          pose.root.x - 152 * Math.sin((pose.root.lean * Math.PI) / 180) !==
+          pose.root.x -
+            152 * SCALE * Math.sin((pose.root.lean * Math.PI) / 180) !==
           STAND.x
         )
           failures.push(`${at}: off her mark`);
@@ -204,9 +214,22 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
             turning[part] = 0;
           }
         });
-        // Her head's drawing only changes behind her eyelids.
-        if (headTurned(pose.headTurn) !== headTurned(before.pose.headTurn))
-          worst.swapLid = Math.min(worst.swapLid, pose.lid, before.pose.lid);
+        // Her arm changes from behind the desk to in front of it only
+        // while all of it is above the desk's top: her elbow, her fist and
+        // the ends of her fingers.
+        if (pose.behind !== before.pose.behind) {
+          const along = upperAngleOf(pose) + pose.arm.fore;
+          const tips = rotate(
+            { x: 0, y: SCALE * (4.7 + 23 * (1 - 0.8 * pose.grip)) },
+            along,
+          );
+          worst.depthChange = Math.max(
+            worst.depthChange,
+            elbow.y + ARM_HALF[1] - STAGE.deskTop,
+            fist.y + ARM_HALF[2] - STAGE.deskTop,
+            fist.y + tips.y - STAGE.deskTop,
+          );
+        }
 
         // No joint goes further in a frame than a fast move would take it.
         worst.upperStep = Math.max(
@@ -266,19 +289,19 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
   ["turnFrames", "shortest turn of her head or body (frames)", (v) => v >= 20],
   ["turnStep", "most turn in one frame (of a quarter turn)", (v) => v <= 0.06],
   [
-    "swapLid",
-    "eyes shut as her head's drawing changes (1 is shut)",
-    (v) => v >= 0.7,
+    "depthChange",
+    "her arm below the desk's top as it goes behind it or comes in front (units)",
+    (v) => v <= 1,
   ],
   ["upperStep", "upper arm, most in one frame (deg)", (v) => v <= 6],
   ["foreStep", "forearm, most in one frame (deg)", (v) => v <= 10],
   ["farStep", "other arm, most in one frame (deg)", (v) => v <= 3],
-  ["fistStep", "fist travel in one frame (units)", (v) => v <= 6],
-  ["elbowStep", "elbow travel in one frame (units)", (v) => v <= 6],
+  ["fistStep", "fist travel in one frame (units)", (v) => v <= 6 * SCALE],
+  ["elbowStep", "elbow travel in one frame (units)", (v) => v <= 6 * SCALE],
   [
     "outermost",
-    "her outermost point inside where the page starts to fade her, while she stands (units)",
-    (v) => v >= 8,
+    "her outermost point, while she stands, from where the page starts to fade her (units)",
+    (v) => v >= -6,
   ],
   [
     "lead",

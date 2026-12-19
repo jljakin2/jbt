@@ -1,109 +1,59 @@
 import { morph } from "./morph";
 
-// Her head is drawn twice and never redrawn between the two: square on, as
-// she is at the desk, and three-quarters on facing +x, as she walks. The rig
-// shows one or the other and swaps them at the middle of a turn. Facing -x
-// is the three-quarter drawing mirrored. Everything is in head units, about
-// the middle of her head. Square on, -x is the side her hair is tucked
-// behind her ear, where the hoop shows.
+// Her head is drawn once, facing us, and is never swapped for another. She
+// turns it by what is on it: her features slide across her face and close
+// up on its far side, and the hair behind her shows more on the side she
+// has turned from. Everything is in head units, about the middle of her
+// head. -x is the side her hair is tucked behind her ear, where the hoop
+// shows.
 //
-// Three tones of hair, as Jeff has two: a deep one for what hangs behind
-// her, her own brown for what frames her face, and a light plane on the
-// crown.
+// Her hair is parted in the middle and lies close to her head, then falls
+// past her shoulders in loose waves. Three tones, as Jeff has two: a deep
+// one for what hangs behind her, her own brown for what frames her face,
+// and a light plane either side of the parting.
 
 type Oval = [cx: number, cy: number, rx: number, ry: number];
-export type HeadArt = {
-  hairBack: string;
-  face: string;
-  ear: string;
-  earShade: string;
-  /** What frames her face, as one or two shapes. */
-  hair: string[];
-  /** Light planes: on her crown, and down the length of it. */
-  hairLight: string[];
-  /**
-   * Facing -x her other side shows, where her hair falls over the ear: this
-   * lies over the ear and the hoop there.
-   */
-  sweep?: string;
-  brows: string[];
-  eyes: Oval[];
-  /** An upper-lid line over each eye, flicked at its outer corner. */
-  lashes: string[];
-  nose: string;
-  blush: Oval[];
-  /** Middle of her lips, and how far they run to each side. */
-  lip: [cx: number, y: number, left: number, right: number];
-  ring: [cx: number, cy: number];
-};
 
-export const SQUARE: HeadArt = {
+export const HEAD = {
   hairBack:
-    "M-36 -12C-39 -34 -26 -47 0 -47C26 -47 40 -34 37 -10C36 6 42 20 44 36C45.5 50 47 62 42 74C39 80 33 83 28 80C24 78 22 76 20 72L-20 72C-23 79 -30 85 -37 82C-44 78 -47 66 -45 54C-43.5 44 -46 34 -44 24C-42.5 12 -35.5 4 -36 -12Z",
-  face: "M-27 -8C-27 -30 -16 -41 0 -41C16 -41 27 -30 27 -8C27 6 23.5 18 16 27C10.5 33.5 5 37 0 37C-5 37 -10.5 33.5 -16 27C-23.5 18 -27 6 -27 -8Z",
-  ear: "M-26 -4C-31 -8 -34 -1 -32.5 6C-31.5 11 -28 13 -26 10Z",
-  earShade: "M-27.5 -1C-30.5 -2 -31.5 2 -30.8 5.5C-30 8 -28.5 8.5 -27.5 7Z",
+    "M0 -47C-22 -47 -35.5 -34 -35.5 -12C-35.5 2 -40 12 -43 24C-46 36 -41 46 -44 58C-46 68 -42 78 -34 82C-27 85 -21 81 -19 74L19 74C21 81 27 85 34 82C42 78 46 68 44 58C41 46 46 36 43 24C40 12 35.5 2 35.5 -12C35.5 -34 22 -47 0 -47Z",
+  face: "M-25 -8C-25 -29 -15 -40 0 -40C15 -40 25 -29 25 -8C25 6 22 17 15.5 26C10 33 5 37.5 0 37.5C-5 37.5 -10 33 -15.5 26C-22 17 -25 6 -25 -8Z",
+  ear: "M-24 -4C-29 -8 -32 -1 -30.5 6C-29.5 11 -26 13 -24 10Z",
+  earShade: "M-25.5 -1C-28.5 -2 -29.5 2 -28.8 5.5C-28 8 -26.5 8.5 -25.5 7Z",
+  /** What frames her face: over her brow to each side, and down in front. */
   hair: [
-    "M-9 -46.5C-24 -46 -37 -36 -36.5 -14C-36.5 -8 -35 -3 -33 0L-29.5 -3C-29 -14 -26 -27 -17 -34C-15.5 -35.5 -14 -36.5 -13 -37Z",
-    "M-9 -46.5C14 -50 38 -40 38 -12C38 4 43 18 44 34C45 48 44 58 40 66C37 72 33 76 28 77C31 70 33.5 60 32.5 48C31.5 36 27.5 28 26.5 16C26 8 26.5 0 25.5 -8C24.5 -15 22 -19 18 -22C9 -29 -4 -31 -13 -37C-12 -40 -10.5 -43 -9 -46.5Z",
+    "M0 -47C-22 -47 -35.5 -34 -35.5 -12C-35.5 -8 -34.5 -4 -33 -1L-28.5 -3C-28 -8 -27 -12 -25 -15C-20 -24 -10 -29.5 0 -31Z",
+    "M-28 10C-35 17 -40.5 26 -41.5 36C-42.5 46 -38.5 52 -40.5 62C-41.5 70 -38 78 -31 80C-27 74 -29.5 66 -27.5 58C-25.5 48 -30 42 -29 32C-28.5 24 -26.5 18 -24.5 13Z",
+    "M-0.8 -47C22 -47 35.5 -34 35.5 -12C35.5 0 40 12 42 24C44 36 40 46 42 58C43 68 40 78 32 80C28 74 30.5 66 28.5 58C26.5 48 31 42 30 32C29 22 26 14 25.5 4C25.3 -3 26.5 -9 25 -15C20 -24 10 -29.5 -0.8 -31Z",
   ],
+  /** Light planes: either side of her parting, and down one wave. */
   hairLight: [
-    "M-4 -42.5C14 -44.5 30 -36 33.5 -17C27 -29 13 -35 -6 -37.5Z",
-    "M35.5 2C39.5 16 42 30 41.5 46C39 32 36.5 18 33.5 4Z",
+    "M-3 -43.5C-15 -42.5 -26.5 -35.5 -31 -22C-24 -30.5 -14 -36 -3 -37.5Z",
+    "M3 -43.5C15 -42.5 26.5 -35.5 31 -22C24 -30.5 14 -36 3 -37.5Z",
+    "M35 8C38.5 18 40 28 38.5 38C37 28 35 18 33 9Z",
   ],
   brows: [
-    "M-20.5 -9.4C-17 -13.4 -11.5 -13.8 -7 -11.6L-7.2 -9.8C-11.5 -11.4 -16.5 -11.2 -20.5 -9.4Z",
-    "M20.5 -9.4C17 -13.4 11.5 -13.8 7 -11.6L7.2 -9.8C11.5 -11.4 16.5 -11.2 20.5 -9.4Z",
+    "M-20.5 -9C-17 -13.2 -11 -13.8 -6.5 -11.4L-6.8 -9.2C-11.5 -11 -16.5 -10.8 -20.5 -9Z",
+    "M20.5 -9C17 -13.2 11 -13.8 6.5 -11.4L6.8 -9.2C11.5 -11 16.5 -10.8 20.5 -9Z",
   ],
   eyes: [
-    [-12.5, -1, 3, 3],
-    [12.5, -1, 3, 3],
-  ],
+    [-12, -1, 3.1, 3.2],
+    [12, -1, 3.1, 3.2],
+  ] as Oval[],
+  /** An upper-lid line over each eye, flicked at its outer corner. */
   lashes: [
-    "M-9.2 -2.4C-10.6 -4.9 -14.4 -5.1 -16 -3L-17.3 -4",
-    "M9.2 -2.4C10.6 -4.9 14.4 -5.1 16 -3L17.3 -4",
+    "M-8.6 -2.4C-10 -5 -14 -5.2 -15.6 -3L-17 -4.1",
+    "M8.6 -2.4C10 -5 14 -5.2 15.6 -3L17 -4.1",
   ],
   nose: "M-2.2 12.5C-1 14.2 1.4 14.2 2.6 12.5",
   blush: [
-    [-16.5, 12.5, 5.5, 3.2],
-    [16.5, 12.5, 5.5, 3.2],
-  ],
-  lip: [0, 21, 7, 7],
-  ring: [-31, 15.5],
-};
-
-export const TURNED: HeadArt = {
-  hairBack:
-    "M-6 -46C-32 -47 -47 -30 -45 -6C-44 10 -50 26 -51 44C-52 58 -51 70 -46 80C-40 86 -30 86 -24 80C-18 70 -13 56 -10 44L-6 20ZM16 12C26 18 30 30 30 46C30 58 27 66 24 70L14 70L10 40Z",
-  face: "M-16 -34C-4 -43 14 -43 23 -34C28.5 -28 30.5 -19 30 -11C29.8 -8 28.8 -5.5 29 -3C29.3 2 31.3 7 30.8 11.5C30.3 17 28 23 24.5 28C21.5 32.5 17.5 36 12 36C5 36 -3 32 -9.5 25C-15 19 -19 10 -20 0C-21 -12 -20 -26 -16 -34Z",
-  ear: "M-13 -6C-19 -10 -23 -3 -21.5 5C-20.5 10 -17 12.5 -13.5 10Z",
-  earShade: "M-14.5 -3C-18 -4.5 -19.5 0 -18.6 4C-18 7 -16 8 -14.6 6.5Z",
-  hair: [
-    "M29.5 -20C31 -34 22 -47.5 6 -48.5C-22 -51 -45 -38 -45 -10C-45 4 -49 18 -50 34C-51 50 -50 62 -46 72C-43 79 -38 83 -32 82C-35 72 -33 60 -29 48C-25 36 -21 24 -21.5 9C-24.5 4 -25 -3 -22 -8C-18.5 -11.5 -15 -10 -13.5 -6.5L-11 -2C-9.5 -8 -8 -14 -3 -20C3 -27 15 -31 24 -29C26.5 -28 28.5 -24.5 29.5 -20Z",
-  ],
-  hairLight: [
-    "M4 -46C-16 -48 -36 -39 -41 -18C-33 -31 -15 -39 8 -40Z",
-    "M-41 6C-44 22 -46 38 -45 54C-42 40 -40 24 -38 8Z",
-  ],
-  sweep:
-    "M-9 -25C-4 -14 -3 0 -5 14C-7 30 -10 46 -20 64C-25 56 -28 44 -28 30C-28 18 -25.5 8 -25 0C-24 -11 -19 -20 -9 -25Z",
-  brows: [
-    "M3.5 -9C7 -12.8 13 -13 16.8 -10.8L16.6 -8.8C12.5 -10.4 7.5 -10.4 3.5 -9Z",
-    "M21.5 -10.8C24 -12.8 27.5 -12.4 29.3 -10.2C27 -11 24 -10.6 21.6 -9Z",
-  ],
-  eyes: [
-    [10, -1, 3, 3],
-    [25, -1, 2.3, 3],
-  ],
-  lashes: [
-    "M13.4 -3C11.8 -5.4 8 -5.4 6.6 -3.2L5.2 -4.6",
-    "M22.8 -3C23.8 -5 26.4 -5 27.2 -3.2",
-  ],
-  nose: "M21.5 9C23.5 11.5 23 13.5 20.5 13.8",
-  blush: [[8.5, 12.5, 5.5, 3.2]],
-  lip: [19, 21, 6.6, 4.2],
-  ring: [-18.5, 15],
-};
+    [-15.5, 12.5, 5.5, 3.2],
+    [15.5, 12.5, 5.5, 3.2],
+  ] as Oval[],
+  /** Middle of her lips, and how far they run to each side. */
+  lip: [0, 21.5, 8, 8] as [cx: number, y: number, left: number, right: number],
+  ring: [-29, 15.5],
+} as const;
 
 /** Collarbones, square on only, in the torso's own units. */
 export const COLLAR = [
@@ -116,7 +66,8 @@ const n = (v: number) => Math.round(v * 100) / 100;
 // Closed lips with a shape: a bowed upper lip and a fuller lower one. Their
 // corners sit a little above the line between them, so at rest she looks
 // content; a smile lifts and widens them, and the line stays closed.
-export function lips(smile: number, [cx, y, left, right]: HeadArt["lip"]) {
+export function lips(smile: number) {
+  const [cx, y, left, right] = HEAD.lip;
   const corner = y - 0.5 - 2.3 * smile;
   const line = corner + ((y + 0.4 - corner) * 4) / 3;
   const l = cx - left - 1.4 * smile;

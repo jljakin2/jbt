@@ -1,5 +1,5 @@
 import {
-  HEAD_SWAP,
+  SCALE,
   shoulderOf,
   solveArm,
   TURNED_WIDTH,
@@ -17,9 +17,8 @@ import { MIRROR_X, MUG, type Side } from "../../geometry";
 // crossing the cup.
 //
 // Her head and her body turn separately, the head first, and each turn is
-// spread evenly over long enough to be seen as one. Her head has a drawing
-// for each view, which change over under a blink. Nothing of her changes
-// depth, and her elbow bends the same way throughout.
+// spread evenly over long enough to be seen as one. Her head is one drawing
+// all the way round. Her elbow bends the same way throughout.
 
 export const DURATION = 11.6;
 
@@ -42,12 +41,12 @@ export const OFFSTAGE = [
 
 // Where she stands at the desk: behind the cup, with her outer arm well
 // inside the picture and the cup's handle in front of her outer hand.
-export const STAND = { x: 83.5, y: 133 };
+export const STAND = { x: 100, y: 150 };
 // Where her hips are when the page has all of her, hair and all, whichever
 // way she faces and as she turns round out there.
-const OFF = -110;
+const OFF = -140;
 /** From the base of her neck down to her hips, which is where she bends. */
-const HIP = 152;
+const HIP = 152 * SCALE;
 /** Steps she takes each way, the last of them landing her at the desk. */
 const STEPS = 2.5;
 /** How long her walk takes to slow to a stop, and to get going. */
@@ -64,14 +63,17 @@ const FAR_HANG = { upper: -3, fore: -4 };
 const AT_EASE = 0.32;
 
 // Her fist relative to the shoulder when the arm is not working at the desk:
-// hanging straight at her side; bringing a full cup, held by its handle at
-// her waist; and taking an empty one away at arm's length.
-const HANG = { x: -6, y: 106 };
-const CARRY_IN = { x: 30, y: 54 };
-const CARRY_OUT = { x: -2, y: 106 };
-const CARRY_TUCK = 12;
+// hanging straight at her side, which is behind the desk; bringing a full
+// cup, held by its handle at her waist; and taking an empty one away a
+// little lower.
+const HANG = { x: -8 * SCALE, y: 106 * SCALE };
+const CARRY_IN = { x: 30 * SCALE, y: 54 * SCALE };
+const CARRY_OUT = { x: 12 * SCALE, y: 62 * SCALE };
+const CARRY_TUCK = 12 * SCALE;
 /** How far her empty hand swings ahead of and behind where it hangs. */
-const HAND_SWING = 15;
+const HAND_SWING = 10 * SCALE;
+/** When her empty hand goes back behind the desk, after it lets go. */
+const HAND_AWAY = 8.33;
 /** How much of each step's rise her arm takes up to keep a full cup level. */
 const STEADY = 0.85;
 /** How far she bends over the cup, and how far that drops her shoulder. */
@@ -245,18 +247,10 @@ const BODY_TURN: Key[] = [
   [10.53, -1, linear],
 ];
 
-// She blinks as her head's drawing changes: two frames to shut, one shut,
-// three to open.
+// She blinks as she turns to go: two frames to shut, one shut, three to
+// open.
 const FRAME = 1 / 60;
-const BLINKS = (() => {
-  const blinks: number[] = [];
-  for (let t = 0; t < DURATION; t += FRAME / 4) {
-    const turned = Math.abs(track(HEAD_TURN, t)) >= HEAD_SWAP;
-    const next = Math.abs(track(HEAD_TURN, t + FRAME / 4)) >= HEAD_SWAP;
-    if (turned !== next && Math.abs(t - CUES.refill) > 0.1) blinks.push(t);
-  }
-  return blinks;
-})();
+const BLINKS = [3.2, 10.1];
 
 function lid(t: number) {
   return Math.max(
@@ -398,8 +392,8 @@ export function poseAt(t: number, side: Side): Pose {
       [3.5, 1],
       [CUES.refill - 0.01, 1],
       [CUES.refill, 0, linear],
-      [8.33, 0],
-      [8.8, 1],
+      [HAND_AWAY, 0],
+      [8.95, 1],
     ],
     t,
   );
@@ -638,17 +632,16 @@ export function poseAt(t: number, side: Side): Pose {
     grip: track(
       [
         [1, 0.5],
-        [1.65, 0.1],
-        [2.4, 0.1],
+        [2.4, 0.45],
         [CUES.pickUp, 1, linear],
         [CUES.setDown, 1],
-        [8.33, 0.1, linear],
-        [8.43, 0.1],
+        [HAND_AWAY, 0.45, linear],
         [8.9, 0.5],
       ],
       t,
     ),
     holding: t >= CUES.pickUp && t < CUES.setDown,
+    behind: t < CUES.pickUp || t >= HAND_AWAY,
     fresh: t >= CUES.refill,
     steam: STEAM_TRAIL * step.heading,
     jeff: jeffAt(t),
