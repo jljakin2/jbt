@@ -36,28 +36,22 @@ export const HEAD = {
     "M7 -43.5C17 -42.5 25.5 -36 29 -24C23.5 -31 16 -36 7 -37.5Z",
     "M-34 14C-35.5 28 -35.5 42 -33.5 54C-32.5 42 -32 28 -31.5 15Z",
   ],
+  /**
+   * Her face is made of the parts Jeff's and the boys' are: a thin filled
+   * stroke for each brow, a round dot for each eye, soft cheeks and a small
+   * closed smile. Nothing has an outline, and there is no nose.
+   */
   brows: [
-    "M-19 -10.6C-15.5 -13.6 -10 -14 -5.5 -12.2L-5.7 -10.9C-10 -12.4 -15 -12.2 -19 -10.6Z",
-    "M19 -10.6C15.5 -13.6 10 -14 5.5 -12.2L5.7 -10.9C10 -12.4 15 -12.2 19 -10.6Z",
+    "M-16.6 -8.4C-14 -11 -9.2 -11.4 -5.4 -9.7C-9 -10.2 -13 -9.7 -16.6 -8.4Z",
+    "M16.6 -8.4C14 -11 9.2 -11.4 5.4 -9.7C9 -10.2 13 -9.7 16.6 -8.4Z",
   ],
-  /** Middle of each eye: its white, and the iris and pupil in it. */
-  eyes: [-11.5, 11.5],
-  eyeY: -2,
-  /** The edge of each upper lid, level from corner to corner. */
-  lids: [
-    "M-17.3 -2.8C-15.6 -7.4 -7.6 -7.6 -5.7 -2.8",
-    "M17.3 -2.8C15.6 -7.4 7.6 -7.6 5.7 -2.8",
-  ],
-  /** Down one side of her nose, and round under its tip. */
-  nose: "M2.6 4C2.9 7.5 3.2 10 3.3 11.8C3.4 13.8 1.8 14.8 0 14.8C-1.8 14.8 -3.1 14.1 -3.3 12.8",
-  blush: [-14.5, 14.5],
-  /** Middle of her lips, and how far they run to each side. */
-  lip: [0, 23, 8.5, 8.5] as [
-    cx: number,
-    y: number,
-    left: number,
-    right: number,
-  ],
+  /** Middle of each eye, and how big the dot is: Jeff's, for her head. */
+  eyes: [-10.5, 10.5],
+  eyeY: -1,
+  eyeR: 2.2,
+  blush: [-14, 14],
+  /** Middle of her mouth, and how far it runs to each side. */
+  mouth: [0, 19.5, 6] as [cx: number, y: number, half: number],
   studs: [-27.5, 27.5],
 } as const;
 
@@ -69,21 +63,16 @@ export const COLLAR = [
 
 const n = (v: number) => Math.round(v * 100) / 100;
 
-// Closed lips with a shape: a bowed upper lip and a fuller lower one. Their
-// corners sit a little above the line between them, so at rest she looks
-// content; a smile lifts and widens them, and the line stays closed.
-export function lips(smile: number) {
-  const [cx, y, left, right] = HEAD.lip;
-  const corner = y - 0.5 - 2.3 * smile;
-  const line = corner + ((y + 0.4 - corner) * 4) / 3;
-  const l = cx - left - 1.4 * smile;
-  const r = cx + right + 1.4 * smile;
-  const full = y + 3.9 + 0.4 * smile;
-  const between = `C${n(cx + right * 0.45)} ${n(line)} ${n(cx - left * 0.45)} ${n(line)} ${n(l)} ${n(corner)}`;
-  return {
-    upper: `M${n(l)} ${n(corner)}C${n(cx - left * 0.55)} ${n(corner - 1.9)} ${n(cx - 1.9)} ${n(y - 2.6)} ${n(cx)} ${n(y - 1.7)}C${n(cx + 1.9)} ${n(y - 2.6)} ${n(cx + right * 0.55)} ${n(corner - 1.9)} ${n(r)} ${n(corner)}${between}Z`,
-    lower: `M${n(r)} ${n(corner)}${between}C${n(cx - left * 0.6)} ${n(full)} ${n(cx + right * 0.6)} ${n(full)} ${n(r)} ${n(corner)}Z`,
-  };
+// A closed smile drawn as the boys' is: one soft shape with its corners
+// turned up. At rest she looks content; a smile lifts and widens it, and it
+// stays closed.
+export function mouth(smile: number) {
+  const [cx, y, half] = HEAD.mouth;
+  const w = half + 1.2 * smile;
+  const corner = y - 0.5 - 1.5 * smile;
+  const top = y + 1.3;
+  const full = y + 3 + 0.7 * smile;
+  return `M${n(cx - w)} ${n(corner)}C${n(cx - w * 0.4)} ${n(top)} ${n(cx + w * 0.4)} ${n(top)} ${n(cx + w)} ${n(corner)}C${n(cx + w * 0.75)} ${n(full - 0.6)} ${n(cx + w * 0.4)} ${n(full)} ${n(cx)} ${n(full)}C${n(cx - w * 0.4)} ${n(full)} ${n(cx - w * 0.75)} ${n(full - 0.6)} ${n(cx - w)} ${n(corner)}Z`;
 }
 
 // Her neck, shoulders and top are simple enough to be redrawn from the one

@@ -1,5 +1,5 @@
 import { MIRROR_X, MUG, type Side } from "../geometry";
-import { lips, SHAPES } from "./wife-shapes";
+import { HEAD, mouth, SHAPES } from "./wife-shapes";
 
 // One rig, posed by numbers. Positions are blocked for the left of the desk
 // and the whole figure is mirrored for the right, so the arm she works with
@@ -155,7 +155,7 @@ export const TURNED_WIDTH = 0.7;
  * it, how much closer together they are, how much narrower it is, and how
  * far the hair behind her has come out on the side she has turned from.
  */
-const HEAD_TURNED = { slid: 10, squeeze: 0.24, narrow: 0.1, hair: 5 };
+const HEAD_TURNED = { slid: 7, squeeze: 0.28, narrow: 0.1, hair: 5 };
 /**
  * Her other arm is always behind her. It hangs this far out from its
  * shoulder: square on, where it shows beside her; facing the middle of the
@@ -179,7 +179,8 @@ export function rigAttributes(pose: WifePose) {
   const headBy = Math.abs(headTurn);
   const headAt = `translate(${n(head.x)} ${n(head.y)}) rotate(${n(head.tilt)}) scale(${n(HEAD_SCALE * (1 - HEAD_TURNED.narrow * headBy ** 2))} ${HEAD_SCALE})`;
   const turned = `translate(${n(HEAD_TURNED.slid * headTurn)} 0) scale(${n(1 - HEAD_TURNED.squeeze * headBy)} 1)`;
-  const lids = `translate(0 -1) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1)`;
+  // A blink closes her eyes as it does his: the dots flatten where they are.
+  const lids = `translate(0 ${HEAD.eyeY}) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 ${-HEAD.eyeY})`;
   const farOut = mix(
     FAR_OUT.square,
     way > 0 ? FAR_OUT.toward : FAR_OUT.away,
@@ -233,8 +234,7 @@ export function rigAttributes(pose: WifePose) {
     },
     d: {
       ...outlines(by, way),
-      lipUpper: lips(pose.smile).upper,
-      lipLower: lips(pose.smile).lower,
+      mouth: mouth(pose.smile),
     },
   };
 }

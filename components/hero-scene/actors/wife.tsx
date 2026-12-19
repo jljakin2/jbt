@@ -27,6 +27,7 @@ const FINGERS = [
 const SKIN = "var(--hero-wife-skin)";
 const HAIR = "var(--hero-wife-hair)";
 const HAIR_DEEP = "var(--hero-wife-hair-deep)";
+const FACE_ID = "hero-wife-face";
 
 /** Her other arm, which hangs at her side with the hand relaxed. */
 function FarArm({ at }: PartProps) {
@@ -158,12 +159,15 @@ export function WifeBody({ at }: PartProps) {
 }
 
 // Only her features move inside her head: they slide with her gaze and as
-// she turns it, her lids close on a blink, and her lips are redrawn as she
-// smiles.
+// she turns it, her eyes close on a blink, and her mouth is redrawn as she
+// smiles. Her cheeks are kept to her face however far it has turned.
 function Head({ at }: PartProps) {
   const t = at.transform;
   return (
     <>
+      <clipPath id={FACE_ID}>
+        <path d={HEAD.face} />
+      </clipPath>
       <path d={HEAD.face} fill={SKIN} />
       {HEAD.ears.map((ear) => (
         <path key={ear} d={ear} fill={SKIN} />
@@ -172,17 +176,12 @@ function Head({ at }: PartProps) {
         {HEAD.earShades.map((shade) => (
           <path key={shade} d={shade} opacity="0.5" />
         ))}
-        <g data-rig="cheeks" transform={t.cheeks}>
-          {HEAD.blush.map((cx) => (
-            <ellipse
-              key={cx}
-              cx={cx}
-              cy="13"
-              rx="5.5"
-              ry="3.2"
-              opacity="0.26"
-            />
-          ))}
+        <g clipPath={`url(#${FACE_ID})`}>
+          <g data-rig="cheeks" transform={t.cheeks}>
+            {HEAD.blush.map((cx) => (
+              <ellipse key={cx} cx={cx} cy="12" rx="5.5" ry="4" opacity="0.4" />
+            ))}
+          </g>
         </g>
       </g>
       <g data-rig="features" transform={t.features}>
@@ -191,36 +190,16 @@ function Head({ at }: PartProps) {
         ))}
         <g data-rig="eyes" transform={t.eyes}>
           {HEAD.eyes.map((cx) => (
-            <g key={cx} transform={`translate(${cx} ${HEAD.eyeY})`}>
-              <ellipse rx="5.6" ry="4.2" fill="var(--hero-pale)" />
-              <circle cy="-0.3" r="3.6" fill="var(--hero-wife-iris)" />
-              <circle cy="-0.3" r="1.7" fill="var(--hero-wife-pupil)" />
-              <circle cx="1.2" cy="-1.5" r="0.8" fill="var(--hero-pale)" />
-            </g>
+            <circle
+              key={cx}
+              cx={cx}
+              cy={HEAD.eyeY}
+              r={HEAD.eyeR}
+              fill="var(--hero-eye)"
+            />
           ))}
-          <g stroke={HAIR_DEEP} strokeWidth="1.5" strokeLinecap="round">
-            {HEAD.lids.map((lid) => (
-              <path key={lid} d={lid} />
-            ))}
-          </g>
         </g>
-        <path
-          d={HEAD.nose}
-          stroke="var(--hero-wife-nose)"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          data-rig="lipUpper"
-          d={at.d.lipUpper}
-          fill="var(--hero-wife-lip)"
-        />
-        <path
-          data-rig="lipLower"
-          d={at.d.lipLower}
-          fill="var(--hero-wife-lip-light)"
-        />
+        <path data-rig="mouth" d={at.d.mouth} fill="var(--hero-wife-lip)" />
       </g>
       {HEAD.hair.map((shape) => (
         <path key={shape} d={shape} fill={HAIR} />
