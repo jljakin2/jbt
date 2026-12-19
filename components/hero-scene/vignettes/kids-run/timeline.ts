@@ -29,9 +29,9 @@ type Role = {
 // just quick enough that they never quite catch him. On the way back he is
 // slower in his suit, and has the room to himself by the end of it.
 const ROLES: Record<string, Role> = {
-  two: { speeds: [450, 440], cadence: 2.8, starts: [0.02, 2.53] },
-  seven: { speeds: [500, 500], cadence: 2.2, starts: [0.34, 2.17] },
-  four: { speeds: [490, 490], cadence: 2.5, starts: [0.48, 2.31] },
+  two: { speeds: [400, 390], cadence: 2.5, starts: [0.02, 2.79] },
+  seven: { speeds: [445, 445], cadence: 1.95, starts: [0.37, 2.38] },
+  four: { speeds: [435, 435], cadence: 2.2, starts: [0.53, 2.54] },
 };
 /** How many times a second the dinosaur waves his noodle. */
 const WAVES = 1.7;
@@ -108,25 +108,25 @@ type Act = "back" | "reach" | "laugh" | "scare";
 const ACTING: Record<string, Partial<Record<Act, Key[]>>> = {
   two: {
     back: [
-      [0.47, 0],
-      [0.87, 1],
-      [1.02, 1],
-      [1.42, 0],
+      [0.53, 0],
+      [0.98, 1],
+      [1.14, 1],
+      [1.59, 0],
     ],
     laugh: [[0, 1]],
   },
   seven: {
     reach: [
-      [0.77, 0],
-      [1.17, 0.8],
-      [1.37, 0.8],
-      [1.77, 0],
+      [0.86, 0],
+      [1.31, 0.8],
+      [1.54, 0.8],
+      [1.99, 0],
     ],
     back: [
-      [2.5, 0],
-      [2.9, 1],
-      [3.08, 1],
-      [3.48, 0],
+      [2.75, 0],
+      [3.2, 1],
+      [3.4, 1],
+      [3.85, 0],
     ],
     laugh: [
       [SWAP.from, 0.3],
@@ -135,10 +135,10 @@ const ACTING: Record<string, Partial<Record<Act, Key[]>>> = {
   },
   four: {
     back: [
-      [2.73, 0],
-      [3.13, 1],
-      [3.28, 1],
-      [3.68, 0],
+      [3.01, 0],
+      [3.46, 1],
+      [3.63, 1],
+      [4.08, 0],
     ],
     laugh: [
       [SWAP.from, 0.6],
@@ -219,7 +219,7 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
       [inSight, 0],
       [inSight + 0.35, -0.7],
       [inSight + 0.4, -0.7],
-      [inSight + 1.2, 1],
+      [inSight + 1.35, 1],
       [SWAP.until + 0.1, 1],
       [lastLeaves - 0.2, -1],
       [lastLeaves, -1],
