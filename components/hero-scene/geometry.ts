@@ -9,9 +9,9 @@ export const STAGE = {
   ground: 321,
 } as const;
 
-// Off-stage space either side of the frame, which cuts off everything past
-// its edges at x = 0 and x = 467, so an actor parked here is out of sight
-// until it walks on.
+// Off-stage space either side of the picture. Nobody is drawn further out
+// than `ENDS.sight`, so an actor parked here is out of sight until it walks
+// on.
 export const WINGS = {
   left: { from: -160, to: 0 },
   right: { from: STAGE.width, to: STAGE.width + 160 },
@@ -33,5 +33,14 @@ export const MUG = {
 } as const;
 
 export const MIRROR_X = STAGE.width;
+
+/**
+ * The picture has no frame. Out past the box at each end, the desk and
+ * whoever is behind it fade into the page: all there at the box's edge and
+ * gone `fade` further out, about a stride. The desk and the people stop at
+ * `sight`, where the page is all that shows, and the page laid over them
+ * runs on to `reach`, so no edge of theirs lies under its own.
+ */
+export const ENDS = { fade: 38, sight: 40, reach: 44 } as const;
 
 export type Side = "left" | "right";

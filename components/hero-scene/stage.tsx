@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { STAGE, WINGS, type Side } from "./geometry";
+import { ENDS, STAGE, WINGS, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { poseJeff, restJeff, type JeffPose } from "./jeff";
 
@@ -151,22 +151,70 @@ export function Stage({ label, children }: StageProps) {
 
 const BEHIND_DESK_ID = "hero-stage-behind-desk";
 
-// The frame cuts everyone off at its edge, so people walk in from behind
-// it, all there from the first of them that shows. This is the one cut the
-// stage makes itself: anyone behind the desk stops at its top edge, however
-// far out in the wings they are.
+const IN_SIGHT_ID = "hero-stage-in-sight";
+const ENDS_ID = "hero-stage-ends";
+const PAGE = { stopColor: "hsl(var(--background))" };
+/** How far into the fade, and how much of the page is laid over it there. */
+const PAGE_OVER = Array.from({ length: 7 }, (_, i) => {
+  const at = i / 6;
+  return [at, at * at * (3 - 2 * at)] as const;
+});
+const SIGHT = {
+  x: -ENDS.sight,
+  y: -STAGE.height,
+  width: STAGE.width + 2 * ENDS.sight,
+};
+
+// Where actors are drawn at all: no further out than the page covers them,
+// and for anyone behind the desk, no lower than its top edge.
 export function StageWings() {
   return (
     <defs>
+      <clipPath id={IN_SIGHT_ID}>
+        <rect {...SIGHT} height={2 * STAGE.height} />
+      </clipPath>
       <clipPath id={BEHIND_DESK_ID}>
-        <rect
-          x={WINGS.left.from}
-          y={-STAGE.height}
-          width={WINGS.right.to - WINGS.left.from}
-          height={STAGE.height + STAGE.deskTop + 1}
-        />
+        <rect {...SIGHT} height={STAGE.height + STAGE.deskTop + 1} />
       </clipPath>
     </defs>
+  );
+}
+
+// The page, laid back over each end of the desk and over whoever is walking
+// there, so that both come out of the page together. It is two still
+// rectangles in front of everything, and nothing that moves is masked.
+export function StageEnds() {
+  return (
+    <g data-layer="ends">
+      {(["left", "right"] as const).map((side) => {
+        const left = side === "left";
+        return (
+          <g key={side}>
+            <linearGradient
+              id={`${ENDS_ID}-${side}`}
+              x1={left ? 1 : 0}
+              x2={left ? 0 : 1}
+            >
+              {PAGE_OVER.map(([at, opacity]) => (
+                <stop
+                  key={at}
+                  offset={(at * ENDS.fade) / ENDS.reach}
+                  style={PAGE}
+                  stopOpacity={opacity}
+                />
+              ))}
+            </linearGradient>
+            <rect
+              x={left ? -ENDS.reach : STAGE.width}
+              y={-STAGE.height / 4}
+              width={ENDS.reach}
+              height={STAGE.height * 1.25}
+              fill={`url(#${ENDS_ID}-${side})`}
+            />
+          </g>
+        );
+      })}
+    </g>
   );
 }
 
@@ -205,7 +253,7 @@ export function Slot({ layer, children }: SlotProps) {
   return createPortal(
     <g
       aria-hidden="true"
-      clipPath={layer === "downstage" ? undefined : `url(#${BEHIND_DESK_ID})`}
+      clipPath={`url(#${layer === "downstage" ? IN_SIGHT_ID : BEHIND_DESK_ID})`}
     >
       {children}
     </g>,

@@ -1,9 +1,9 @@
 /* The room's own palette. It is quieter than the people and the desk in
-   front of it: every colour sits close to the wall, and only the leaves
-   and the guitar carry any strength. */
+   front of it, and only the leaves and the guitar carry any strength. With
+   the page for a wall, the shelves and the window's trim are pale wood, so
+   they keep their outline on white. */
 .room {
-  --hero-room-wall: #ede6db;
-  --hero-room-trim: #fdfcfa;
+  --hero-room-trim: #d3c4ad;
   --hero-room-shade: #e2dacd;
   --hero-room-sky: #d5e8f3;
   --hero-room-sky-low: #e7f1f3;
@@ -37,10 +37,8 @@
   --hero-room-leaf-shade: #4da396;
 }
 
-/* At night the wall is a little lighter than the page and the window is
-   the night outside. */
+/* At night the window is the night outside. */
 :global(.dark) .room {
-  --hero-room-wall: #1a2850;
   --hero-room-trim: #2a3448;
   --hero-room-shade: #070d19;
   --hero-room-sky: #101d3d;

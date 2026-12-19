@@ -1,9 +1,9 @@
 import { Backdrop } from "./backdrop/backdrop";
 import { Director } from "./director";
-import { STAGE } from "./geometry";
+import { ENDS, STAGE } from "./geometry";
 import { JeffIdle } from "./jeff-idle";
 import { DeskMug } from "./mug";
-import { DownstageReach, Stage } from "./stage";
+import { DownstageReach, Stage, StageEnds } from "./stage";
 import styles from "./hero-scene.module.css";
 
 type HeroSceneProps = {
@@ -19,6 +19,8 @@ type HeroSceneProps = {
 /** How much of the desk's top shows above its front edge. */
 const DESK_TOP_DEPTH = 7;
 const DESK_UNDERLAP = 2;
+/** The bottom of the desk's front edge. */
+const DESK_BOTTOM = 313;
 
 // The hero picture as layers, back to front. Of Jeff's own desk, what moves
 // is his head, his eyes, the screen's light on him, and the mug.
@@ -150,23 +152,38 @@ export default function HeroScene({
         <g data-layer="midstage">{midstage}</g>
 
         <g data-layer="desk">
-          {/* The desk runs from edge to edge and its front is the bottom of
-              the frame. Its top starts two units above its edge, under
+          {/* A pool of shade on the floor under the desk, which thins out
+              to nothing toward its ends. */}
+          <radialGradient id="hero-floor">
+            <stop offset="0.35" stopColor="var(--hero-floor)" />
+            <stop offset="1" stopColor="var(--hero-floor)" stopOpacity="0" />
+          </radialGradient>
+          <ellipse
+            cx={STAGE.width / 2}
+            cy={DESK_BOTTOM}
+            rx={STAGE.width / 2 + ENDS.reach}
+            ry={STAGE.height - DESK_BOTTOM}
+            fill="url(#hero-floor)"
+          />
+          {/* The desk runs out past the picture at both ends, as far as
+              anyone is seen. Its top starts two units above its edge, under
               what stands on it. The laptop, his shirt and the desk all end
               on that line, and the browser draws them on separate sheets
               that it sets down up to half a pixel apart: without the
               overlap, whoever passes behind shows between them as a
               hairline. */}
           <rect
+            x={-ENDS.sight}
             y={STAGE.deskTop - DESK_UNDERLAP}
-            width={STAGE.width}
+            width={STAGE.width + 2 * ENDS.sight}
             height={DESK_TOP_DEPTH + DESK_UNDERLAP}
             fill="var(--hero-desk)"
           />
           <rect
+            x={-ENDS.sight}
             y={STAGE.deskTop + DESK_TOP_DEPTH}
-            width={STAGE.width}
-            height={STAGE.height - STAGE.deskTop - DESK_TOP_DEPTH}
+            width={STAGE.width + 2 * ENDS.sight}
+            height={DESK_BOTTOM - STAGE.deskTop - DESK_TOP_DEPTH}
             fill="var(--hero-desk-front)"
           />
           <DeskMug />
@@ -238,6 +255,8 @@ export default function HeroScene({
           <DownstageReach />
           {downstage}
         </g>
+
+        <StageEnds />
 
         <JeffIdle />
         <Director />

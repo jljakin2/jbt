@@ -7,8 +7,6 @@ const ID = "hero-room";
 const UPRIGHTS = [4, 83, 162, 241, 316];
 const BOARDS = [58, 108, 158, 208, 258];
 const UNIT = { left: 4, right: 321, top: 6, thick: 5 };
-/** How far past the frame the unit's left side and head are drawn. */
-const OVER = 4;
 
 /**
  * Every book, as [x, top, width, height, colour, lean in degrees]. One that
@@ -96,10 +94,9 @@ const BOOK_COLORS = ["a", "b", "c", "d", "e", "f", "g"].map(
   (name) => `var(--hero-room-book-${name})`,
 );
 
-// The room Jeff works in: the far wall of it, behind everyone, filling the
-// frame to its edges. On it are his built-in shelves, which run off the
-// frame at the left and the top, the window, and his guitar on its stand
-// under the window. Nothing moves.
+// The room Jeff works in, with no wall drawn: the page is the wall. His
+// shelves, the window and his guitar on its stand stand on it as things in
+// their own right, behind everyone. Nothing moves.
 export function Backdrop() {
   return (
     <g data-layer="room" className={styles.room}>
@@ -112,14 +109,6 @@ export function Backdrop() {
           <rect x="342" y="38" width="84" height="98" />
         </clipPath>
       </defs>
-
-      <g data-part="wall">
-        <rect
-          width={STAGE.width}
-          height={STAGE.deskTop}
-          fill="var(--hero-room-wall)"
-        />
-      </g>
 
       <g data-part="shelves">
         <rect
@@ -436,20 +425,11 @@ export function Backdrop() {
             fill="var(--hero-room-trim)"
           />
         ))}
-        {/* Built in: its left side and its head run out past the frame, so
-            no wall shows beside or above it. */}
         <rect
-          x={-OVER}
-          y={-OVER}
-          width={OVER + UNIT.left + UNIT.thick}
-          height={OVER + STAGE.deskTop}
-          fill="var(--hero-room-trim)"
-        />
-        <rect
-          x={-OVER}
-          y={-OVER}
-          width={OVER + UNIT.right + 3}
-          height={OVER + UNIT.top + 6}
+          x={UNIT.left - 3}
+          y={UNIT.top - 3}
+          width={UNIT.right - UNIT.left + 6}
+          height="9"
           rx="2"
           fill="var(--hero-room-trim)"
         />
