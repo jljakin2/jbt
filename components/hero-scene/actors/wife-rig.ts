@@ -68,8 +68,6 @@ export type WifePose = {
   holding: boolean;
   /** Her working arm is behind the desk, not in front of it. */
   behind: boolean;
-  /** The cup she is holding is the fresh one, not the one she took away. */
-  fresh: boolean;
   /** How far the steam of a cup she carries trails behind it, in degrees. */
   steam: number;
 };
@@ -163,10 +161,10 @@ const HEAD_TURNED = { slid: 7, squeeze: 0.28, narrow: 0.1, hair: 5 };
  */
 const FAR_OUT = { square: 8, toward: -10, away: 4 };
 
-/** Where the fresh cup waits until it is in her hand: nowhere near. */
+/** Where the cup goes once it is out of her hand: nowhere near. */
 const WAITING = "translate(-2000 0)";
 
-/** The transform, display and outline of every moving part for a pose. */
+/** The transform and outline of every moving part for a pose. */
 export function rigAttributes(pose: WifePose) {
   const { root, head, look, arm, far, fist, grip, turn, headTurn } = pose;
   const shoulderX = ARM.shoulder.x * root.width;
@@ -186,7 +184,6 @@ export function rigAttributes(pose: WifePose) {
     way > 0 ? FAR_OUT.toward : FAR_OUT.away,
     by,
   );
-  const show = (on: boolean) => (on ? "inline" : "none");
   // A held mug hangs upright from her fist by its handle.
   const held = `translate(${n(fist.x - MUG.handle.x + MUG.cx)} ${n(fist.y - MUG.handle.y)})`;
 
@@ -219,15 +216,12 @@ export function rigAttributes(pose: WifePose) {
       // The thumb lies along the top of whatever she holds, however the
       // forearm is turned, and tucks behind the palm when the hand is open.
       thumb: `translate(0 ${FIST}) rotate(${n(-root.lean - arm.upper - arm.fore)}) translate(0 ${n(8 * (1 - grip))})`,
-      mug: held,
-      // The fresh cup is steaming from the start, and waits out of sight:
-      // steam that began as it came into view would redraw the desk.
-      mugFresh: pose.holding && pose.fresh ? held : WAITING,
+      // The cup is steaming from the start, and is put out of sight once
+      // it is down: steam that began as it came into view would redraw the
+      // desk.
+      mug: pose.holding ? held : WAITING,
       // Its steam trails from where it leaves the cup.
       steam: `translate(0 ${MUG.top}) skewX(${n(pose.steam)}) translate(0 ${-MUG.top})`,
-    },
-    display: {
-      mug: show(pose.holding && !pose.fresh),
     },
     clipPath: {
       armDepth: pose.behind ? "url(#hero-wife-arm-behind-desk)" : "none",
@@ -249,7 +243,6 @@ function outlines(by: number, way: 1 | -1) {
 export type RigParts = Partial<
   Record<
     | keyof RigAttributes["transform"]
-    | keyof RigAttributes["display"]
     | keyof RigAttributes["clipPath"]
     | keyof RigAttributes["d"],
     Element
@@ -274,12 +267,9 @@ function write(part: Element | undefined, attribute: string, value: string) {
 }
 
 export function poseRig(parts: RigParts, pose: WifePose) {
-  const { transform, display, clipPath, d } = rigAttributes(pose);
+  const { transform, clipPath, d } = rigAttributes(pose);
   (Object.keys(transform) as (keyof typeof transform)[]).forEach((part) =>
     write(parts[part], "transform", transform[part]),
-  );
-  (Object.keys(display) as (keyof typeof display)[]).forEach((part) =>
-    write(parts[part], "display", display[part]),
   );
   write(parts.armDepth, "clip-path", clipPath.armDepth);
   (Object.keys(d) as (keyof typeof d)[]).forEach((part) =>

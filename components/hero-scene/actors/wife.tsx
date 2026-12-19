@@ -221,11 +221,8 @@ function Head({ at }: PartProps) {
 }
 
 type ArmProps = PartProps & {
-  /** The cup she takes away, and the design of the one she brings. */
-  mug: {
-    taken: Pick<React.ComponentProps<typeof MugArt>, "design" | "state">;
-    fresh: number;
-  };
+  /** The design of the cup she brings. */
+  mug: number;
 };
 
 const BEHIND_DESK_ID = "hero-wife-arm-behind-desk";
@@ -237,11 +234,8 @@ export function WifeArm({ at, mug }: ArmProps) {
   return (
     <>
       <g data-rig="stage" transform={t.stage}>
-        <g data-rig="mug" transform={t.mug} display={at.display.mug}>
-          <MugArt {...mug.taken} />
-        </g>
-        <g data-rig="mugFresh" transform={t.mugFresh}>
-          <MugArt design={mug.fresh} state="full" steam={t.steam} />
+        <g data-rig="mug" transform={t.mug}>
+          <MugArt design={mug} state="full" steam={t.steam} />
         </g>
       </g>
       <clipPath id={BEHIND_DESK_ID}>

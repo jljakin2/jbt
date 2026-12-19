@@ -1,7 +1,6 @@
-// Plays the whole swap frame by frame, both ways round, and fails if she
+// Plays the whole visit frame by frame, both ways round, and fails if she
 // does something a person cannot, or something that shows as a flicker: a
-// turn too quick to be seen as one, a joint that jumps, a head redrawn with
-// her eyes open. Run it with:
+// joint that jumps, a head that turns. Run it with:
 //   npx esbuild components/hero-scene/vignettes/coffee-swap/timeline.check.ts --bundle --platform=node | node
 import {
   ARM,
@@ -28,20 +27,19 @@ const ARM_HALF = [8.5, 8.5, 11].map((half) => half * SCALE);
 /** From the handle's bar to the far side of the cup. */
 const CUP_REACH = MUG.cx - MUG.handle.x + 20;
 // How far in from where she is posed anything of her is drawn, measured off
-// the page with two units to spare: her hair and the back of her top when
-// she faces out or is half turned, and her face when she faces in.
+// the page with two units to spare: her hair and the back of her top if she
+// faced out, and her face when she faces in.
 const DRAWN = { out: 67 * SCALE, in: 50 * SCALE };
 /** Her arm is at the frame's edge until it is this far inside it. */
 const CROSSING = 30;
 /** Jeff notices her: his eyes start for her and are on her, in seconds. */
 const NOTICE: [number, number] = [0.15, 0.4];
 /** She stands at the desk, arm at work or at rest. */
-const STANDS: [number, number][] = [
-  [1.65, 3.09],
-  [7.6, 9.96],
-];
+const STANDS: [number, number] = [1.65, 4.2];
 /** The two of them look at each other. */
-const LOOK: [number, number] = [8.9, 9.8];
+const LOOK: [number, number] = [3, 3.95];
+/** He is at his work again. */
+const TYPES = 5.6;
 
 const worst = {
   reachError: 0,
@@ -49,8 +47,6 @@ const worst = {
   spanMin: Infinity,
   handover: 0,
   headroom: Infinity,
-  turnFrames: Infinity,
-  turnStep: 0,
   depthChange: 0,
   upperStep: 0,
   foreStep: 0,
@@ -59,7 +55,6 @@ const worst = {
   elbowStep: 0,
   outermost: Infinity,
   lead: Infinity,
-  bare: 0,
   look: Infinity,
 };
 const failures: string[] = [];
@@ -126,8 +121,6 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
 (["right", "left"] as Side[]).forEach((from) => {
   for (let phase = 0; phase < PHASES; phase++) {
     let before: ReturnType<typeof joints> | null = null;
-    const turning = { head: 0, body: 0 };
-    let bare = 0;
     let look = 0;
     for (let i = 0; i <= DURATION * FPS; i++) {
       const t = Math.min((i + phase / PHASES) / FPS, DURATION);
@@ -141,7 +134,6 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
       // reach would show as the fist missing it. The held mug is drawn from
       // the target, so the same number is how far its handle is from her
       // fist.
-      // Out of the picture she is put back where her second visit starts.
       const span = dist(shoulder, pose.fist) / REACH;
       if (inSight) {
         worst.reachError = Math.max(worst.reachError, dist(fist, pose.fist));
@@ -164,9 +156,8 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
 
       if (OFFSTAGE.some((gone) => within(t, gone)) && inSight)
         failures.push(`${at}: still in the picture`);
-      if (!inSight && t > CUES.pickUp && t < CUES.setDown) bare++;
 
-      if (STANDS.some((stand) => within(t, stand))) {
+      if (within(t, STANDS)) {
         worst.outermost = Math.min(worst.outermost, reach.from);
         if (
           pose.root.x -
@@ -175,6 +166,17 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
         )
           failures.push(`${at}: off her mark`);
       }
+
+      // She faces him the whole time: nothing of her turns.
+      if (
+        before &&
+        (pose.turn !== before.pose.turn ||
+          pose.headTurn !== before.pose.headTurn ||
+          pose.look.x !== before.pose.look.x ||
+          pose.look.y !== before.pose.look.y ||
+          pose.head.tilt !== before.pose.head.tilt)
+      )
+        failures.push(`${at}: she turns`);
 
       // The look: her face and her eyes are toward him and she is smiling;
       // his eyes and his head are toward her.
@@ -191,30 +193,14 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
       const { gaze, tilt } = pose.jeff;
       if (t < NOTICE[0] && (gaze.x || gaze.y || tilt))
         failures.push(`${at}: Jeff moves before he notices her`);
-      if (within(t, [NOTICE[1], 2.2]) && (gaze.x > -5.9 || tilt > -2.9))
+      if (within(t, [NOTICE[1], 2]) && (gaze.x > -5.9 || tilt > -2.9))
         failures.push(`${at}: Jeff has not noticed her`);
       // Jeff's arms are never asked for anything, and he types again after.
-      if (
-        pose.jeff.typing !==
-        (t < NOTICE[0] || within(t, [4.2, 6.2799]) || t >= 11.44)
-      )
+      if (pose.jeff.typing !== (t < NOTICE[0] || t >= TYPES))
         failures.push(`${at}: typing out of turn`);
 
       if (before && (inSight || before.inSight)) {
-        // A turn is spread over enough frames to be seen as a turn, and no
-        // frame of it does more than its share.
-        (["head", "body"] as const).forEach((part) => {
-          const key = part === "head" ? "headTurn" : "turn";
-          const step = Math.abs(pose[key] - before!.pose[key]);
-          if (step > 1e-6) {
-            turning[part]++;
-            worst.turnStep = Math.max(worst.turnStep, step);
-          } else if (turning[part]) {
-            worst.turnFrames = Math.min(worst.turnFrames, turning[part]);
-            turning[part] = 0;
-          }
-        });
-        // Her arm changes from behind the desk to in front of it only
+        // Her arm changes from in front of the desk to behind it only
         // while all of it is above the desk's top: her elbow, her fist and
         // the ends of her fingers.
         if (pose.behind !== before.pose.behind) {
@@ -250,15 +236,12 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
       }
       before = now;
     }
-    worst.bare = Math.max(worst.bare, bare / FPS);
     worst.look = Math.min(worst.look, look / FPS);
   }
 
-  // At each handover the held mug must be exactly where the desk draws it.
-  [CUES.pickUp, CUES.setDown].forEach((t) => {
-    const { pose } = joints(from, t);
-    worst.handover = Math.max(worst.handover, dist(pose.fist, MUG.handle));
-  });
+  // As she lets go the held mug must be exactly where the desk draws it.
+  const { pose } = joints(from, CUES.setDown);
+  worst.handover = Math.max(worst.handover, dist(pose.fist, MUG.handle));
 
   // He is left as he was found.
   [0, DURATION].forEach((t) => {
@@ -278,7 +261,7 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
   ["spanMin", "shoulder to fist, least (of the arm's length)", (v) => v > 0.4],
   [
     "handover",
-    "mug off its resting place at a handover (units)",
+    "mug off its resting place as she lets go (units)",
     (v) => v < 0.01,
   ],
   [
@@ -286,11 +269,9 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
     "top of her hair below the top of the frame (units)",
     (v) => v >= 0,
   ],
-  ["turnFrames", "shortest turn of her head or body (frames)", (v) => v >= 20],
-  ["turnStep", "most turn in one frame (of a quarter turn)", (v) => v <= 0.06],
   [
     "depthChange",
-    "her arm below the desk's top as it goes behind it or comes in front (units)",
+    "her arm below the desk's top as it goes behind it (units)",
     (v) => v <= 1,
   ],
   ["upperStep", "upper arm, most in one frame (deg)", (v) => v <= 6],
@@ -308,11 +289,10 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
     "her head or body further in than her arm and cup at the frame's edge (units)",
     (v) => v >= 4,
   ],
-  ["bare", "desk bare with nobody in sight (s)", (v) => v >= 1.2 && v <= 1.6],
   ["look", "the two of them looking at each other (s)", (v) => v >= 0.9],
 ];
-if (DURATION < 10.5 || DURATION > 12)
-  failures.push(`the swap takes ${DURATION}s`);
+if (DURATION < 5.5 || DURATION > 6.5)
+  failures.push(`the visit takes ${DURATION}s`);
 
 limits.forEach(([key, label, ok]) => {
   const pass = ok(worst[key]);
