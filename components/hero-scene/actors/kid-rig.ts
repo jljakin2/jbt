@@ -17,17 +17,17 @@ export type KidSpec = {
 };
 
 export const KIDS: KidSpec[] = [
-  { id: "seven", height: 122, heads: 6, top: "var(--hero-eye)", gait: "run" },
+  { id: "seven", height: 110, heads: 6, top: "var(--hero-eye)", gait: "run" },
   {
     id: "four",
-    height: 102,
+    height: 94,
     heads: 5.5,
     top: "var(--hero-wife-gold)",
     gait: "run",
   },
   {
     id: "two",
-    height: 86,
+    height: 80,
     heads: 4.75,
     top: "var(--hero-mug-teal)",
     gait: "toddle",
@@ -38,8 +38,10 @@ export const KIDS: KidSpec[] = [
 // The picture is seen from Jeff's eyes, which are 120cm off the floor as he
 // sits. The boys run behind his chair, where a centimetre is 3.7 stage
 // units against about 4.4 for Jeff's own shoulders, and whatever is at his
-// eye height stays level with his eyes. So the eldest, at 122cm, comes up
-// to Jeff's brow and no higher. The desk hides them from about 63cm down.
+// eye height stays level with his eyes. So the eldest, who stands as high
+// as his father's waist, comes up to the end of Jeff's nose, and the desk
+// hides all of them from about 63cm down: of the little one, all but his
+// face.
 const UNITS_PER_CM = 3.7;
 const EYE_LEVEL = { y: 82, height: 120 };
 /** The head every boy's head is scaled from, crown of his hair to chin. */
@@ -59,7 +61,7 @@ const mix = (from: number, to: number, by: number) => from + (to - from) * by;
 /** Sizes of one boy's parts, in stage units, from his height. */
 export function kidFigure(spec: KidSpec) {
   // 0 for the two year old, 1 for the seven year old.
-  const grown = (spec.height - 86) / 36;
+  const grown = (spec.height - 80) / 30;
   // A head hardly grows between two and seven and everything below it
   // does: the little one's head is as wide as his shoulders, and his arms
   // only just reach over it.
@@ -67,8 +69,6 @@ export function kidFigure(spec: KidSpec) {
   const headScale = head / (HEAD.chin - HEAD.top);
   const headTop = EYE_LEVEL.y + (EYE_LEVEL.height - spec.height) * UNITS_PER_CM;
   const neck = 3 + 3 * grown;
-  const cm = (little: number, big: number) =>
-    mix(little, big, grown) * UNITS_PER_CM;
   return {
     grown,
     headScale,
@@ -78,10 +78,10 @@ export function kidFigure(spec: KidSpec) {
     /** Base of the neck, where his collar sits, when he stands straight. */
     neckY: headTop + head + neck,
     /** Half the width of him at the shoulders, as seen from where we are. */
-    shoulder: 24 + 11 * grown,
+    shoulder: 21.5 + 10 * grown,
     arm: {
-      upper: cm(12.5, 18.5),
-      fore: cm(10.5, 15.5),
+      upper: 0.15 * spec.height * UNITS_PER_CM,
+      fore: 0.125 * spec.height * UNITS_PER_CM,
       /** Thickness at the shoulder; the forearm is a little slimmer. */
       width: 15 + 2 * grown,
     },
@@ -143,13 +143,14 @@ export function kidAttributes(spec: KidSpec, pose: KidPose) {
 
   // Arm angles in degrees, each relative to its parent: 0 hangs straight
   // down and a negative angle is forward. A runner's elbows stay bent and
-  // his arms pump in turn. The toddler holds his out and up, and they wave
+  // his arms pump in turn. The toddler runs with his hands in the air
+  // either side of his head, where they show over the desk, and they wave
   // as he rocks. Reaching, the arms come up in front.
   const pump = 46 - 6 * figure.grown;
   const running = toddling
     ? {
-        lead: { upper: -72 - 10 * follow, fore: -62 + 12 * follow },
-        trail: { upper: 58 - 10 * follow, fore: 68 + 12 * follow },
+        lead: { upper: -125 - 10 * follow, fore: -40 + 12 * follow },
+        trail: { upper: 125 - 10 * follow, fore: 40 + 12 * follow },
       }
     : {
         lead: { upper: 8 - pump * swing, fore: -(88 + 16 * follow) },
@@ -179,8 +180,8 @@ export function kidAttributes(spec: KidSpec, pose: KidPose) {
   const wave = 2 * Math.PI * pose.wave;
   const loose = effort * (1 - tuck);
   const raised = {
-    upper: mix(150 + 12 * Math.sin(wave) * effort, 164 - lean, tuck),
-    fore: mix(26 + 16 * Math.sin(wave - 0.9) * effort, 22, tuck),
+    upper: mix(150 + 12 * Math.sin(wave) * effort, 174 - lean, tuck),
+    fore: mix(26 + 16 * Math.sin(wave - 0.9) * effort, 14, tuck),
   };
   const whip = 20 * Math.sin(wave - 1.7) * loose;
   const flop = 24 * Math.sin(wave - 2.6) * loose;
