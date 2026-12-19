@@ -666,7 +666,15 @@ export type Pose = WifePose & {
   /** 0 to 1: how far Jeff's eyes have gone to the fresh cup. */
   jeffGlance: number;
   jeffPauses: boolean;
+  /**
+   * 0 to 1: how far she is held clear of the room's fade. Standing at the
+   * desk she is all there, though her elbow is out where the wall is not.
+   */
+  solid: number;
 };
+
+/** How far in she is when that starts, and when she is wholly clear. */
+const SOLID = [40, 65];
 
 /** Her pose `t` seconds into a swap of the mug that stands on `side`. */
 export function poseAt(t: number, side: Side): Pose {
@@ -702,6 +710,9 @@ export function poseAt(t: number, side: Side): Pose {
     },
     root,
     side,
+    solid: inOut(
+      Math.max(0, Math.min(1, (step.x - SOLID[0]) / (SOLID[1] - SOLID[0]))),
+    ),
     fist,
     shoulder: shoulderDrop,
     // Going empty-handed, her elbow points back the way she came, like the
