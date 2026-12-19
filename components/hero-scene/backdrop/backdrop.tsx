@@ -545,6 +545,276 @@ export function Backdrop() {
         />
       </g>
 
+      {/* On top of the shelves: a stack of books lying flat, a basket, a
+          framed print leaning on the wall, a vase, and a trailing plant in
+          a pot at the window end, its stems hanging down the front and the
+          side of the shelves. */}
+      <g data-part="shelf-top">
+        <rect
+          x="18"
+          y="-2"
+          width="30"
+          height="5"
+          rx="1"
+          fill="var(--hero-room-book-g)"
+        />
+        <rect
+          x="21"
+          y="-7"
+          width="26"
+          height="5"
+          rx="1"
+          fill="var(--hero-room-book-f)"
+        />
+        <rect
+          x="20"
+          y="-11.5"
+          width="22"
+          height="4.5"
+          rx="1"
+          fill="var(--hero-room-book-e)"
+        />
+        <path
+          d="M68 -16H96L94 0.5Q93.7 3 91 3H73Q70.3 3 70 0.5Z"
+          fill="var(--hero-room-wood)"
+        />
+        <path
+          d="M68.700 -10H95.300M69.400 -4H94.600"
+          stroke="var(--hero-room-book-b)"
+          strokeWidth="1.4"
+        />
+        <g transform="rotate(-4 151 3)">
+          <rect
+            x="125"
+            y="-31"
+            width="26"
+            height="34"
+            rx="2"
+            fill="var(--hero-room-wood)"
+          />
+          <rect
+            x="128"
+            y="-28"
+            width="20"
+            height="28"
+            fill="var(--hero-room-trim)"
+          />
+          <path
+            d="M132 -4V-16A6 6 0 0 1 144 -16V-4Z"
+            fill="var(--hero-room-book-f)"
+          />
+        </g>
+        <path
+          d="M176 -24H184V-19C190 -16 192 -10 191 -5C190.500 0 188 3 185 3H175C172 3 169.500 0 169 -5C168 -10 170 -16 176 -19Z"
+          fill="var(--hero-room-book-a)"
+        />
+        <g data-part="vine">
+          <path
+            d="M309 -6C309 -2.0 316 -2.0 316 2C316 8.0 325 8.0 325 14C325 27.0 323 27.0 323 40C323 53.0 326 53.0 326 66C326 79.0 323 79.0 323 92C323 102.0 325 102.0 325 112M300 -6C300 0.0 305 0.0 305 6C305 16.0 307 16.0 307 26C307 37.0 304 37.0 304 48C304 58.0 307 58.0 307 68M292 -6C292 -0.5 288 -0.5 288 5C288 13.5 290 13.5 290 22C290 29.0 288 29.0 288 36"
+            stroke="var(--hero-room-leaf-shade)"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+          <path
+            d="M288 -14H312L310.200 1C310 2.2 309 3 307.800 3H292.200C291 3 290 2.2 289.800 1Z"
+            fill="var(--hero-room-pot)"
+          />
+          <g fill="var(--hero-room-leaf)">
+            <ellipse
+              cx="293"
+              cy="-18"
+              rx="6"
+              ry="7.5"
+              transform="rotate(-28 293 -18)"
+            />
+            <ellipse
+              cx="307"
+              cy="-18"
+              rx="6"
+              ry="7.5"
+              transform="rotate(28 307 -18)"
+            />
+            <ellipse cx="300" cy="-22" rx="6.5" ry="8.5" />
+            <ellipse
+              cx="317.1"
+              cy="8.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 317.1 8.0)"
+            />
+            <ellipse
+              cx="328.3"
+              cy="18.3"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(38 328.3 18.3)"
+            />
+            <ellipse
+              cx="320.6"
+              cy="27.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 320.6 27.0)"
+            />
+            <ellipse
+              cx="326.5"
+              cy="35.7"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(38 326.5 35.7)"
+            />
+            <ellipse
+              cx="319.8"
+              cy="44.3"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 319.8 44.3)"
+            />
+            <ellipse
+              cx="327.9"
+              cy="53.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(38 327.9 53.0)"
+            />
+            <ellipse
+              cx="322.4"
+              cy="61.7"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 322.4 61.7)"
+            />
+            <ellipse
+              cx="329.2"
+              cy="70.3"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(38 329.2 70.3)"
+            />
+            <ellipse
+              cx="321.1"
+              cy="79.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 321.1 79.0)"
+            />
+            <ellipse
+              cx="326.6"
+              cy="87.7"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(38 326.6 87.7)"
+            />
+            <ellipse
+              cx="319.9"
+              cy="97.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 319.9 97.0)"
+            />
+            <ellipse
+              cx="328.1"
+              cy="107.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(38 328.1 107.0)"
+            />
+            <ellipse
+              cx="301.9"
+              cy="11.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 301.9 11.0)"
+            />
+            <ellipse
+              cx="310.1"
+              cy="21.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(38 310.1 21.0)"
+            />
+            <ellipse
+              cx="303.1"
+              cy="31.5"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 303.1 31.5)"
+            />
+            <ellipse
+              cx="307.9"
+              cy="42.5"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(38 307.9 42.5)"
+            />
+            <ellipse
+              cx="301.1"
+              cy="53.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 301.1 53.0)"
+            />
+            <ellipse
+              cx="309.9"
+              cy="63.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(38 309.9 63.0)"
+            />
+            <ellipse
+              cx="284.9"
+              cy="9.2"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 284.9 9.2)"
+            />
+            <ellipse
+              cx="293.1"
+              cy="17.8"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(38 293.1 17.8)"
+            />
+            <ellipse
+              cx="285.6"
+              cy="29.0"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(-38 285.6 29.0)"
+            />
+            <ellipse
+              cx="325"
+              cy="115.5"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(0 325 115.5)"
+            />
+            <ellipse
+              cx="307"
+              cy="71.5"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(0 307 71.5)"
+            />
+            <ellipse
+              cx="288"
+              cy="39.5"
+              rx="3.1"
+              ry="4.4"
+              transform="rotate(0 288 39.5)"
+            />
+          </g>
+          <ellipse
+            cx="300"
+            cy="-19"
+            rx="3"
+            ry="6"
+            fill="var(--hero-room-leaf-shade)"
+            opacity="0.5"
+          />
+        </g>
+      </g>
+
       {/* The window sits in the middle of the wall to the right of the
           shelves, a little smaller than drawn, its head level with theirs. */}
       <g
@@ -643,19 +913,28 @@ export function Backdrop() {
       {/* His two guitars on floor stands, one under each side of the
           window: a dreadnought and a red solid-body electric with a maple
           neck. They stand upright and are turned a little in towards each
-          other, so each is drawn a little narrower than face on. Each is
+          other, so each is drawn a touch narrower than face on, with its side
+          showing on the outside. Each is
           drawn about the foot of its body, which is down behind the desk
           with the stand's legs, so only the yoke that holds its neck
           shows. */}
       <g
         data-part="guitar"
-        transform="translate(366 312) rotate(2) scale(0.8 0.9)"
+        transform="translate(371 312) rotate(1.5) scale(0.86 0.9)"
       >
         <path
           d="M-7.5 -103V-99Q-7.5 -96.5 -5 -96.5H5Q7.5 -96.5 7.5 -99V-103"
           stroke="var(--hero-room-stand)"
           strokeWidth="2.6"
           strokeLinecap="round"
+        />
+        {/* Its side, which the turn shows. */}
+        <path
+          transform="translate(-4.5 0)"
+          d="M0 0C13 0 24.2 -6 24.2 -18C24.2 -27 17 -31 16 -38C15.2 -43.5 17.8 -46 17.8 -51.5C17.8 -58.5 11 -62 0 -62C-11 -62 -17.8 -58.5 -17.8 -51.5C-17.8 -46 -15.2 -43.5 -16 -38C-17 -31 -24.2 -27 -24.2 -18C-24.2 -6 -13 0 0 0Z"
+          fill="var(--hero-room-guitar-edge)"
+          stroke="var(--hero-room-guitar-edge)"
+          strokeWidth="1.4"
         />
         <path
           d="M0 0C13 0 24.2 -6 24.2 -18C24.2 -27 17 -31 16 -38C15.2 -43.5 17.8 -46 17.8 -51.5C17.8 -58.5 11 -62 0 -62C-11 -62 -17.8 -58.5 -17.8 -51.5C-17.8 -46 -15.2 -43.5 -16 -38C-17 -31 -24.2 -27 -24.2 -18C-24.2 -6 -13 0 0 0Z"
@@ -715,13 +994,21 @@ export function Backdrop() {
       </g>
       <g
         data-part="electric"
-        transform="translate(427 301) rotate(-2) scale(0.8 0.9)"
+        transform="translate(432 301) rotate(-1.5) scale(0.86 0.9)"
       >
         <path
           d="M-7 -97V-93Q-7 -90.5 -4.5 -90.5H4.5Q7 -90.5 7 -93V-97"
           stroke="var(--hero-room-stand)"
           strokeWidth="2.6"
           strokeLinecap="round"
+        />
+        {/* Its side, which the turn shows. */}
+        <path
+          transform="translate(2.2 0)"
+          d="M0 0C11 0 19.5 -4 19.5 -15C19.5 -22 15 -25 15 -30C15 -35 17 -38 16 -43C15.3 -47 12 -48.5 10.5 -46.5C9 -44 7 -40 4 -39.5H-4C-7 -40 -8.5 -45 -10 -49C-11.5 -53 -15.5 -53.5 -16.5 -49C-17.5 -44 -14.5 -37 -15 -31C-15.5 -25 -19.5 -22 -19.5 -15C-19.5 -4 -11 0 0 0Z"
+          fill="var(--hero-room-electric-edge)"
+          stroke="var(--hero-room-electric-edge)"
+          strokeWidth="1.4"
         />
         <path
           d="M0 0C11 0 19.5 -4 19.5 -15C19.5 -22 15 -25 15 -30C15 -35 17 -38 16 -43C15.3 -47 12 -48.5 10.5 -46.5C9 -44 7 -40 4 -39.5H-4C-7 -40 -8.5 -45 -10 -49C-11.5 -53 -15.5 -53.5 -16.5 -49C-17.5 -44 -14.5 -37 -15 -31C-15.5 -25 -19.5 -22 -19.5 -15C-19.5 -4 -11 0 0 0Z"
