@@ -1,7 +1,7 @@
 import { MugArt } from "../mug";
 import { ARM, FIST, type RigAttributes } from "./wife-rig";
 import { STAGE } from "../geometry";
-import { COLLAR, HEAD } from "./wife-shapes";
+import { HEAD } from "./wife-shapes";
 
 // She is drawn around the base of her neck and stands behind the desk, so the
 // body goes in backstage and the reaching arm, with whatever it holds, goes
@@ -25,6 +25,7 @@ const FINGERS = [
 ];
 
 const SKIN = "var(--hero-wife-skin)";
+const TOP = "var(--hero-wife-top)";
 const HAIR = "var(--hero-wife-hair)";
 const HAIR_DEEP = "var(--hero-wife-hair-deep)";
 const FACE_ID = "hero-wife-face";
@@ -56,6 +57,8 @@ function FarArm({ at }: PartProps) {
       </g>
       <path d={`M-6.5 0H6.5L5.5 ${ARM.upper}H-5.5Z`} fill={SKIN} />
       <circle r="7" fill={SKIN} />
+      <path d="M-8.5 0H8.5L7.6 21H-7.6Z" fill={TOP} />
+      <circle r="8.5" fill={TOP} />
     </g>
   );
 }
@@ -110,6 +113,8 @@ function WorkingArm({ at }: PartProps) {
         fill={SKIN}
       />
       <circle r="7" fill={SKIN} />
+      <path d="M-8.5 0H8.5L7.6 21H-7.6Z" fill={TOP} />
+      <circle r="8.5" fill={TOP} />
     </g>
   );
 }
@@ -138,18 +143,7 @@ export function WifeBody({ at }: PartProps) {
       </g>
       <g data-rig="torso" transform={t.torso}>
         <path data-rig="shoulders" d={d.shoulders} fill={SKIN} />
-        <g
-          style={{ mixBlendMode: "multiply" }}
-          opacity="0.55"
-          stroke="var(--hero-skin-shade)"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-        >
-          {COLLAR.map((bone) => (
-            <path key={bone} d={bone} />
-          ))}
-        </g>
-        <path data-rig="top" d={d.top} fill="var(--hero-wife-top)" />
+        <path data-rig="top" d={d.top} fill={TOP} />
         <g fill="var(--hero-wife-top-light)">
           <path data-rig="bustOuter" d={d.bustOuter} />
           <path data-rig="bustInner" d={d.bustInner} />
