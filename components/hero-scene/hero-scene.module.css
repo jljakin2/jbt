@@ -18,7 +18,6 @@
   --hero-eye: #48466d;
   --hero-desk: #875a42;
   --hero-mug: #0ea5e9;
-  --hero-coffee: #995802;
   --hero-white: white;
   --hero-steam: #80808c;
   --hero-mug-gold: #e2a93b;
@@ -31,6 +30,7 @@
   --hero-wife-hair: #4a2b17;
   --hero-wife-top: #27272a;
   --hero-wife-gold: #e2a93b;
+  --hero-dino: #6aa84f;
   --hero-screen: #9fd4ff;
   --hero-screen-strength: 0.55;
 }
@@ -243,54 +243,27 @@
   }
 }
 
-/* The cup. Unless told otherwise it is finished: no steam, and coffee on
-   its lip and down its side. */
-.mugSteam,
-.mugDrip {
+/* The cup. Unless told otherwise it is finished: no steam. */
+.mugSteam {
+  opacity: 0;
   transition-property: opacity;
   transition-duration: 600ms;
   transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.mugSteam {
-  opacity: 0;
-}
-
-/* A fresh one is clean and steams. */
+/* A fresh one steams. */
 .mugFull .mugSteam {
   opacity: 1;
-}
-
-.mugFull .mugDrip {
-  opacity: 0;
 }
 
 /* A fresh cup on the desk goes cold and is drunk, in less time than anyone
    takes to come back for it. It runs once and stays at its end, which is
    the finished cup above; so does a cup that may not move. */
-.stage[data-stage] .mugCooling :is(.mugSteam, .mugDrip) {
-  animation-duration: 170s;
-  animation-fill-mode: both;
-}
-
 .stage[data-stage] .mugCooling .mugSteam {
   animation-name: mug-steam;
+  animation-duration: 170s;
+  animation-fill-mode: both;
   animation-timing-function: linear;
-}
-
-.stage[data-stage] .mugCooling .mugDrip {
-  animation-name: mug-drip;
-  animation-timing-function: step-end;
-}
-
-@keyframes mug-drip {
-  0% {
-    opacity: 0;
-  }
-  40%,
-  100% {
-    opacity: 1;
-  }
 }
 
 /* It arrives steaming, so the steam is there from the start. */

@@ -64,7 +64,7 @@ export function Stage({ label, children }: StageProps) {
   const [playing, setPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [mug, setMugState] = useState<MugState>({
-    side: "right",
+    side: "left",
     onDesk: true,
     design: 0,
     fresh: false,

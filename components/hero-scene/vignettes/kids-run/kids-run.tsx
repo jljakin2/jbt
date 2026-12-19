@@ -18,11 +18,13 @@ const GLANCE = { x: 5.5, y: 2 };
 /** How far his head turns after them, in degrees. */
 const TURN = 2.5;
 
-// The boys chase each other through behind Jeff and back again. They come
-// in on the cup's side first.
+/** The side they come in by next: the other one each time it is put on. */
+let nextEnter: Side = "right";
+
+// The boys chase each other through behind Jeff and back again.
 export function KidsRun({ onEnd }: { onEnd: () => void }) {
-  const { mug, directJeff } = useStage();
-  const enter = useRef<Side>(mug.side).current;
+  const { directJeff } = useStage();
+  const enter = useRef(nextEnter).current;
   const toward = enter === "left" ? 1 : -1;
 
   const cast = useRef<SVGGElement>(null);
@@ -47,7 +49,10 @@ export function KidsRun({ onEnd }: { onEnd: () => void }) {
         typing: jeff.typing,
       });
     },
-    onEnd,
+    () => {
+      nextEnter = enter === "right" ? "left" : "right";
+      onEnd();
+    },
   );
 
   // Drawn back to front: the biggest furthest away, the little one nearest.

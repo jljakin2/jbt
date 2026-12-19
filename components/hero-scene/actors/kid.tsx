@@ -8,9 +8,7 @@ import type { KidAttributes, KidSpec } from "./kid-rig";
 /** His shirt runs on well past the desk; the slot clips it there. */
 const TORSO = 190;
 
-// The dinosaur suit's green is the one colour on the stage that is not in
-// its palette: nothing else in the room is green.
-const DINO = "#6aa84f";
+const DINO = "var(--hero-dino)";
 const DINO_SPIKE = "var(--hero-mug-gold)";
 const NOODLE = "var(--hero-mug)";
 
