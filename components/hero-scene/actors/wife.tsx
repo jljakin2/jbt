@@ -56,8 +56,8 @@ function FarArm({ at }: PartProps) {
       </g>
       <path d={`M-6.5 0H6.5L5.5 ${ARM.upper}H-5.5Z`} fill={SKIN} />
       <circle r="7" fill={SKIN} />
-      <path d="M-8.5 0H8.5L7.6 21H-7.6Z" fill={TOP} />
-      <circle r="8.5" fill={TOP} />
+      <path d="M-7.6 0H7.6L7 19H-7Z" fill={TOP} />
+      <circle r="7.6" fill={TOP} />
     </g>
   );
 }
@@ -112,8 +112,8 @@ function WorkingArm({ at }: PartProps) {
         fill={SKIN}
       />
       <circle r="7" fill={SKIN} />
-      <path d="M-8.5 0H8.5L7.6 21H-7.6Z" fill={TOP} />
-      <circle r="8.5" fill={TOP} />
+      <path d="M-7.6 0H7.6L7 19H-7Z" fill={TOP} />
+      <circle r="7.6" fill={TOP} />
     </g>
   );
 }
@@ -132,7 +132,7 @@ export function WifeBody({ at }: PartProps) {
       />
       <g data-rig="neck" transform={t.neck}>
         <path data-rig="throat" d={d.throat} fill={SKIN} />
-        <g style={{ mixBlendMode: "multiply" }} opacity="0.5">
+        <g style={{ mixBlendMode: "multiply" }} opacity="0.22">
           <path
             data-rig="neckShade"
             d={d.neckShade}

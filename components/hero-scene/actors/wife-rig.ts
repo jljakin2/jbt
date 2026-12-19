@@ -14,7 +14,7 @@ export const SCALE = 1.26;
 
 /** Shoulder pivot relative to the base of her neck, then two bones. */
 export const ARM = {
-  shoulder: { x: -44, y: 23 },
+  shoulder: { x: -41, y: 22 },
   upper: 52,
   fore: 44,
 } as const;
@@ -159,7 +159,7 @@ const HEAD_TURNED = { slid: 7, squeeze: 0.28, narrow: 0.1, hair: 5 };
  * shoulder: square on; facing the middle of the stage; and facing the
  * wings, where it trails her.
  */
-const FAR_OUT = { square: 8, toward: 6, away: 4 };
+const FAR_OUT = { square: 8, toward: -10, away: 4 };
 
 /** Where the cup goes once it is out of her hand: nowhere near. */
 const WAITING = "translate(-2000 0)";
