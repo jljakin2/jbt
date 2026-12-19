@@ -1,5 +1,5 @@
 import { MIRROR_X, MUG, type Side } from "../geometry";
-import { SHAPES } from "./wife-shapes";
+import { lips, SHAPES, SQUARE, TURNED } from "./wife-shapes";
 
 // One rig, posed by numbers. Positions are blocked for the left of the desk
 // and the whole figure is mirrored for the right, so the arm she works with
@@ -7,7 +7,7 @@ import { SHAPES } from "./wife-shapes";
 
 /** Shoulder pivot relative to the base of her neck, then two bones. */
 export const ARM = {
-  shoulder: { x: -52, y: 26 },
+  shoulder: { x: -46, y: 25 },
   upper: 52,
   fore: 44,
 } as const;
@@ -108,28 +108,6 @@ export type RigAttributes = ReturnType<typeof rigAttributes>;
 
 const mix = (from: number, to: number, by: number) => from + (to - from) * by;
 
-// Closed lips: a level line at 0, which the smile bows downward and widens.
-// Three-quarters on, the half of them on her far side is the shorter.
-function mouthPath(smile: number, by: number, way: 1 | -1) {
-  const half = 8 + 2 * smile;
-  const near = 10.5 - 1.8 * smile;
-  const far = 22.5 + 1.2 * smile;
-  const left = mix(-half, way > 0 ? near : -far, by);
-  const right = mix(half, way > 0 ? far : -near, by);
-  const top = 19.4 - 0.9 + 4.7 * smile;
-  const bottom = 19.4 + 0.9 + 7.1 * smile;
-  const third = (right - left) / 3;
-  const under = (right - left) * mix(0.25, 1 / 6, by);
-  return `M${n(left)} 19.4C${n(left + third)} ${n(top)} ${n(right - third)} ${n(top)} ${n(right)} 19.4C${n(right - under)} ${n(bottom)} ${n(left + under)} ${n(bottom)} ${n(left)} 19.4Z`;
-}
-
-/** An ellipse as a path, so that it can be redrawn like any other outline. */
-function oval(cx: number, cy: number, rx: number, ry: number) {
-  const kx = 0.5523 * rx;
-  const ky = 0.5523 * ry;
-  return `M${n(cx - rx)} ${n(cy)}C${n(cx - rx)} ${n(cy - ky)} ${n(cx - kx)} ${n(cy - ry)} ${n(cx)} ${n(cy - ry)}C${n(cx + kx)} ${n(cy - ry)} ${n(cx + rx)} ${n(cy - ky)} ${n(cx + rx)} ${n(cy)}C${n(cx + rx)} ${n(cy + ky)} ${n(cx + kx)} ${n(cy + ry)} ${n(cx)} ${n(cy + ry)}C${n(cx - kx)} ${n(cy + ry)} ${n(cx - rx)} ${n(cy + ky)} ${n(cx - rx)} ${n(cy)}Z`;
-}
-
 /** How turned she has to be before her far arm is the one behind her. */
 export const TURNED_FROM = 0.5;
 /** Shoulders seen three-quarters on, as a share of their full width. */
@@ -154,7 +132,8 @@ export function rigAttributes(pose: WifePose) {
   const mirror =
     pose.side === "right" ? `translate(${n(MIRROR_X)} 0) scale(-1 1)` : "";
   const placed = `${mirror} translate(${n(root.x)} ${n(root.y)}) rotate(${n(root.lean)})`;
-  const headAt = `translate(${n(head.x)} ${n(head.y)}) rotate(${n(head.tilt)}) scale(${HEAD_SCALE})`;
+  // Her head narrows through the middle of a turn, where the drawings swap.
+  const headAt = `translate(${n(head.x)} ${n(head.y)}) rotate(${n(head.tilt)}) scale(${n(HEAD_SCALE * (1 - 0.14 * Math.sin(Math.PI * turnedBy(turn))))} ${HEAD_SCALE})`;
   // The thumb only comes out once the fingers are most of the way closed.
   const thumbOut = Math.max(0, 2 * grip - 1);
   const turned = Math.abs(turn) >= TURNED_FROM;
@@ -180,9 +159,13 @@ export function rigAttributes(pose: WifePose) {
       head: headAt,
       // The neck keeps its base on the shoulders and its top under the chin.
       neck: `matrix(1 0 ${n(-head.x / 60)} ${n((-20 - head.y) / 30)} 0 14)`,
-      features: `translate(${n(mix(look.x + 12 * turn, 0.35 * look.x, by))} ${n(look.y)})`,
-      eyes: `translate(0 -1.5) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1.5)`,
-      earShade: sided,
+      // The three-quarter drawing faces +x, and is mirrored to face -x.
+      headTurned: sided,
+      hairBackTurned: sided,
+      featuresSquare: `translate(${n(look.x + 10 * turn)} ${n(look.y)})`,
+      featuresTurned: `translate(${n(0.35 * look.x * way)} ${n(look.y)})`,
+      eyesSquare: `translate(0 -1) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1)`,
+      eyesTurned: `translate(0 -1) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1)`,
       upper,
       upperBehind: upper,
       farUpper,
@@ -203,15 +186,16 @@ export function rigAttributes(pose: WifePose) {
     },
     opacity: {
       mug: pose.holding ? 1 : 0,
-      earShade: by,
-      // Facing the wings it is her other ear, and its hoop, that show.
-      otherEar: way < 0 ? 1 : 0,
-      ring: way < 0 ? 1 - by : 1,
-      otherRing: way < 0 ? by : 0,
     },
     // Whichever arm is on her far side as she walks is drawn behind her,
     // unless it is carrying something.
     display: {
+      // One drawing of her head or the other: they swap mid-turn.
+      headSquare: show(by < 0.5),
+      headTurned: show(by >= 0.5),
+      sweep: show(way < 0),
+      ringSquare: show(true),
+      ringTurned: show(way > 0),
       arm: show(!turned || way > 0 || pose.holding),
       armBehind: show(turned && way < 0 && !pose.holding),
       farArm: show(!turned || way < 0),
@@ -219,25 +203,10 @@ export function rigAttributes(pose: WifePose) {
     },
     d: {
       ...outlines(by, way),
-      mouth: mouthPath(pose.smile, by, way),
-      eyeLeft: oval(
-        mix(-13.2, way > 0 ? 7 : -23.5, by),
-        -1.5,
-        mix(2.6, way > 0 ? 2.6 : 2.1, by),
-        2.6,
-      ),
-      eyeRight: oval(
-        mix(13.2, way > 0 ? 23.5 : -7, by),
-        -1.5,
-        mix(2.6, way > 0 ? 2.1 : 2.6, by),
-        2.6,
-      ),
-      ring: oval(
-        way > 0 ? mix(-34.5, -24, by) : -34.5,
-        mix(16.5, 15.5, by),
-        4.4,
-        4.4,
-      ),
+      lipUpperSquare: lips(pose.smile, SQUARE.lip).upper,
+      lipLowerSquare: lips(pose.smile, SQUARE.lip).lower,
+      lipUpperTurned: lips(pose.smile, TURNED.lip).upper,
+      lipLowerTurned: lips(pose.smile, TURNED.lip).lower,
     },
   };
 }

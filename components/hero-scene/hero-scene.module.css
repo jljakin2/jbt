@@ -28,6 +28,11 @@
   --hero-laptop-base: #424242;
   --hero-wife-skin: #fbd5b4;
   --hero-wife-hair: #4a2b17;
+  --hero-wife-hair-deep: #38200f;
+  --hero-wife-hair-light: #6b4226;
+  --hero-wife-lip: #cf7468;
+  --hero-wife-lip-light: #e08e80;
+  --hero-wife-nose: #eeb08a;
   --hero-wife-top: #27272a;
   --hero-wife-gold: #e2a93b;
   --hero-dino: #6aa84f;
@@ -41,6 +46,8 @@
   --hero-steam: white;
   --hero-screen-strength: 0.4;
   --hero-wife-hair: #5e3a20;
+  --hero-wife-hair-deep: #472a15;
+  --hero-wife-hair-light: #7d5230;
   --hero-wife-top: #3f3f46;
 }
 
