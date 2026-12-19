@@ -1,7 +1,7 @@
 import { MugArt } from "../mug";
 import { ARM, FIST, type RigAttributes } from "./wife-rig";
 import { STAGE } from "../geometry";
-import { HEAD } from "./wife-shapes";
+import { COLLARBONES, HEAD } from "./wife-shapes";
 
 // She is drawn around the base of her neck and stands behind the desk, so the
 // body goes in backstage and the reaching arm, with whatever it holds, goes
@@ -26,6 +26,7 @@ const FINGERS = [
 
 const SKIN = "var(--hero-wife-skin)";
 const TOP = "var(--hero-wife-top)";
+const TOP_LIGHT = "var(--hero-wife-top-light)";
 const HAIR = "var(--hero-wife-hair)";
 const HAIR_DEEP = "var(--hero-wife-hair-deep)";
 
@@ -57,6 +58,7 @@ function FarArm({ at }: PartProps) {
       <path d={`M-6.5 0H6.5L5.5 ${ARM.upper}H-5.5Z`} fill={SKIN} />
       <circle r="7" fill={SKIN} />
       <path d="M-7.6 0H7.6L7 19H-7Z" fill={TOP} />
+      <path d="M-7.1 16.2H7.1L7 19H-7Z" fill={TOP_LIGHT} />
       <circle r="7.6" fill={TOP} />
     </g>
   );
@@ -113,6 +115,7 @@ function WorkingArm({ at }: PartProps) {
       />
       <circle r="7" fill={SKIN} />
       <path d="M-7.6 0H7.6L7 19H-7Z" fill={TOP} />
+      <path d="M-7.1 16.2H7.1L7 19H-7Z" fill={TOP_LIGHT} />
       <circle r="7.6" fill={TOP} />
     </g>
   );
@@ -142,8 +145,20 @@ export function WifeBody({ at }: PartProps) {
       </g>
       <g data-rig="torso" transform={t.torso}>
         <path data-rig="shoulders" d={d.shoulders} fill={SKIN} />
+        <g
+          style={{ mixBlendMode: "multiply" }}
+          opacity="0.35"
+          stroke="var(--hero-skin-shade)"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        >
+          {COLLARBONES.map((bone) => (
+            <path key={bone} d={bone} />
+          ))}
+        </g>
         <path data-rig="top" d={d.top} fill={TOP} />
-        <g fill="var(--hero-wife-top-light)">
+        <path data-rig="collar" d={d.collar} fill={TOP_LIGHT} />
+        <g fill={TOP_LIGHT}>
           <path data-rig="bustOuter" d={d.bustOuter} />
           <path data-rig="bustInner" d={d.bustInner} />
         </g>
