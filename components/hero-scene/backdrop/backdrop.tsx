@@ -640,13 +640,17 @@ export function Backdrop() {
         />
       </g>
 
-      {/* His two guitars on floor stands under the window, leaning in
-          towards each other: a dreadnought and a red solid-body electric
-          with a maple neck, at the size of the room and in real ones'
-          proportions. Each is drawn about the foot of its body, which is
-          down behind the desk with the stand's legs, so only the yoke that
-          holds its neck shows. */}
-      <g data-part="guitar" transform="translate(386 312) rotate(9) scale(0.9)">
+      {/* His two guitars on floor stands, one under each side of the
+          window: a dreadnought and a red solid-body electric with a maple
+          neck. They stand upright and are turned a little in towards each
+          other, so each is drawn a little narrower than face on. Each is
+          drawn about the foot of its body, which is down behind the desk
+          with the stand's legs, so only the yoke that holds its neck
+          shows. */}
+      <g
+        data-part="guitar"
+        transform="translate(366 312) rotate(2) scale(0.8 0.9)"
+      >
         <path
           d="M-7.5 -103V-99Q-7.5 -96.5 -5 -96.5H5Q7.5 -96.5 7.5 -99V-103"
           stroke="var(--hero-room-stand)"
@@ -711,7 +715,7 @@ export function Backdrop() {
       </g>
       <g
         data-part="electric"
-        transform="translate(447 301) rotate(-9) scale(0.9)"
+        transform="translate(427 301) rotate(-2) scale(0.8 0.9)"
       >
         <path
           d="M-7 -97V-93Q-7 -90.5 -4.5 -90.5H4.5Q7 -90.5 7 -93V-97"
