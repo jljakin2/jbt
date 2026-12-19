@@ -16,7 +16,9 @@ const BEAT = [0.35, 0.7];
 const EMPTY = 0.2;
 /** The least room between the little one and whoever is nearest him. */
 const APART = 55;
-const LENGTH = [4.7, 5.3];
+const LENGTH = [4, 4.3];
+/** The longest the scene may run on once the last of them is out of sight. */
+const TAIL = 0.1;
 
 const inFrame = (x: number) => x > 0 && x < STAGE.width;
 // The picture shows people some way past the frame itself.
@@ -33,6 +35,7 @@ const fail = (side: Side, t: number, what: string) =>
   const lulls: { from: number; until: number }[] = [];
   let emptySince: number | null = null;
   let begun = false;
+  let lastSeen = 0;
   const passes: number[] = [];
   /** How many of them are seen dressed up on the way back. */
   let costumes = 0;
@@ -55,6 +58,7 @@ const fail = (side: Side, t: number, what: string) =>
       }
       emptySince = null;
       begun = true;
+      lastSeen = t;
     } else if (emptySince === null) {
       emptySince = t;
     }
@@ -135,6 +139,9 @@ const fail = (side: Side, t: number, what: string) =>
 
   if (passes.length !== 2 || passes[0] !== out || passes[1] !== -out) {
     fail(enter, 0, `the passes run ${passes.join(", ")}`);
+  }
+  if (DURATION - lastSeen > TAIL) {
+    fail(enter, lastSeen, "the scene runs on with nobody in it");
   }
   if (costumes !== 1) fail(enter, 0, `${costumes} come back dressed up`);
   const beat = lulls.filter(({ from, until }) => until - from > EMPTY);

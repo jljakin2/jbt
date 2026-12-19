@@ -29,14 +29,17 @@ type Role = {
 // just quick enough that they never quite catch him. On the way back he is
 // slower in his suit, and has the room to himself by the end of it.
 const ROLES: Record<string, Role> = {
-  two: { speeds: [450, 400], cadence: 2.8, starts: [0.1, 2.7] },
-  seven: { speeds: [500, 500], cadence: 2.2, starts: [0.42, 2.29] },
-  four: { speeds: [490, 490], cadence: 2.5, starts: [0.56, 2.43] },
+  two: { speeds: [450, 440], cadence: 2.8, starts: [0.02, 2.53] },
+  seven: { speeds: [500, 500], cadence: 2.2, starts: [0.34, 2.17] },
+  four: { speeds: [490, 490], cadence: 2.5, starts: [0.48, 2.31] },
 };
 /** How many times a second the dinosaur waves his noodle. */
 const WAVES = 1.7;
-/** After the last boy is gone Jeff looks after them, then back to work. */
-const LINGER = { hold: 0.05, back: 0.55 };
+/**
+ * Jeff's eyes are back on his work as the last boy goes: how long they take
+ * to get there, and how long the scene runs on once he is gone.
+ */
+const LINGER = { back: 0.55, after: 0.05 };
 
 type Pass = {
   from: number;
@@ -60,7 +63,7 @@ const RUNS: Run[] = KIDS.map((spec) => {
 });
 
 const lastGone = Math.max(...RUNS.map((run) => run.passes[1].gone));
-export const DURATION = lastGone + LINGER.hold + LINGER.back + 0.1;
+export const DURATION = lastGone + LINGER.after;
 /** When the first pass has left the frame, and when the second comes in. */
 export const BEAT = {
   from: Math.max(...RUNS.map((run) => run.passes[0].gone)),
@@ -99,25 +102,25 @@ type Act = "back" | "reach" | "laugh" | "scare";
 const ACTING: Record<string, Partial<Record<Act, Key[]>>> = {
   two: {
     back: [
-      [0.55, 0],
-      [0.95, 1],
-      [1.1, 1],
-      [1.5, 0],
+      [0.47, 0],
+      [0.87, 1],
+      [1.02, 1],
+      [1.42, 0],
     ],
     laugh: [[0, 1]],
   },
   seven: {
     reach: [
-      [0.85, 0],
-      [1.25, 0.8],
-      [1.45, 0.8],
-      [1.85, 0],
+      [0.77, 0],
+      [1.17, 0.8],
+      [1.37, 0.8],
+      [1.77, 0],
     ],
     back: [
-      [2.62, 0],
-      [3.02, 1],
-      [3.2, 1],
-      [3.6, 0],
+      [2.5, 0],
+      [2.9, 1],
+      [3.08, 1],
+      [3.48, 0],
     ],
     laugh: [
       [SWAP.from, 0.3],
@@ -126,10 +129,10 @@ const ACTING: Record<string, Partial<Record<Act, Key[]>>> = {
   },
   four: {
     back: [
-      [2.85, 0],
-      [3.25, 1],
-      [3.4, 1],
-      [3.8, 0],
+      [2.73, 0],
+      [3.13, 1],
+      [3.28, 1],
+      [3.68, 0],
     ],
     laugh: [
       [SWAP.from, 0.6],
@@ -198,22 +201,22 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
   });
 
   // Jeff looks to where they come in, follows them across and looks after
-  // them; comes most of the way back to the screen in the lull, then does
-  // the same the other way.
+  // them; comes most of the way back to the screen in the lull, then
+  // follows them back the other way, and is at his work again as the last
+  // of them leaves.
   const inSight = Math.min(
     ...RUNS.map((run) => run.passes[0].from + OFFSTAGE / run.passes[0].speed),
   );
-  const back = lastGone + LINGER.hold;
+  const back = lastGone - LINGER.back;
   const across = track(
     [
       [inSight, 0],
       [inSight + 0.35, -0.7],
       [inSight + 0.4, -0.7],
       [inSight + 1.2, 1],
-      [SWAP.until + 0.2, 1],
-      [SWAP.until + 1.6, -1],
+      [SWAP.until + 0.1, 1],
       [back, -1],
-      [back + LINGER.back, 0],
+      [lastGone, 0],
     ],
     t,
   );
@@ -225,7 +228,7 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
       [LULL, 0.4],
       [SWAP.until, 1],
       [back, 1],
-      [back + LINGER.back, 0],
+      [lastGone, 0],
     ],
     t,
   );
@@ -235,7 +238,7 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
     jeff: {
       across,
       down,
-      typing: t < inSight || t > back + LINGER.back - 0.05,
+      typing: t < inSight || t > lastGone - 0.05,
     },
   };
 }
