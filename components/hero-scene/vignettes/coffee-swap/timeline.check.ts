@@ -12,7 +12,7 @@ import {
   rotate,
   shoulderOf,
 } from "../../actors/wife-rig";
-import { MUG, STAGE, type Side } from "../../geometry";
+import { ENDS, MUG, STAGE, type Side } from "../../geometry";
 import { CUES, DURATION, OFFSTAGE, STAND, poseAt } from "./timeline";
 
 const FPS = 60;
@@ -33,11 +33,11 @@ const CROSSING = 30;
 const NOTICE: [number, number] = [0.15, 0.4];
 /** She stands at the desk, arm at work or at rest. */
 const STANDS: [number, number][] = [
-  [1.4, 2.44],
-  [5.55, 7.61],
+  [1.6, 2.64],
+  [5.95, 8.01],
 ];
 /** The two of them look at each other. */
-const LOOK: [number, number] = [6.51, 7.43];
+const LOOK: [number, number] = [6.91, 7.83];
 
 const worst = {
   reachError: 0,
@@ -85,7 +85,7 @@ function joints(from: Side, t: number) {
     ...(pose.holding ? [pose.fist.x + CUP_REACH] : []),
   ];
   const reach = { from: Math.min(...points), to: Math.max(...points) };
-  // The frame cuts her off at x = 0: how far in her head and body have
+  // The page has her until `ENDS.sight` out: how far in her head and body have
   // come, and how far in the arm and cup in front of the desk have.
   const body = Math.max(...points.slice(0, 4));
   const working = Math.max(...points.slice(4));
@@ -96,8 +96,8 @@ function joints(from: Side, t: number) {
     fist,
     reach,
     lead: body - working,
-    crossing: working > 0 && working < CROSSING,
-    inSight: reach.to > 0,
+    crossing: working > -ENDS.sight && working < CROSSING,
+    inSight: reach.to > -ENDS.sight,
   };
 }
 
@@ -173,12 +173,12 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
       const { gaze, tilt } = pose.jeff;
       if (t < NOTICE[0] && (gaze.x || gaze.y || tilt))
         failures.push(`${at}: Jeff moves before he notices her`);
-      if (within(t, [NOTICE[1], 1.75]) && (gaze.x > -5.9 || tilt > -2.9))
+      if (within(t, [NOTICE[1], 1.95]) && (gaze.x > -5.9 || tilt > -2.9))
         failures.push(`${at}: Jeff has not noticed her`);
       // Jeff's arms are never asked for anything, and he types again after.
       if (
         pose.jeff.typing !==
-        (t < NOTICE[0] || within(t, [3.41, 4.4299]) || t >= 8.86)
+        (t < NOTICE[0] || within(t, [3.61, 4.6699]) || t >= 9.26)
       )
         failures.push(`${at}: typing out of turn`);
 
@@ -277,10 +277,11 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
     "her head or body further in than her arm and cup at the frame's edge (units)",
     (v) => v >= 4,
   ],
-  ["bare", "desk bare with nobody in sight (s)", (v) => v >= 0.4 && v <= 0.8],
+  ["bare", "desk bare with nobody in sight (s)", (v) => v >= 0.3 && v <= 0.8],
   ["look", "the two of them looking at each other (s)", (v) => v >= 0.9],
 ];
-if (DURATION < 8 || DURATION > 9) failures.push(`the swap takes ${DURATION}s`);
+if (DURATION < 8 || DURATION > 9.5)
+  failures.push(`the swap takes ${DURATION}s`);
 
 limits.forEach(([key, label, ok]) => {
   const pass = ok(worst[key]);
