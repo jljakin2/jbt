@@ -540,7 +540,7 @@ export function Backdrop() {
           size of the room, in a real one's proportions. It is drawn about
           the foot of its body, which is down behind the desk with the
           stand's legs, so only the yoke that holds its neck shows. */}
-      <g data-part="guitar" transform="translate(434 305) scale(0.9)">
+      <g data-part="guitar" transform="translate(390 305) scale(0.9)">
         <path
           d="M-7.5 -103V-99Q-7.5 -96.5 -5 -96.5H5Q7.5 -96.5 7.5 -99V-103"
           stroke="var(--hero-room-stand)"
