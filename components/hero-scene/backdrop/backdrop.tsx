@@ -1,4 +1,4 @@
-import { STAGE } from "../geometry";
+import { DOME, STAGE } from "../geometry";
 import styles from "./backdrop.module.css";
 
 const ID = "hero-room";
@@ -94,9 +94,29 @@ const BOOK_COLORS = ["a", "b", "c", "d", "e", "f", "g"].map(
   (name) => `var(--hero-room-book-${name})`,
 );
 
-// The room Jeff works in, with no wall drawn: the page is the wall. His
-// shelves, the window and his guitar on its stand stand on it as things in
-// their own right, behind everyone. Nothing moves.
+/**
+ * The dome as drawn on a wide screen and on a phone, where its swells are
+ * `rim` of their size so that it ends on the screen. The wall is all there
+ * just as far out on both; only the fade is narrower.
+ */
+const DOMES = [
+  { name: "wide", rim: 1, className: styles.wide },
+  { name: "narrow", rim: 0.9, className: styles.narrow },
+];
+
+/** How solid the wall is from the middle of a swell out to its rim. */
+const wallFade = (solid: number) =>
+  Array.from({ length: 13 }, (_, i) => {
+    const at = i / 12;
+    return [
+      solid + at * (1 - solid),
+      1 - at * at * at * (at * (6 * at - 15) + 10),
+    ] as const;
+  });
+
+// The room Jeff works in: a dome of wall that fades into the page, and in
+// front of it his shelves, the window and his guitar on its stand, behind
+// everyone. Nothing moves.
 export function Backdrop() {
   return (
     <g data-layer="room" className={styles.room}>
@@ -105,10 +125,46 @@ export function Backdrop() {
           <stop offset="0" className={styles.skyTop} />
           <stop offset="1" className={styles.skyLow} />
         </linearGradient>
+        {DOMES.map(({ name, rim }) => (
+          <radialGradient key={name} id={`${ID}-wall-${name}`}>
+            {wallFade(DOME.solid / rim).map(([at, opacity]) => (
+              <stop
+                key={at}
+                offset={at}
+                className={styles.wall}
+                stopOpacity={opacity}
+              />
+            ))}
+          </radialGradient>
+        ))}
+        <clipPath id={`${ID}-above-desk`}>
+          <rect
+            x={DOME.left}
+            y={DOME.top}
+            width={DOME.right - DOME.left}
+            height={STAGE.deskTop - DOME.top}
+          />
+        </clipPath>
         <clipPath id={`${ID}-glass`}>
           <rect x="342" y="38" width="84" height="98" />
         </clipPath>
       </defs>
+
+      <g data-part="wall" clipPath={`url(#${ID}-above-desk)`}>
+        {DOMES.map(({ name, rim, className }) => (
+          <g key={name} className={className}>
+            {DOME.swells.map(({ cx, cy, r }) => (
+              <circle
+                key={cx}
+                cx={cx}
+                cy={cy}
+                r={r * rim}
+                fill={`url(#${ID}-wall-${name})`}
+              />
+            ))}
+          </g>
+        ))}
+      </g>
 
       <g data-part="shelves">
         <rect

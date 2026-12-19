@@ -35,12 +35,29 @@ export const MUG = {
 export const MIRROR_X = STAGE.width;
 
 /**
- * The picture has no frame. Out past the box at each end, the desk and
- * whoever is behind it fade into the page: all there at the box's edge and
- * gone `fade` further out, about a stride. The desk and the people stop at
- * `sight`, where the page is all that shows, and the page laid over them
- * runs on to `reach`, so no edge of theirs lies under its own.
+ * The wall is a soft dome behind the room, two round swells side by side,
+ * flat on the desk's top line. Each is all wall out to `solid` of its radius
+ * and fades to the page from there to its rim.
  */
-export const ENDS = { fade: 38, sight: 40, reach: 44 } as const;
+export const DOME = {
+  swells: [
+    { cx: 128, cy: 144, r: 350 },
+    { cx: 345, cy: 136, r: 344 },
+  ],
+  solid: 0.66,
+  left: -224,
+  right: 691,
+  top: -208,
+} as const;
+
+/**
+ * Where people come and go, as distances out past the box at each end. The
+ * wall is all there, from the desk up to the tallest head, as far out as
+ * `sight`. Whoever walks there goes into it: all there at `from` and gone
+ * `fade` further out, about a stride, just where the wall itself begins to
+ * thin. Nobody is drawn past `sight`, and the wall laid over them runs on to
+ * `reach`, so no edge of theirs lies under its own.
+ */
+export const ENDS = { from: 0, fade: 38, sight: 40, reach: 44 } as const;
 
 export type Side = "left" | "right";

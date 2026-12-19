@@ -6,9 +6,12 @@
   width: 100%;
   height: auto;
   isolation: isolate;
-  /* No frame: the page is the wall. The desk runs out past the box at
-     both ends, where it and whoever is walking in fade into the page. */
+  /* The room is bigger than the box: its wall fades out into the page
+     above and to either side. */
   overflow: visible;
+  /* How big the drawing is in the box, which leaves the wall room to clear
+     the furniture and still end on the screen. */
+  --hero-fit: 0.68;
 
   /* The illustration's palette, shared by everyone who walks on. */
   --hero-ink: #18181b;
@@ -17,9 +20,10 @@
   --hero-hair: #995802;
   --hero-hair-light: #c97c1f;
   --hero-eye: #48466d;
+  /* The wall is the page, warmed. */
+  --hero-wall: #f1ebe1;
   --hero-desk: #875a42;
   --hero-desk-front: #7a503a;
-  --hero-floor: rgb(24 24 27 / 0.14);
   --hero-mug: #0ea5e9;
   --hero-white: white;
   --hero-steam: #80808c;
@@ -43,10 +47,25 @@
   --hero-screen-strength: 0.55;
 }
 
+@media (min-width: 768px) {
+  .stage {
+    --hero-fit: 0.8;
+  }
+}
+
+/* Everything on the stage is sized about the middle of the desk's top
+   line, which stays where it was in the box. */
+.fit {
+  transform-box: view-box;
+  transform-origin: 233.5px 294px;
+  scale: var(--hero-fit);
+}
+
 /* Dark brown hair and her dark top need a lift to stand off the dark page,
-   and steam shows there as white. */
+   and steam shows there as white. At night the wall is a little lighter and
+   bluer than the page. */
 :global(.dark) .stage {
-  --hero-floor: rgb(148 163 184 / 0.16);
+  --hero-wall: #0f172b;
   --hero-steam: white;
   --hero-screen-strength: 0.4;
   --hero-wife-hair: #5e3a20;

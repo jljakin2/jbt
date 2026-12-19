@@ -144,7 +144,9 @@ export function Stage({ label, children }: StageProps) {
       role="img"
       aria-label={label}
     >
-      <StageContext.Provider value={stage}>{children}</StageContext.Provider>
+      <StageContext.Provider value={stage}>
+        <g className={styles.fit}>{children}</g>
+      </StageContext.Provider>
     </svg>
   );
 }
@@ -153,9 +155,9 @@ const BEHIND_DESK_ID = "hero-stage-behind-desk";
 
 const IN_SIGHT_ID = "hero-stage-in-sight";
 const ENDS_ID = "hero-stage-ends";
-const PAGE = { stopColor: "hsl(var(--background))" };
-/** How far into the fade, and how much of the page is laid over it there. */
-const PAGE_OVER = Array.from({ length: 7 }, (_, i) => {
+const WALL = { stopColor: "var(--hero-wall)" };
+/** How far into the fade, and how much of the wall is laid over it there. */
+const WALL_OVER = Array.from({ length: 7 }, (_, i) => {
   const at = i / 6;
   return [at, at * at * (3 - 2 * at)] as const;
 });
@@ -164,8 +166,10 @@ const SIGHT = {
   y: -STAGE.height,
   width: STAGE.width + 2 * ENDS.sight,
 };
+/** The tallest anyone walking in stands, with room to spare. */
+const HEAD_ROOM = 40;
 
-// Where actors are drawn at all: no further out than the page covers them,
+// Where actors are drawn at all: no further out than the wall covers them,
 // and for anyone behind the desk, no lower than its top edge.
 export function StageWings() {
   return (
@@ -180,41 +184,71 @@ export function StageWings() {
   );
 }
 
-// The page, laid back over each end of the desk and over whoever is walking
-// there, so that both come out of the page together. It is two still
-// rectangles in front of everything, and nothing that moves is masked.
+// The wall, laid back over whoever is walking out through it at each end.
+// It is two still rectangles in front of everyone behind the desk and
+// behind the desk itself, which they leave as it is, and nothing that moves
+// is masked. They are no taller than the wall is all there, which is the
+// height of the box. Paint that is partly clear comes out a level off what
+// it lies on, so they are there only while a vignette is on. The rectangle
+// before them is not seen and is always there, so the sheet they are drawn
+// on is the same size with them as without.
 export function StageEnds() {
+  const { directed } = useStage();
+  const band = { y: 0, height: STAGE.deskTop };
   return (
     <g data-layer="ends">
-      {(["left", "right"] as const).map((side) => {
-        const left = side === "left";
-        return (
-          <g key={side}>
-            <linearGradient
-              id={`${ENDS_ID}-${side}`}
-              x1={left ? 1 : 0}
-              x2={left ? 0 : 1}
-            >
-              {PAGE_OVER.map(([at, opacity]) => (
-                <stop
-                  key={at}
-                  offset={(at * ENDS.fade) / ENDS.reach}
-                  style={PAGE}
-                  stopOpacity={opacity}
-                />
-              ))}
-            </linearGradient>
-            <rect
-              x={left ? -ENDS.reach : STAGE.width}
-              y={-STAGE.height / 4}
-              width={ENDS.reach}
-              height={STAGE.height * 1.25}
-              fill={`url(#${ENDS_ID}-${side})`}
-            />
-          </g>
-        );
-      })}
+      <rect
+        {...band}
+        x={-ENDS.reach}
+        width={STAGE.width + 2 * ENDS.reach}
+        fill="transparent"
+      />
+      {directed &&
+        (["left", "right"] as const).map((side) => {
+          const left = side === "left";
+          const width = ENDS.reach - ENDS.from;
+          return (
+            <g key={side}>
+              <linearGradient
+                id={`${ENDS_ID}-${side}`}
+                x1={left ? 1 : 0}
+                x2={left ? 0 : 1}
+              >
+                {WALL_OVER.map(([at, opacity]) => (
+                  <stop
+                    key={at}
+                    offset={(at * ENDS.fade) / width}
+                    style={WALL}
+                    stopOpacity={opacity}
+                  />
+                ))}
+              </linearGradient>
+              <rect
+                {...band}
+                x={left ? -ENDS.reach : STAGE.width + ENDS.from}
+                width={width}
+                fill={`url(#${ENDS_ID}-${side})`}
+              />
+            </g>
+          );
+        })}
     </g>
+  );
+}
+
+// Whoever walks behind Jeff is drawn on one sheet with his shirt, and the
+// browser sizes a sheet to what is on it: with someone out past the room it
+// grew, and everything on it was drawn again a pixel's fraction out. This
+// rectangle is not seen. It is as wide as anyone is ever seen, so the sheet
+// never changes size.
+export function BackstageReach() {
+  return (
+    <rect
+      {...SIGHT}
+      y={-HEAD_ROOM}
+      height={STAGE.height + HEAD_ROOM}
+      fill="transparent"
+    />
   );
 }
 

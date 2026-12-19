@@ -1,9 +1,11 @@
 /* The room's own palette. It is quieter than the people and the desk in
-   front of it, and only the leaves and the guitar carry any strength. With
-   the page for a wall, the shelves and the window's trim are pale wood, so
-   they keep their outline on white. */
+   front of it: every colour sits close to the wall, and only the leaves
+   and the guitar carry any strength. */
 .room {
-  --hero-room-trim: #d3c4ad;
+  /* The room is a sheet of its own. Drawn on one with the people who walk
+     through it, its edges came out differently wherever they passed. */
+  will-change: transform;
+  --hero-room-trim: #fdfcfa;
   --hero-room-shade: #e2dacd;
   --hero-room-sky: #d5e8f3;
   --hero-room-sky-low: #e7f1f3;
@@ -71,6 +73,25 @@
   --hero-room-pot: #4a5060;
   --hero-room-leaf: #2f8579;
   --hero-room-leaf-shade: #226a62;
+}
+
+.wall {
+  stop-color: var(--hero-wall);
+}
+
+/* The dome is drawn for a phone or for a wider screen. */
+.wide {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .wide {
+    display: inline;
+  }
+
+  .narrow {
+    display: none;
+  }
 }
 
 .skyTop {
