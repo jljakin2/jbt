@@ -123,7 +123,7 @@ const LAP = 1;
 const MIRRORED = `translate(${STAGE.width}) scale(-1 1)`;
 
 // The room Jeff works in: the far wall of it, and in front of that his
-// shelves, the window and his guitar on its stand, behind everyone. The
+// shelves, the window and a chair to read in, behind everyone. The
 // wall has no frame. It runs out past the box and dies away into the page
 // at the sides and the top, and the desk covers where it ends. Nothing
 // moves.
@@ -178,6 +178,16 @@ export function Backdrop() {
         >
           <stop offset="0" className={styles.glowCore} />
           <stop offset="1" className={styles.glowEdge} />
+        </radialGradient>
+        <radialGradient
+          id={`${ID}-lamp`}
+          gradientUnits="userSpaceOnUse"
+          cx="439"
+          cy="226"
+          r="58"
+        >
+          <stop offset="0" className={styles.lampLight} />
+          <stop offset="1" className={styles.lampLight} stopOpacity="0" />
         </radialGradient>
         <clipPath id={`${ID}-glass`}>
           <rect x="342" y="38" width="84" height="98" />
@@ -910,163 +920,128 @@ export function Backdrop() {
         />
       </g>
 
-      {/* His two guitars on floor stands, one under each side of the
-          window: a dreadnought and a red solid-body electric with a maple
-          neck. They stand upright and are turned a little in towards each
-          other, so each is drawn a touch narrower than face on, with its side
-          showing on the outside. Each is
-          drawn about the foot of its body, which is down behind the desk
-          with the stand's legs, so only the yoke that holds its neck
-          shows. */}
-      <g
-        data-part="guitar"
-        transform="translate(371 312) rotate(1.5) scale(0.86 0.9)"
-      >
-        <path
-          d="M-7.5 -103V-99Q-7.5 -96.5 -5 -96.5H5Q7.5 -96.5 7.5 -99V-103"
-          stroke="var(--hero-room-stand)"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-        />
-        {/* Its side, which the turn shows. */}
-        <path
-          transform="translate(-4.5 0)"
-          d="M0 0C13 0 24.2 -6 24.2 -18C24.2 -27 17 -31 16 -38C15.2 -43.5 17.8 -46 17.8 -51.5C17.8 -58.5 11 -62 0 -62C-11 -62 -17.8 -58.5 -17.8 -51.5C-17.8 -46 -15.2 -43.5 -16 -38C-17 -31 -24.2 -27 -24.2 -18C-24.2 -6 -13 0 0 0Z"
-          fill="var(--hero-room-guitar-edge)"
-          stroke="var(--hero-room-guitar-edge)"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M0 0C13 0 24.2 -6 24.2 -18C24.2 -27 17 -31 16 -38C15.2 -43.5 17.8 -46 17.8 -51.5C17.8 -58.5 11 -62 0 -62C-11 -62 -17.8 -58.5 -17.8 -51.5C-17.8 -46 -15.2 -43.5 -16 -38C-17 -31 -24.2 -27 -24.2 -18C-24.2 -6 -13 0 0 0Z"
-          fill="var(--hero-room-guitar)"
-          stroke="var(--hero-room-guitar-edge)"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M1 -50C9 -50.5 14.2 -45 13.8 -38C13.5 -33 9.5 -31 6 -33C3 -34.8 1.5 -37 0 -39Z"
-          fill="var(--hero-room-guitar-neck)"
-        />
-        <circle
-          cx="0"
-          cy="-42.5"
-          r="7.6"
-          fill="var(--hero-room-guitar)"
-          stroke="var(--hero-room-guitar-edge)"
-          strokeWidth="1.2"
-        />
-        <circle cx="0" cy="-42.5" r="5.8" fill="var(--hero-room-guitar-hole)" />
-        <rect
-          x="-9.5"
-          y="-28.5"
-          width="19"
-          height="3.8"
-          rx="1.2"
-          fill="var(--hero-room-guitar-neck)"
-        />
-        {/* The fretboard from the soundhole up to the nut, then the head. */}
-        <path
-          d="M-3.5 -48.5H3.5L2.7 -105.7L4.6 -109L5 -125.5Q5 -127.5 3 -127.5H-3Q-5 -127.5 -5 -125.5L-4.6 -109L-2.7 -105.7Z"
-          fill="var(--hero-room-guitar-neck)"
-        />
-        <path
-          d="M-2.8 -101.3H2.8M-2.9 -93.2H2.9M-3 -86H3M-3.1 -79.5H3.1M-3.1 -73.8H3.1M-3.2 -66.4H3.2M-3.3 -60.1H3.3M-3.4 -54.6H3.4"
-          stroke="var(--hero-room-guitar-fret)"
-          strokeWidth="0.7"
-        />
-        <path
-          d="M-3 -105.7H3M-4 -27H4"
-          stroke="var(--hero-room-guitar-fret)"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M-1.9 -27L-1.5 -121M0 -27V-121M1.9 -27L1.5 -121"
-          stroke="var(--hero-room-guitar-fret)"
-          strokeWidth="0.4"
-        />
-        <g fill="var(--hero-room-stand)">
-          <circle cx="-6.6" cy="-112" r="1.6" />
-          <circle cx="-6.8" cy="-117.5" r="1.6" />
-          <circle cx="-7" cy="-123" r="1.6" />
-          <circle cx="6.6" cy="-112" r="1.6" />
-          <circle cx="6.8" cy="-117.5" r="1.6" />
-          <circle cx="7" cy="-123" r="1.6" />
-        </g>
-      </g>
-      <g
-        data-part="electric"
-        transform="translate(432 301) rotate(-1.5) scale(0.86 0.9)"
-      >
-        <path
-          d="M-7 -97V-93Q-7 -90.5 -4.5 -90.5H4.5Q7 -90.5 7 -93V-97"
-          stroke="var(--hero-room-stand)"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-        />
-        {/* Its side, which the turn shows. */}
-        <path
-          transform="translate(2.2 0)"
-          d="M0 0C11 0 19.5 -4 19.5 -15C19.5 -22 15 -25 15 -30C15 -35 17 -38 16 -43C15.3 -47 12 -48.5 10.5 -46.5C9 -44 7 -40 4 -39.5H-4C-7 -40 -8.5 -45 -10 -49C-11.5 -53 -15.5 -53.5 -16.5 -49C-17.5 -44 -14.5 -37 -15 -31C-15.5 -25 -19.5 -22 -19.5 -15C-19.5 -4 -11 0 0 0Z"
-          fill="var(--hero-room-electric-edge)"
-          stroke="var(--hero-room-electric-edge)"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M0 0C11 0 19.5 -4 19.5 -15C19.5 -22 15 -25 15 -30C15 -35 17 -38 16 -43C15.3 -47 12 -48.5 10.5 -46.5C9 -44 7 -40 4 -39.5H-4C-7 -40 -8.5 -45 -10 -49C-11.5 -53 -15.5 -53.5 -16.5 -49C-17.5 -44 -14.5 -37 -15 -31C-15.5 -25 -19.5 -22 -19.5 -15C-19.5 -4 -11 0 0 0Z"
-          fill="var(--hero-room-electric)"
-          stroke="var(--hero-room-electric-edge)"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M-11 -41C-8 -38 -6 -37 -4 -37H4.5C8 -37.5 10 -41 12.5 -42C14 -38 12.5 -33 12.5 -28C12.5 -21 15 -17 13 -11C11 -8 7 -9 5 -12C2 -16 -4 -18 -8 -22C-11 -26 -12 -34 -11 -41Z"
-          fill="var(--hero-room-electric-guard)"
-        />
-        <g fill="var(--hero-room-guitar-fret)">
-          <rect x="-4.6" y="-34.5" width="9.2" height="2.4" rx="1.2" />
-          <rect x="-4.6" y="-28" width="9.2" height="2.4" rx="1.2" />
-          <rect
-            x="-4.6"
-            y="-21.5"
-            width="9.2"
-            height="2.4"
-            rx="1.2"
-            transform="rotate(-10 0 -20.3)"
+      {/* The corner he reads in, under the window: a leather armchair, and
+          beside it a small table with a lamp, a few books and a plant on
+          them. Their feet are down behind the desk. At night the lamp is
+          on, and lights the wall around it. */}
+      <g data-part="reading-corner">
+        <circle cx="439" cy="226" r="58" fill={`url(#${ID}-lamp)`} />
+        <g data-part="armchair">
+          <path
+            d="M362 300V224Q362 206 380 206H402Q420 206 420 224V300Z"
+            fill="var(--hero-room-leather)"
           />
-          <circle cx="9.5" cy="-20" r="1.3" />
-          <circle cx="10.5" cy="-15.5" r="1.3" />
+          <path
+            d="M369 300V227Q369 213 382 213H400Q413 213 413 227V300Z"
+            fill="var(--hero-room-leather-light)"
+          />
+          <path
+            d="M391 213V268"
+            stroke="var(--hero-room-leather)"
+            strokeWidth="1.2"
+          />
+          <rect
+            x="370"
+            y="268"
+            width="42"
+            height="32"
+            rx="6"
+            fill="var(--hero-room-leather)"
+          />
+          <rect
+            x="353"
+            y="250"
+            width="18"
+            height="50"
+            rx="9"
+            fill="var(--hero-room-leather-shade)"
+          />
+          <rect
+            x="411"
+            y="250"
+            width="18"
+            height="50"
+            rx="9"
+            fill="var(--hero-room-leather-shade)"
+          />
         </g>
-        <rect
-          x="-4.5"
-          y="-15.5"
-          width="9"
-          height="3"
-          rx="0.8"
-          fill="var(--hero-room-stand)"
-        />
-        {/* The maple neck from the body up to the nut, then the head with
-            its six pegs in a line. */}
-        <path
-          d="M-3.3 -39.5H3.3L2.6 -103L2.9 -106L3.2 -117C3.6 -120 4 -122.8 2 -123.5C-1 -124.5 -4 -122 -4.5 -118C-5.5 -112 -5 -108 -3.2 -106L-2.6 -103Z"
-          fill="var(--hero-room-electric-neck)"
-        />
-        <path
-          d="M-2.7 -98.6H2.7M-2.8 -90.5H2.8M-2.9 -83.3H2.9M-2.9 -76.8H2.9M-3 -71.1H3M-3 -63.7H3M-3.1 -57.4H3.1M-3.2 -51.9H3.2M-3.2 -46.5H3.2"
-          stroke="var(--hero-room-guitar-neck)"
-          strokeWidth="0.6"
-        />
-        <path
-          d="M-2.6 -103H2.6"
-          stroke="var(--hero-room-electric-guard)"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M-1.8 -14L-1.4 -103M0 -14V-103M1.8 -14L1.4 -103"
-          stroke="var(--hero-room-stand)"
-          strokeWidth="0.35"
-        />
-        <g fill="var(--hero-room-stand)">
-          {[-108, -110.6, -113.2, -115.8, -118.4, -121].map((y) => (
-            <circle key={y} cx={-6.2 + (y + 108) * -0.03} cy={y} r="1.1" />
-          ))}
+        <g data-part="side-table">
+          <path
+            d="M435 272H438.5V300H435ZM459.5 272H463V300H459.5Z"
+            fill="var(--hero-room-wood)"
+          />
+          <rect
+            x="431"
+            y="268"
+            width="36"
+            height="4.5"
+            rx="2"
+            fill="var(--hero-room-wood)"
+          />
+          <rect
+            x="434"
+            y="264"
+            width="10"
+            height="4"
+            rx="1.5"
+            fill="var(--hero-room-brass)"
+          />
+          <rect
+            x="438.2"
+            y="234"
+            width="1.6"
+            height="30"
+            fill="var(--hero-room-brass)"
+          />
+          <path
+            d="M430.5 236L434.5 211H443.5L447.5 236Z"
+            fill="var(--hero-room-lamp)"
+          />
+          <rect
+            x="449"
+            y="263.5"
+            width="16"
+            height="4.5"
+            rx="1"
+            fill="var(--hero-room-book-g)"
+          />
+          <rect
+            x="450.5"
+            y="259"
+            width="14"
+            height="4.5"
+            rx="1"
+            fill="var(--hero-room-book-f)"
+          />
+          <rect
+            x="449.5"
+            y="255"
+            width="15"
+            height="4"
+            rx="1"
+            fill="var(--hero-room-book-e)"
+          />
+          <g fill="var(--hero-room-leaf)">
+            <ellipse cx="457" cy="240.5" rx="2.8" ry="6" />
+            <ellipse
+              cx="452.8"
+              cy="243"
+              rx="2.5"
+              ry="5"
+              transform="rotate(-38 452.8 243)"
+            />
+            <ellipse
+              cx="461.2"
+              cy="243"
+              rx="2.5"
+              ry="5"
+              transform="rotate(38 461.2 243)"
+            />
+          </g>
+          <path
+            d="M452.5 246.5H461.5L460.6 254Q460.5 255 459.5 255H454.5Q453.5 255 453.4 254Z"
+            fill="var(--hero-room-pot)"
+          />
         </g>
       </g>
     </g>
