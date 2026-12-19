@@ -99,9 +99,9 @@ export type KidPose = {
   reach: number;
   /** 0 arms as they are, 1 both tucked in against his chest. */
   tuck: number;
-  /** 0 a smile, 1 laughing out loud. */
+  /** 0 a closed smile, 1 a small open one. */
   laugh: number;
-  /** 0 as he is, 1 wide eyes and a round mouth. */
+  /** 0 as he is, 1 wide eyes and a smaller, rounder mouth. */
   scare: number;
   /** True once he has his costume on. */
   dressed: boolean;
@@ -212,7 +212,7 @@ export function kidAttributes(spec: KidSpec, pose: KidPose) {
       features: `translate(${n(4.5 - 10 * back)} ${n(1.5 - 2 * figure.grown - 1.5 * back)})`,
       brows: `translate(0 ${n(-2.5 * scare)})`,
       eyes: `translate(0 3) scale(${n(1 + 0.25 * scare)} ${n(1 - 0.45 * laugh + 0.3 * scare)}) translate(0 -3)`,
-      mouth: `translate(0 14) scale(${n((1 + 0.3 * laugh) * (1 - 0.45 * scare))} ${n(0.75 + 0.6 * laugh + 0.4 * scare)}) translate(0 -14)`,
+      mouth: `translate(0 14) scale(${n((1 + 0.12 * laugh) * (1 - 0.25 * scare))} ${n(0.75 + 0.4 * laugh + 0.2 * scare)}) translate(0 -14)`,
       armLead: limb(figure.shoulder * 0.5, shoulderY, arms.lead.upper),
       foreLead: limb(0, figure.arm.upper, arms.lead.fore),
       armTrail: limb(-figure.shoulder * 0.62, shoulderY + 1, arms.trail.upper),

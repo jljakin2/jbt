@@ -207,7 +207,7 @@ export function Kid({ spec, at }: KidProps) {
             style={{ mixBlendMode: "multiply" }}
           >
             <path
-              d="M-8.5 13.500C-3 15 3 15 8.5 13.500C8 20 4 23.5 0 23.500C-4 23.5 -8 20 -8.5 13.500Z"
+              d="M-5.5 14C-2 15 2 15 5.5 14C5 18 2.5 19.5 0 19.500C-2.5 19.5 -5 18 -5.5 14Z"
               fill="var(--hero-skin-shade)"
             />
           </g>
