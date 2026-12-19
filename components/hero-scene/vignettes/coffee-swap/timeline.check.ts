@@ -1,60 +1,57 @@
-// Samples the whole swap, both ways round, and fails if her arm or the mug
-// ever does something an arm or a mug cannot. Run it with:
+// Plays the whole swap frame by frame, both ways round, and fails if she
+// does something a person cannot, or something that shows as a flicker: a
+// turn too quick to be seen as one, a joint that jumps, a head redrawn with
+// her eyes open. Run it with:
 //   npx esbuild components/hero-scene/vignettes/coffee-swap/timeline.check.ts --bundle --platform=node | node
 import {
   ARM,
   FIST,
   HAIR_TOP,
   HEAD_SCALE,
+  headTurned,
   rotate,
   shoulderOf,
-  TURNED_FROM,
 } from "../../actors/wife-rig";
-import { MUG, PAINTED, STAGE, type Side } from "../../geometry";
-import {
-  CUES,
-  DURATION,
-  HALF_WIDTH,
-  OFFSTAGE,
-  RETURN_AT,
-  poseAt,
-  stageX,
-} from "./timeline";
+import { MUG, STAGE, type Side } from "../../geometry";
+import { CUES, DURATION, OFFSTAGE, STAND, poseAt } from "./timeline";
 
-const FPS = 240;
+const FPS = 60;
+/** Each run is played four times, starting a quarter of a frame apart. */
+const PHASES = 4;
 /** Shoulder to the middle of the fist with the arm straight. */
 const REACH = ARM.upper + ARM.fore + FIST;
-const FACE_HALF_WIDTH = 31 * HEAD_SCALE;
-/** Stretches of each run where she stands still at the desk. */
-const HOLDS: [number, number][] = [
-  [1.37, 1.44],
-  [RETURN_AT + 1.56, RETURN_AT + 1.9],
-  [RETURN_AT + 2.32, RETURN_AT + 2.5],
-];
-/** The whole of each time she stands at the desk, arm at work or at rest. */
-const STANDS: [number, number][] = [
-  [1.3, 1.78],
-  [RETURN_AT + 1.3, RETURN_AT + 2.55],
-];
-/** Past this she is beyond the wall's paint, and so out of sight. */
-const IN_SIGHT = PAINTED;
+/** Half her head, and how far her hair reaches when it trails. */
+const HEAD_HALF = 31 * HEAD_SCALE;
+const HAIR_REACH = 48;
 /** Half the width of her arm at the shoulder and elbow, and of her hand. */
-const ARM_HALF_WIDTH = [8.5, 8.5, 11];
+const ARM_HALF = [8.5, 8.5, 11];
+/** From the handle's bar to the far side of the cup. */
+const CUP_REACH = MUG.cx - MUG.handle.x + 20;
+/** She stands at the desk, arm at work or at rest. */
+const STANDS: [number, number][] = [
+  [0.5, 1.07],
+  [2.36, 3.4],
+];
+/** The two of them look at each other. */
+const LOOK: [number, number] = [3.06, 3.32];
 
 const worst = {
   reachError: 0,
   spanMax: 0,
   spanMin: Infinity,
-  restSpan: Infinity,
-  elbowMin: Infinity,
-  elbowMax: -Infinity,
   handover: 0,
+  headroom: Infinity,
+  turnFrames: Infinity,
+  turnStep: 0,
+  swapLid: Infinity,
+  upperStep: 0,
+  foreStep: 0,
+  farStep: 0,
   fistStep: 0,
   elbowStep: 0,
-  faceInset: Infinity,
-  armInset: Infinity,
-  headroom: Infinity,
-  away: 0,
+  outermost: Infinity,
+  bare: 0,
+  look: Infinity,
 };
 const failures: string[] = [];
 
@@ -67,94 +64,137 @@ function joints(from: Side, t: number) {
   const f = rotate({ x: 0, y: ARM.fore + FIST }, upperAngle + arm.fore);
   const elbow = { x: shoulder.x + u.x, y: shoulder.y + u.y };
   const fist = { x: elbow.x + f.x, y: elbow.y + f.y };
-  return { pose, shoulder, elbow, fist };
+
+  // How far she reaches each way along the desk, as blocked for its left.
+  const head = rotate(pose.head, root.lean);
+  const facing = Math.sign(pose.headTurn) || 1;
+  const points = [
+    root.x + head.x + facing * HEAD_HALF,
+    root.x + head.x - facing * HAIR_REACH,
+    root.x - 55 * root.width,
+    root.x + 65 * root.width,
+    ...[shoulder, elbow, fist].flatMap((joint, i) => [
+      joint.x - ARM_HALF[i],
+      joint.x + ARM_HALF[i],
+    ]),
+    ...(pose.holding ? [pose.fist.x + CUP_REACH] : []),
+  ];
+  const reach = { from: Math.min(...points), to: Math.max(...points) };
+  return { pose, shoulder, elbow, fist, reach, inSight: reach.to > 0 };
 }
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.hypot(a.x - b.x, a.y - b.y);
+const within = (t: number, [from, to]: readonly [number, number]) =>
+  t >= from && t <= to;
 
 (["right", "left"] as Side[]).forEach((from) => {
-  let before: ReturnType<typeof joints> | null = null;
-  let awayFrames = 0;
-  for (let i = 0; i <= DURATION * FPS; i++) {
-    const t = i / FPS;
-    const now = joints(from, t);
-    const { pose, shoulder, elbow, fist } = now;
+  for (let phase = 0; phase < PHASES; phase++) {
+    let before: ReturnType<typeof joints> | null = null;
+    const turning = { head: 0, body: 0 };
+    let bare = 0;
+    let look = 0;
+    for (let i = 0; i <= DURATION * FPS; i++) {
+      const t = Math.min((i + phase / PHASES) / FPS, DURATION);
+      const now = joints(from, t);
+      const { pose, shoulder, elbow, fist, reach, inSight } = now;
+      const at = `${from} ${t.toFixed(3)}`;
 
-    // Forward kinematics from the solved angles must land on the target. The
-    // arm is always drawn at its full length, so a target it cannot reach, or
-    // one that folds it flat, would show as the fist missing it. The held mug
-    // is drawn from the target, so the same number is how far its handle is
-    // from her fist.
-    worst.reachError = Math.max(worst.reachError, dist(fist, pose.fist));
-    const span = dist(shoulder, pose.fist) / REACH;
-    worst.spanMax = Math.max(worst.spanMax, span);
-    worst.spanMin = Math.min(worst.spanMin, span);
-    const [restFrom, restTo] = HOLDS[2];
-    if (t >= restFrom + 0.05 && t <= restTo - 0.1)
-      worst.restSpan = Math.min(worst.restSpan, span);
-    // Going, her elbow bends the other way; either way it must bend.
-    worst.elbowMin = Math.min(worst.elbowMin, -Math.abs(pose.arm.fore));
-    worst.elbowMax = Math.max(worst.elbowMax, -Math.abs(pose.arm.fore));
-    worst.headroom = Math.min(
-      worst.headroom,
-      pose.root.y + pose.head.y - HAIR_TOP * HEAD_SCALE,
-    );
-
-    if (pose.holding && pose.grip < 0.999)
-      failures.push(`${from} ${t}: holding with an open hand`);
-
-    // An empty hand never goes further in than the handle, so it is never
-    // in front of the cup.
-    if (!pose.holding && pose.fist.x > MUG.handle.x + 0.5)
-      failures.push(`${from} ${t}: empty hand in front of the cup`);
-
-    // The desk is bare from when she lifts the cup until she sets the fresh
-    // one down, and for part of that she is out of the picture as well.
-    const nearEdge = stageX(pose.root.x + HALF_WIDTH, pose.side);
-    const inSight = nearEdge > -IN_SIGHT && nearEdge < STAGE.width + IN_SIGHT;
-    if (!inSight && t > CUES.pickUp && t < CUES.setDown)
-      worst.away = Math.max(worst.away, ++awayFrames / FPS);
-
-    // She comes and goes by the side the cup stands on.
-    if (pose.side !== from) failures.push(`${from} ${t}: changed sides`);
-
-    // Out of the picture she is put back where the second half starts, so
-    // her hand only has to move smoothly while she can be seen.
-    if (before && inSight) {
-      worst.fistStep = Math.max(worst.fistStep, dist(fist, before.fist));
-      // Her elbow changes sides in the one frame she is redrawn turned
-      // away, and at no other time.
-      const redrawn =
-        before.pose.turn > -TURNED_FROM !== pose.turn > -TURNED_FROM;
-      if (!redrawn)
-        worst.elbowStep = Math.max(worst.elbowStep, dist(elbow, before.elbow));
-    }
-    before = now;
-
-    if (HOLDS.some(([a, b]) => t >= a && t <= b)) {
-      const head = rotate(pose.head, pose.root.lean);
-      const centre = stageX(pose.root.x + head.x, pose.side);
-      const inset = Math.min(
-        centre - FACE_HALF_WIDTH + IN_SIGHT,
-        STAGE.width + IN_SIGHT - (centre + FACE_HALF_WIDTH),
+      // Forward kinematics from the solved angles must land on the target.
+      // The arm is always drawn at its full length, so a target it cannot
+      // reach would show as the fist missing it. The held mug is drawn from
+      // the target, so the same number is how far its handle is from her
+      // fist.
+      // Out of the picture she is put back where her second visit starts.
+      const span = dist(shoulder, pose.fist) / REACH;
+      if (inSight) {
+        worst.reachError = Math.max(worst.reachError, dist(fist, pose.fist));
+        worst.spanMax = Math.max(worst.spanMax, span);
+        worst.spanMin = Math.min(worst.spanMin, span);
+      }
+      worst.headroom = Math.min(
+        worst.headroom,
+        pose.root.y + pose.head.y - HAIR_TOP * HEAD_SCALE,
       );
-      worst.faceInset = Math.min(worst.faceInset, inset);
-    }
 
-    // Her working arm is the one nearest the edge of the frame. While she
-    // stands at the desk none of it may be in the soft edge, or it shows as
-    // an arm in pieces.
-    if (STANDS.some(([a, b]) => t >= a && t <= b)) {
-      [shoulder, elbow, fist].forEach((joint, i) => {
-        const x = stageX(joint.x, pose.side);
-        worst.armInset = Math.min(
-          worst.armInset,
-          x - ARM_HALF_WIDTH[i] + IN_SIGHT,
-          STAGE.width + IN_SIGHT - (x + ARM_HALF_WIDTH[i]),
+      if (pose.holding && pose.grip < 0.999)
+        failures.push(`${at}: holding with an open hand`);
+      // An empty hand never goes further in than the handle's loop, so it
+      // is never in front of the cup.
+      if (!pose.holding && pose.fist.x + ARM_HALF[2] > MUG.cx - 20)
+        failures.push(`${at}: empty hand in front of the cup`);
+      // She comes and goes by the side the cup stands on.
+      if (pose.side !== from) failures.push(`${at}: changed sides`);
+
+      if (OFFSTAGE.some((gone) => within(t, gone)) && inSight)
+        failures.push(`${at}: still in the picture`);
+      if (!inSight && t > CUES.pickUp && t < CUES.setDown) bare++;
+
+      if (STANDS.some((stand) => within(t, stand))) {
+        worst.outermost = Math.min(worst.outermost, reach.from);
+        if (
+          pose.root.x - 152 * Math.sin((pose.root.lean * Math.PI) / 180) !==
+          STAND.x
+        )
+          failures.push(`${at}: off her mark`);
+      }
+
+      // The look: her face and her eyes are toward him and she is smiling;
+      // his eyes and his head are toward her.
+      const mutual =
+        pose.headTurn >= 0.4 &&
+        pose.look.x >= 2.9 &&
+        pose.smile > 0.8 &&
+        pose.jeff.gaze.x <= -5.9 &&
+        pose.jeff.tilt <= -3.9;
+      if (mutual) look++;
+      if (within(t, LOOK) && !mutual)
+        failures.push(`${at}: not looking at each other`);
+      // Jeff's arms are never asked for anything, and he types again after.
+      if (
+        pose.jeff.typing !== (t <= 0 || within(t, [1.36, 1.999]) || t >= 4.08)
+      )
+        failures.push(`${at}: typing out of turn`);
+
+      if (before && (inSight || before.inSight)) {
+        // A turn is spread over enough frames to be seen as a turn, and no
+        // frame of it does more than its share.
+        (["head", "body"] as const).forEach((part) => {
+          const key = part === "head" ? "headTurn" : "turn";
+          const step = Math.abs(pose[key] - before!.pose[key]);
+          if (step > 1e-6) {
+            turning[part]++;
+            worst.turnStep = Math.max(worst.turnStep, step);
+          } else if (turning[part]) {
+            worst.turnFrames = Math.min(worst.turnFrames, turning[part]);
+            turning[part] = 0;
+          }
+        });
+        // Her head's drawing only changes behind her eyelids.
+        if (headTurned(pose.headTurn) !== headTurned(before.pose.headTurn))
+          worst.swapLid = Math.min(worst.swapLid, pose.lid, before.pose.lid);
+
+        // No joint goes further in a frame than a fast move would take it.
+        worst.upperStep = Math.max(
+          worst.upperStep,
+          Math.abs(pose.arm.upper - before.pose.arm.upper),
         );
-      });
+        worst.foreStep = Math.max(
+          worst.foreStep,
+          Math.abs(pose.arm.fore - before.pose.arm.fore),
+        );
+        worst.farStep = Math.max(
+          worst.farStep,
+          Math.abs(pose.far.upper - before.pose.far.upper),
+          Math.abs(pose.far.fore - before.pose.far.fore),
+        );
+        worst.fistStep = Math.max(worst.fistStep, dist(fist, before.fist));
+        worst.elbowStep = Math.max(worst.elbowStep, dist(elbow, before.elbow));
+      }
+      before = now;
     }
+    worst.bare = Math.max(worst.bare, bare / FPS);
+    worst.look = Math.min(worst.look, look / FPS);
   }
 
   // At each handover the held mug must be exactly where the desk draws it.
@@ -163,12 +203,11 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     worst.handover = Math.max(worst.handover, dist(pose.fist, MUG.handle));
   });
 
-  // She starts and ends out of the picture.
-  [...OFFSTAGE, DURATION].forEach((t) => {
-    const { root, side } = poseAt(t, from);
-    const nearEdge = stageX(root.x + HALF_WIDTH, side);
-    if (nearEdge > -IN_SIGHT && nearEdge < STAGE.width + IN_SIGHT)
-      failures.push(`${from} ${t}: still in the picture`);
+  // He is left as he was found.
+  [0, DURATION].forEach((t) => {
+    const { jeff } = poseAt(t, from);
+    if (jeff.gaze.x || jeff.gaze.y || jeff.tilt || jeff.lift || !jeff.typing)
+      failures.push(`${from} ${t}: Jeff is not at his work`);
   });
 });
 
@@ -178,42 +217,47 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
     "fist, and the held mug's handle, to its target (units)",
     (v) => v < 0.01,
   ],
-  ["spanMax", "shoulder to fist, most (of the arm's length)", (v) => v < 0.99],
+  ["spanMax", "shoulder to fist, most (of the arm's length)", (v) => v < 0.995],
   ["spanMin", "shoulder to fist, least (of the arm's length)", (v) => v > 0.4],
-  [
-    "restSpan",
-    "shoulder to fist with her arm at her side after the set-down",
-    (v) => v >= 0.9,
-  ],
-  ["elbowMin", "elbow bend, most (deg)", (v) => v > -150],
-  ["elbowMax", "elbow bend, least (deg)", (v) => v < -5],
   [
     "handover",
     "mug off its resting place at a handover (units)",
     (v) => v < 0.01,
-  ],
-  ["fistStep", `fist travel per 1/${FPS}s (units)`, (v) => v < 1.5],
-  ["elbowStep", `elbow travel per 1/${FPS}s (units)`, (v) => v < 1.5],
-  ["faceInset", "face clear of the soft edge at holds (units)", (v) => v >= 0],
-  [
-    "armInset",
-    "working arm clear of the soft edge while she stands (units)",
-    (v) => v >= 0,
   ],
   [
     "headroom",
     "top of her hair below the top of the frame (units)",
     (v) => v >= 0,
   ],
-  ["away", "out of the picture between the two halves (s)", (v) => v <= 1],
+  ["turnFrames", "shortest turn of her head or body (frames)", (v) => v >= 13],
+  ["turnStep", "most turn in one frame (of a quarter turn)", (v) => v <= 0.1],
+  [
+    "swapLid",
+    "eyes shut as her head's drawing changes (1 is shut)",
+    (v) => v >= 0.7,
+  ],
+  ["upperStep", "upper arm, most in one frame (deg)", (v) => v <= 12],
+  ["foreStep", "forearm, most in one frame (deg)", (v) => v <= 16],
+  ["farStep", "other arm, most in one frame (deg)", (v) => v <= 6],
+  ["fistStep", "fist travel in one frame (units)", (v) => v <= 16],
+  ["elbowStep", "elbow travel in one frame (units)", (v) => v <= 14],
+  [
+    "outermost",
+    "her outermost point inside the frame's edge while she stands (units)",
+    (v) => v >= 10,
+  ],
+  ["bare", "desk bare with nobody in sight (s)", (v) => v >= 0.25 && v <= 0.5],
+  ["look", "the two of them looking at each other (s)", (v) => v >= 0.3],
 ];
-if (DURATION > 8) failures.push(`the swap takes ${DURATION}s`);
+if (DURATION > 4.3) failures.push(`the swap takes ${DURATION}s`);
 
 limits.forEach(([key, label, ok]) => {
   const pass = ok(worst[key]);
   if (!pass) failures.push(label);
   console.log(`${pass ? "ok  " : "FAIL"} ${label}: ${worst[key].toFixed(3)}`);
 });
-console.log(`mug top ${MUG.top}, ${2 * (DURATION * FPS + 1)} samples`);
-failures.forEach((f) => console.log(`FAIL ${f}`));
+console.log(
+  `mark ${STAND.x}, mug ${MUG.cx}, handle ${MUG.handle.x}, stage ${STAGE.width} wide`,
+);
+failures.slice(0, 30).forEach((f) => console.log(`FAIL ${f}`));
 process.exit(failures.length ? 1 : 0);

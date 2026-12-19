@@ -27,10 +27,12 @@ export type WifePose = {
    */
   root: { x: number; y: number; lean: number; width: number };
   /**
-   * Which way she faces: 0 is square to the desk, 1 is three-quarters on
-   * toward the middle of the stage and -1 the same toward the wings.
+   * Which way her body faces: 0 is square to the desk, 1 is three-quarters
+   * on toward the middle of the stage and -1 the same toward the wings.
    */
   turn: number;
+  /** The same for her head, which turns ahead of her body. */
+  headTurn: number;
   /** How far her working shoulder has dropped into a reach. */
   shoulder: number;
   /** Head centre relative to the root. */
@@ -51,6 +53,10 @@ export type WifePose = {
   /** 0 is an open hand, 1 is a fist closed on the mug's handle. */
   grip: number;
   holding: boolean;
+  /** The cup she is holding is the fresh one, not the one she took away. */
+  fresh: boolean;
+  /** How far the steam of a cup she carries trails behind it, in degrees. */
+  steam: number;
 };
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -108,44 +114,61 @@ export type RigAttributes = ReturnType<typeof rigAttributes>;
 
 const mix = (from: number, to: number, by: number) => from + (to - from) * by;
 
-/** How turned she has to be before her far arm is the one behind her. */
-export const TURNED_FROM = 0.5;
 /** Shoulders seen three-quarters on, as a share of their full width. */
 export const TURNED_WIDTH = 0.7;
 /**
- * She is drawn square on up to the first of these and three-quarters on
- * from the second; between them every outline is on its way across.
+ * How far her head has turned when its drawing changes from the one square
+ * on to the one three-quarters on.
  */
-const TURNING = [0.36, 0.96];
+export const HEAD_SWAP = 0.6;
+/** How much narrower her head is drawn at that moment. */
+const NARROW = 0.14;
+/**
+ * How far her features have slid across each drawing by then, which puts
+ * them in the same place in both.
+ */
+const SLID = { square: 9, turned: -8.5 };
+/**
+ * Her other arm is always behind her. It hangs this far out from its
+ * shoulder: square on, where it shows beside her; facing the middle of the
+ * stage, where she hides it; and facing the wings, where it trails her.
+ */
+const FAR_OUT = { square: 8, toward: -10, away: 4 };
 
-/** 0 drawn square on, 1 three-quarters on. */
-export function turnedBy(turn: number) {
-  const by = (Math.abs(turn) - TURNING[0]) / (TURNING[1] - TURNING[0]);
-  return Math.min(1, Math.max(0, by));
-}
+/** Where the fresh cup waits until it is in her hand: nowhere near. */
+const WAITING = "translate(-2000 0)";
 
-/** The transform, opacity and outline of every moving part for a pose. */
+/** Which drawing of her head shows for a turn of it. */
+export const headTurned = (headTurn: number) => Math.abs(headTurn) >= HEAD_SWAP;
+
+/** The transform, display and outline of every moving part for a pose. */
 export function rigAttributes(pose: WifePose) {
-  const { root, head, look, arm, far, fist, grip, turn } = pose;
+  const { root, head, look, arm, far, fist, grip, turn, headTurn } = pose;
   const shoulderX = ARM.shoulder.x * root.width;
   const shoulderY = ARM.shoulder.y + pose.shoulder;
   const mirror =
     pose.side === "right" ? `translate(${n(MIRROR_X)} 0) scale(-1 1)` : "";
   const placed = `${mirror} translate(${n(root.x)} ${n(root.y)}) rotate(${n(root.lean)})`;
-  // Her head narrows through the middle of a turn, where the drawings swap.
-  const headAt = `translate(${n(head.x)} ${n(head.y)}) rotate(${n(head.tilt)}) scale(${n(HEAD_SCALE * (1 - 0.14 * Math.sin(Math.PI * turnedBy(turn))))} ${HEAD_SCALE})`;
-  // The thumb only comes out once the fingers are most of the way closed.
-  const thumbOut = Math.max(0, 2 * grip - 1);
-  const turned = Math.abs(turn) >= TURNED_FROM;
+  const by = Math.abs(turn);
   const way = turn < 0 ? -1 : 1;
-  const by = turnedBy(turn);
-  // What only shows once she has turned is drawn on the side she faces.
-  const sided = `scale(${way} 1)`;
+  const headBy = Math.abs(headTurn);
+  const headWay = headTurn < 0 ? -1 : 1;
+  const turnedHead = headTurned(headTurn);
+  // From square on up to the swap, and from the swap on round.
+  const before = Math.min(headBy / HEAD_SWAP, 1);
+  const after = Math.min((1 - headBy) / (1 - HEAD_SWAP), 1);
+  // Her head is narrowest where the drawings swap.
+  const narrow = 1 - NARROW * (turnedHead ? after : before) ** 2;
+  const headAt = `translate(${n(head.x)} ${n(head.y)}) rotate(${n(head.tilt)}) scale(${n(HEAD_SCALE * narrow)} ${HEAD_SCALE})`;
+  const lids = `translate(0 -1) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1)`;
+  const farOut = mix(
+    FAR_OUT.square,
+    way > 0 ? FAR_OUT.toward : FAR_OUT.away,
+    by,
+  );
   const show = (on: boolean) => (on ? "inline" : "none");
-  const upper = `translate(${n(shoulderX)} ${n(shoulderY)}) rotate(${n(arm.upper)})`;
-  // The same arm drawn the other way round, on her other shoulder.
-  const farUpper = `translate(${n(-shoulderX)} ${ARM.shoulder.y}) scale(-1 1) rotate(${n(far.upper)})`;
-  const farFore = `translate(0 ${ARM.upper}) rotate(${n(far.fore)})`;
+  // A held mug hangs upright from her fist by its handle.
+  const held = `translate(${n(fist.x - MUG.handle.x + MUG.cx)} ${n(fist.y - MUG.handle.y)})`;
 
   return {
     transform: {
@@ -160,46 +183,41 @@ export function rigAttributes(pose: WifePose) {
       // The neck keeps its base on the shoulders and its top under the chin.
       neck: `matrix(1 0 ${n(-head.x / 60)} ${n((-20 - head.y) / 30)} 0 14)`,
       // The three-quarter drawing faces +x, and is mirrored to face -x.
-      headTurned: sided,
-      hairBackTurned: sided,
-      featuresSquare: `translate(${n(look.x + 10 * turn)} ${n(look.y)})`,
-      featuresTurned: `translate(${n(0.35 * look.x * way)} ${n(look.y)})`,
-      eyesSquare: `translate(0 -1) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1)`,
-      eyesTurned: `translate(0 -1) scale(1 ${n(1 - 0.9 * pose.lid)}) translate(0 1)`,
-      upper,
-      upperBehind: upper,
-      farUpper,
-      farUpperBehind: farUpper,
-      farFore,
-      farForeBehind: farFore,
+      headTurned: `scale(${headWay} 1)`,
+      hairBackTurned: `scale(${headWay} 1)`,
+      featuresSquare: `translate(${n(look.x + SLID.square * before * headWay)} ${n(look.y)})`,
+      featuresTurned: `translate(${n(0.35 * look.x * headWay + SLID.turned * after)} ${n(look.y)})`,
+      eyesSquare: lids,
+      eyesTurned: lids,
+      upper: `translate(${n(shoulderX)} ${n(shoulderY)}) rotate(${n(arm.upper)})`,
+      // The same arm drawn the other way round, on her other shoulder.
+      farUpper: `translate(${n(-shoulderX + farOut)} ${ARM.shoulder.y}) scale(-1 1) rotate(${n(far.upper)})`,
+      farFore: `translate(0 ${ARM.upper}) rotate(${n(far.fore)})`,
       fore: `translate(0 ${ARM.upper}) rotate(${n(arm.fore)})`,
-      foreBehind: `translate(0 ${ARM.upper}) rotate(${n(arm.fore)})`,
       // Fingers curl by getting shorter, until they are inside the fist.
       fingers: `translate(0 ${FIST + 3}) scale(1 ${n(1 - 0.8 * grip)}) translate(0 ${-FIST - 3})`,
-      fingersBehind: `translate(0 ${FIST + 3}) scale(1 ${n(1 - 0.8 * grip)}) translate(0 ${-FIST - 3})`,
       // The thumb lies along the top of whatever she holds, however the
       // forearm is turned, and tucks behind the palm when the hand is open.
-      thumb: `translate(0 ${FIST}) rotate(${n(-root.lean - arm.upper - arm.fore)}) translate(0 ${n(8 * (1 - thumbOut))})`,
-      thumbBehind: `translate(0 ${FIST}) rotate(${n(-root.lean - arm.upper - arm.fore)}) translate(0 ${n(8 * (1 - thumbOut))})`,
-      // The held mug hangs upright from her fist by its handle.
-      mug: `translate(${n(fist.x - MUG.handle.x + MUG.cx)} ${n(fist.y - MUG.handle.y)})`,
+      thumb: `translate(0 ${FIST}) rotate(${n(-root.lean - arm.upper - arm.fore)}) translate(0 ${n(8 * (1 - grip))})`,
+      mug: held,
+      // The fresh cup is steaming from the start, and waits out of sight:
+      // steam that began as it came into view would redraw the desk.
+      mugFresh: pose.holding && pose.fresh ? held : WAITING,
+      // Its steam trails from where it leaves the cup.
+      steam: `translate(0 ${MUG.top}) skewX(${n(pose.steam)}) translate(0 ${-MUG.top})`,
     },
-    opacity: {
-      mug: pose.holding ? 1 : 0,
-    },
-    // Whichever arm is on her far side as she walks is drawn behind her,
-    // unless it is carrying something.
     display: {
-      // One drawing of her head or the other: they swap mid-turn.
-      headSquare: show(by < 0.5),
-      headTurned: show(by >= 0.5),
-      sweep: show(way < 0),
-      ringSquare: show(true),
-      ringTurned: show(way > 0),
-      arm: show(!turned || way > 0 || pose.holding),
-      armBehind: show(turned && way < 0 && !pose.holding),
-      farArm: show(!turned || way < 0),
-      farArmBehind: show(turned && way > 0),
+      // One drawing of her head or the other.
+      headSquare: show(!turnedHead),
+      headTurned: show(turnedHead),
+      hairBackSquare: show(!turnedHead),
+      hairBackTurned: show(turnedHead),
+      // Facing the wings her hair is over the ear that would show the hoop.
+      sweep: show(headWay < 0),
+      ringTurned: show(headWay > 0),
+      // Her collarbones are drawn for the square view, and change with it.
+      collar: show(!turnedHead),
+      mug: show(pose.holding && !pose.fresh),
     },
     d: {
       ...outlines(by, way),
@@ -221,7 +239,6 @@ function outlines(by: number, way: 1 | -1) {
 export type RigParts = Partial<
   Record<
     | keyof RigAttributes["transform"]
-    | keyof RigAttributes["opacity"]
     | keyof RigAttributes["display"]
     | keyof RigAttributes["d"],
     Element
@@ -246,12 +263,9 @@ function write(part: Element | undefined, attribute: string, value: string) {
 }
 
 export function poseRig(parts: RigParts, pose: WifePose) {
-  const { transform, opacity, display, d } = rigAttributes(pose);
+  const { transform, display, d } = rigAttributes(pose);
   (Object.keys(transform) as (keyof typeof transform)[]).forEach((part) =>
     write(parts[part], "transform", transform[part]),
-  );
-  (Object.keys(opacity) as (keyof typeof opacity)[]).forEach((part) =>
-    write(parts[part], "opacity", n(opacity[part])),
   );
   (Object.keys(display) as (keyof typeof display)[]).forEach((part) =>
     write(parts[part], "display", display[part]),

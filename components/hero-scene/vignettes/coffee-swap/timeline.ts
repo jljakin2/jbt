@@ -1,85 +1,72 @@
 import {
+  HEAD_SWAP,
   shoulderOf,
   solveArm,
-  TURNED_FROM,
   TURNED_WIDTH,
   type WifePose,
 } from "../../actors/wife-rig";
 import { MIRROR_X, MUG, type Side } from "../../geometry";
 
-// The coffee swap as a function of time. She walks on at the mug's side,
-// lifts the finished cup and carries it off the way she came; after a beat
-// with the desk bare she comes back the same way and sets a fresh one down
-// where the old one stood. Everything is blocked once, for the left of the
+// The coffee swap as a function of time, at the pace of someone saying "I'm
+// married". She walks on at the mug's side, takes the finished cup by its
+// handle and is gone with it; the desk is bare for a breath; she is back the
+// same way with a fresh one, sets it down, and the two of them look at each
+// other before she goes. Everything is blocked once, for the left of the
 // desk, and mirrored for the right. The cup's handle is on the outside, which
-// is the side she comes from, so her hand reaches it without ever crossing
-// the cup.
+// is the side she comes from, so her hand reaches it without crossing the cup.
 //
-// It is blocked pose to pose. Walking, she is seen three-quarters on: each
-// footfall is a contact, low, and each passing between them is high. At the
-// desk she turns square to it and the work comes from her body: she bends
-// over the cup from the hips, her shoulder drops, her hand comes down onto
-// the handle from above, and her weight goes back as she lifts. Each part of
-// her is keyed a little after the one that moves it, so her hips arrive
-// first, her chest carries on and comes back, and her head and hair settle
-// last.
+// Her head and her body turn separately, the head first, and each turn is
+// spread evenly over long enough to be seen as one. Her head has a drawing
+// for each view, which change over under a blink. Nothing of her changes
+// depth, and her elbow bends the same way throughout.
 
-/** When the second half starts: she comes back in with the fresh cup. */
-export const RETURN_AT = 3.3;
-export const DURATION = RETURN_AT + 3.75;
+export const DURATION = 4.2;
 
-/** Moments the mug changes hands. */
+/**
+ * Moments the mug changes: into her hand, for the fresh one while she is out
+ * of sight, and onto the desk.
+ */
 export const CUES = {
-  pickUp: 1.42,
-  setDown: RETURN_AT + 1.85,
+  pickUp: 0.8,
+  refill: 1.73,
+  setDown: 2.76,
 } as const;
 
-/** When she is out of the picture: between the halves, and at the end. */
-export const OFFSTAGE = [0, 2.85, RETURN_AT, RETURN_AT + 3.6] as const;
+/** When she is out of the picture: before, between her visits, and after. */
+export const OFFSTAGE = [
+  [0, 0],
+  [1.58, 1.88],
+  [3.95, DURATION],
+] as const;
 
-/** The furthest she is drawn from the base of her neck, cup and all. */
-export const HALF_WIDTH = 70;
-
-// Where she stands at the desk: behind the cup, with all of her inside the
-// ends of the desk and the cup's handle in front of her outer hand.
-const STAND = { x: 72, y: 133 };
+// Where she stands at the desk: behind the cup, with her outer arm well
+// inside the picture and the cup's handle in front of her outer hand.
+export const STAND = { x: 80, y: 133 };
+/** Where her hips are when all of her is out of the picture. */
+const OFF = -70;
 /** From the base of her neck down to her hips, which is where she bends. */
 const HIP = 152;
-/** Both far enough that all of her is past the soft edge, beyond the wall. */
-const WALK_ON = 196;
-const WALK_OFF = 194;
-/**
- * Steps she takes to cross the wing, each way: she comes into view part of
- * the way through one, and her last step lands her at the desk.
- */
-const STEPS = 2.5;
-/** Her hips come a little past her spot and settle back onto it. */
-const OVERSHOOT = 2.5;
-const SETTLE = 0.3;
+/** Steps she takes each way, the last of them landing her at the desk. */
+const STEPS = 1.5;
+/** How long her walk takes to slow to a stop, and to get going. */
+const SLOWING = 0.2;
+const GATHERING = 0.15;
 /** How far her body rises between one footfall and the next. */
-const BOB = 6;
-/** How far she leans into her walk, and nods into each footfall, in degrees. */
-const INTO = 3;
-const PITCH = 0.8;
-/** Degrees her free arm swings either way, and its hang at rest. */
-const ARM_SWING = 13;
+const BOB = 9;
+/** How far she leans into her walk, in degrees. */
+const INTO = 5;
+/** Degrees her other arm swings either way, and its hang at rest. */
+const ARM_SWING = 8;
 const FAR_HANG = { upper: -3, fore: -4 };
-/** At the desk that arm hangs with the elbow bent, the hand by her hip. */
-const CLEAR = { upper: 12, fore: -50 };
-/** Her head follows the lean of her body this many seconds late. */
-const HEAD_LAG = 0.09;
 /** Her resting face: lips closed, with the corners just turned up. */
 const AT_EASE = 0.32;
 
 // Her fist relative to the shoulder when the arm is not working at the desk:
-// hanging all but straight at her side; bringing a full cup, held by its
-// handle at her waist with her forearm level; and taking an empty one away
-// at arm's length, low at her side.
-const HANG = { x: -8, y: 104 };
-const CARRY_IN = { x: 44, y: 54 };
-const CARRY_OUT = { x: -2, y: 105 };
-/** How much closer in she holds the fresh cup as she comes into sight. */
-const HELD_IN = 17;
+// hanging straight at her side; bringing a full cup, held by its handle at
+// her waist; and taking an empty one away at arm's length.
+const HANG = { x: -6, y: 106 };
+const CARRY_IN = { x: 30, y: 54 };
+const CARRY_OUT = { x: -2, y: 106 };
 /** How far her empty hand swings ahead of and behind where it hangs. */
 const HAND_SWING = 15;
 /** How much of each step's rise her arm takes up to keep a full cup level. */
@@ -87,20 +74,37 @@ const STEADY = 0.85;
 /** How far she bends over the cup, and how far that drops her shoulder. */
 const BOW = 9;
 const SHOULDER_DROP = 5;
-/** Over the cup she is inclined toward it by this much, in degrees. */
-const OVER = 2.5;
 /** Square to the desk she is still turned a little toward the cup. */
-const AT_DESK = 0.15;
+const AT_DESK = 0.12;
+/** How far the steam of a carried cup trails at a walk, in degrees. */
+const STEAM_TRAIL = 14;
 
 type Ease = (u: number) => number;
-const inOut: Ease = (u) =>
-  u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
-const out: Ease = (u) => 1 - (1 - u) ** 3;
-// A walk that is already under way and eases to a stop, and its reverse.
-const slowing: Ease = (u) => 1 - (1 - u) ** 1.5;
-const gathering: Ease = (u) => u ** 1.5;
-// Leaves a hold gently and spends most of its time slowing into the next.
-const settle: Ease = (u) => inOut(u ** 0.7);
+const linear: Ease = (u) => u;
+
+function bezier(x1: number, y1: number, x2: number, y2: number): Ease {
+  const at = (a: number, b: number, s: number) =>
+    3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+  return (u) => {
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 16; i++) {
+      const middle = (low + high) / 2;
+      if (at(x1, x2, middle) < u) low = middle;
+      else high = middle;
+    }
+    return at(y1, y2, (low + high) / 2);
+  };
+}
+
+/** Quick away and long into the stop: a reach, a lift, a glance. */
+const out = bezier(0.23, 1, 0.32, 1);
+/** How fast that one starts, as a multiple of its average speed. */
+const OUT_START = 1 / 0.23;
+/** Slow at both ends: a head that tilts, a body that straightens. */
+const inOut = bezier(0.77, 0, 0.175, 1);
+/** The same with less of a wait before it moves. */
+const soft = bezier(0.45, 0, 0.55, 1);
 
 /** A value held at each key and eased from the previous one. */
 type Key = [time: number, value: number, ease?: Ease];
@@ -120,568 +124,362 @@ function track(keys: Key[], t: number) {
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const clamp = (v: number, most: number) => Math.max(-most, Math.min(most, v));
 
-/** Where she is, and where in her stride, at one moment of a half. */
+// A walk at one speed that takes its last `tail` seconds to stop: how much
+// of the way she has gone, and how much of a full stride she is taking.
+function arriving(s: number, length: number, tail: number) {
+  const speed = 1 / (length - tail + tail / OUT_START);
+  const steady = length - tail;
+  if (s <= 0) return { gone: 0, stride: 1 };
+  if (s < steady) return { gone: speed * s, stride: 1 };
+  if (s >= length) return { gone: 1, stride: 0 };
+  const u = (s - steady) / tail;
+  return {
+    gone: speed * steady + (1 - speed * steady) * out(u),
+    // Her stride shortens evenly, which is gentler than her speed falls.
+    stride: (1 - u) * (1 + u),
+  };
+}
+
+/** Where she is, and where in her stride, at one moment. */
 type Walk = {
+  /** Her hips along the desk. */
   x: number;
   /** How far the step she is on has lifted her. */
   rise: number;
   /** -1 to 1: her working arm swung behind her, or ahead. */
   swing: number;
-  /** How far each footfall tips her forward, in degrees. */
-  pitch: number;
   /** Which way she is heading, scaled by how fast: 0 when she stands. */
   heading: number;
 };
 
-// She walks on with her pace falling away to a stop, stands, and walks off
-// gathering pace. Her feet keep time throughout, so the steps shorten as she
-// slows. A whole number of steps is a footfall, where she is lowest; half way
-// to the next her leg passes under her and she is highest.
-function walk(s: number, arrive: number, leave: number, gone: number): Walk {
-  if (s < arrive) {
-    const u = Math.max(s, 0) / arrive;
-    const step = Math.ceil(STEPS) - STEPS * (1 - u);
-    const stride = Math.min(1, 2.4 * (1 - u));
+/** She walks on, stands at the desk and walks off, twice. */
+const VISITS = [
+  { on: 0, at: 0.5, leave: 1.1, off: 1.58 },
+  { on: 1.88, at: 2.36, leave: 3.45, off: 3.95 },
+] as const;
+
+// Her feet keep time, so her steps shorten as she slows. A whole number of
+// steps is a footfall, where she is lowest; half way to the next her leg
+// passes under her and she is highest.
+function walk(t: number): Walk {
+  const visit = VISITS[t < (VISITS[0].off + VISITS[1].on) / 2 ? 0 : 1];
+  const far = STAND.x - OFF;
+  if (t < visit.at) {
+    const length = visit.at - visit.on;
+    const { gone, stride } = arriving(t - visit.on, length, SLOWING);
+    const step = Math.ceil(STEPS) - (STEPS * (visit.at - t)) / length;
     return {
-      x: STAND.x - WALK_ON + (WALK_ON + OVERSHOOT) * slowing(u),
-      rise: BOB * (0.5 + 0.5 * stride) * Math.sin(Math.PI * step) ** 2,
+      x: OFF + far * gone,
+      rise: BOB * (0.4 + 0.6 * stride) * Math.sin(Math.PI * step) ** 2,
       swing: stride * Math.sin(Math.PI * step),
-      pitch: PITCH * stride * Math.cos(2 * Math.PI * step),
       heading: stride,
     };
   }
-  if (s < leave) {
-    const back = inOut(Math.min((s - arrive) / SETTLE, 1));
-    return {
-      x: STAND.x + OVERSHOOT * (1 - back),
-      rise: 0,
-      swing: 0,
-      pitch: 0,
-      heading: 0,
-    };
-  }
-  const u = Math.min((s - leave) / (gone - leave), 1);
-  const step = STEPS * u;
-  const stride = Math.min(1, 3 * u);
+  if (t < visit.leave) return { x: STAND.x, rise: 0, swing: 0, heading: 0 };
+  const length = visit.off - visit.leave;
+  const { gone, stride } = arriving(visit.off - t, length, GATHERING);
+  const step = (STEPS * (t - visit.leave)) / length;
   return {
-    x: STAND.x - WALK_OFF * gathering(u),
-    rise: BOB * (0.5 + 0.5 * stride) * Math.sin(Math.PI * step) ** 2,
+    x: OFF + far * gone,
+    rise: BOB * (0.4 + 0.6 * stride) * Math.sin(Math.PI * step) ** 2,
     swing: stride * Math.sin(Math.PI * step),
-    pitch: -PITCH * stride * Math.cos(2 * Math.PI * step),
     heading: -stride,
   };
 }
 
 // Her hair trails the way she has come, and swings on past her when she
 // stops.
-const HAIR_LAG = 0.14;
-function hairTrail(x: (s: number) => number, s: number) {
-  const late = x(s - HAIR_LAG);
-  return clamp(0.26 * (late - x(s)) + 0.12 * (late - x(s - 2 * HAIR_LAG)), 6);
+const HAIR_LAG = 0.1;
+function hairTrail(t: number) {
+  const now = walk(t).x;
+  const late = walk(t - HAIR_LAG).x;
+  return clamp(0.2 * (late - now) + 0.1 * (late - walk(t - 2 * HAIR_LAG).x), 7);
 }
 
 // Her arms swing against each other as she walks. The other arm is posed by
 // its angles, outward positive, and its elbow gives as it comes forward.
 function farArm({ swing, heading }: Walk) {
   const way = Math.sign(heading);
-  // Going, it is the last of her to leave, so it hardly swings back at all.
-  const back = heading < 0 ? 0.3 : 1;
   const forward = -swing;
   return {
-    upper:
-      FAR_HANG.upper +
-      way * ARM_SWING * (forward > 0 ? forward : back * forward),
+    upper: FAR_HANG.upper + way * ARM_SWING * forward,
     fore:
       FAR_HANG.fore + way * (5 + 12 * Math.max(0, forward)) * Math.abs(heading),
   };
 }
 
-/** What the two halves block; the arm is solved from it afterwards. */
-type Blocking = Omit<
-  WifePose,
-  "side" | "arm" | "fist" | "root" | "shoulder"
-> & {
-  /** Where her hips are along the desk, and her walk there. */
-  step: Walk;
-  /** Degrees she leans from the hips: toward the middle is positive. */
-  lean: number;
-  /** 0 to 1: bent over the desk, and her working shoulder dropped. */
-  bow: number;
-  drop: number;
-  /** Fist relative to the shoulder, for when the arm travels with her. */
-  carried: { x: number; y: number };
-  /** Fist relative to the resting mug's handle, for work at the desk. */
-  /** 0 to 1: how far her other arm has bent to rest by her hip. */
-  rest: number;
-  atDesk: { x: number; y: number };
-  /** How far the fist has left the body for the desk, per axis. */
-  reach: { x: number; y: number };
-  jeffGlance: number;
-  jeffPauses: boolean;
+// Which way her head faces, and then her body, four frames behind it. Each
+// turn is even from end to end: it is the lean and the tilt that ease.
+const HEAD_TURN: Key[] = [
+  [0.36, 1],
+  [0.58, AT_DESK, linear],
+  [1.0, AT_DESK],
+  [1.22, -1, linear],
+  [CUES.refill - 0.01, -1],
+  [CUES.refill, 1, linear],
+  [2.22, 1],
+  [2.44, AT_DESK, linear],
+  // A third of the way round to him, for the look.
+  [2.82, AT_DESK],
+  [3.04, 0.45, linear],
+  [3.33, 0.45],
+  [3.59, -1, linear],
+];
+const BODY_TURN: Key[] = [
+  [0.43, 1],
+  [0.65, AT_DESK, linear],
+  [1.07, AT_DESK],
+  [1.29, -1, linear],
+  [CUES.refill - 0.01, -1],
+  [CUES.refill, 1, linear],
+  [2.29, 1],
+  [2.51, AT_DESK, linear],
+  [2.86, AT_DESK],
+  [3.08, 0.3, linear],
+  [3.4, 0.3],
+  [3.64, -1, linear],
+];
+
+// She blinks as her head's drawing changes: two frames to shut, one shut,
+// three to open.
+const FRAME = 1 / 60;
+const BLINKS = (() => {
+  const blinks: number[] = [];
+  for (let t = 0; t < DURATION; t += FRAME / 4) {
+    const turned = Math.abs(track(HEAD_TURN, t)) >= HEAD_SWAP;
+    const next = Math.abs(track(HEAD_TURN, t + FRAME / 4)) >= HEAD_SWAP;
+    if (turned !== next && Math.abs(t - CUES.refill) > 0.1) blinks.push(t);
+  }
+  return blinks;
+})();
+
+function lid(t: number) {
+  return Math.max(
+    0,
+    ...BLINKS.map((blink) =>
+      track(
+        [
+          [blink - 2.5 * FRAME, 0],
+          [blink - 0.5 * FRAME, 1, linear],
+          [blink + FRAME, 1],
+          [blink + 4 * FRAME, 0, linear],
+        ],
+        t,
+      ),
+    ),
+  );
+}
+
+/** How Jeff takes it, for a mug on his left: he looks, and his head goes. */
+export type JeffReacts = {
+  gaze: { x: number; y: number };
+  tilt: number;
+  lift: number;
+  typing: boolean;
 };
 
-function pickUp(s: number): Blocking {
-  const walkAt = (when: number) => walk(when, 1.0, 1.78, 2.85);
-  const step = walkAt(s);
-  // Contact, last step, square to the desk; then away as her first step goes.
-  const turn = track(
-    [
-      [0.78, 1],
-      [1.04, AT_DESK],
-      [1.64, AT_DESK],
-      [1.92, -1],
-    ],
-    s,
-  );
-  // Into her walk; her chest carries on as her hips stop and comes back over
-  // the cup; her weight goes back as she lifts; into her walk out.
-  const lean = (at: number) =>
-    track(
-      [
-        [0.84, INTO],
-        [1.03, INTO + 2, out],
-        [1.26, OVER],
-        [1.44, OVER],
-        [1.74, -1],
-        [2.02, -INTO - 0.5],
-      ],
-      at,
-    );
+/** Where his eyes go for her face, and for the cup on the desk. */
+const HER = { x: -6, y: -1.4 };
+const CUP = { x: -5.5, y: 2.4 };
+/**
+ * He notices her as she comes in. That first move is one change, which his
+ * own easing carries out; after this long his moves are given frame by frame.
+ */
+const NOTICED = 0.72;
 
-  const toCarry = track(
-    [
-      [1.56, 0],
-      [2.12, 1],
-    ],
-    s,
-  );
-  const leaveDesk = track(
-    [
-      [1.62, 0],
-      [2.04, 1],
-    ],
-    s,
-  );
-  const reach = track(
-    [
-      [1.0, 0],
-      [1.3, 1, settle],
-    ],
-    s,
-  );
-
-  return {
-    step,
-    turn,
-    lean: lean(s) + step.pitch,
-    bow: track(
-      [
-        [1.0, 0],
-        [1.32, 1, settle],
-        [1.44, 1],
-        [1.78, 0.15],
-        [1.98, 0],
-      ],
-      s,
-    ),
-    drop: track(
-      [
-        [1.06, 0],
-        [1.3, 1],
-        [1.44, 1],
-        [1.72, 0],
-      ],
-      s,
-    ),
-    head: {
-      x: track(
-        [
-          [0.84, 2],
-          [1.12, 3],
-          [1.5, 3],
-          [1.8, 0],
-          [2.0, -2],
-        ],
-        s,
-      ),
-      y: track(
-        [
-          [0.84, -58],
-          [1.18, -55],
-          [1.5, -55],
-          [1.84, -58],
-        ],
-        s,
-      ),
-      tilt:
-        track(
+function jeffAt(t: number): JeffReacts {
+  const gaze = (her: number, cup: number) =>
+    t <= 0
+      ? 0
+      : track(
           [
-            [0.84, 1.5],
-            [1.2, 3],
-            [1.5, 3],
-            [1.86, -1.5],
+            [NOTICED, her],
+            // His eyes follow her hand to the cup, and come back up to her.
+            [0.82, cup, out],
+            [0.86, cup],
+            [0.96, her, out],
+            [1.3, her],
+            [1.4, 0, out],
+            // Sooner the second time.
+            [2.0, 0],
+            [2.1, her, out],
+            [2.45, her],
+            [2.55, cup, out],
+            [2.86, cup],
+            [2.98, her, out],
+            // He watches her go, then the cup, then the screen.
+            [3.8, her],
+            [3.9, cup, out],
+            [4.02, cup],
+            [4.14, 0, out],
           ],
-          s,
-        ) +
-        lean(s - HEAD_LAG) -
-        lean(s),
-    },
-    // Her eyes are on the cup from before she stops until it is in her
-    // hand, and lift as she turns to go.
-    look: {
-      x: track(
-        [
-          [0.7, 0],
-          [0.96, -2.5],
-          [1.56, -2.5],
-          [1.72, 0],
-        ],
-        s,
-      ),
-      y: track(
-        [
-          [0.6, 0.5],
-          [0.9, 3],
-          [1.56, 3],
-          [1.72, 0.5],
-        ],
-        s,
-      ),
-    },
-    lid: track(
-      [
-        [1.58, 0],
-        [1.65, 1],
-        [1.74, 0],
-      ],
-      s,
-    ),
-    smile: AT_EASE,
-    carried: {
-      x: lerp(HANG.x + HAND_SWING * step.swing, CARRY_OUT.x, toCarry),
-      y: lerp(HANG.y - 3 * Math.abs(step.swing), CARRY_OUT.y, toCarry),
-    },
-    // Her hand comes round over the handle from her own side of the cup and
-    // down onto it, elbow first. She lifts the cup straight up before
-    // bringing it in.
-    atDesk: {
-      x: track(
-        [
-          [1.16, -12],
-          [1.36, 0],
-        ],
-        s,
-      ),
-      y: track(
-        [
-          [1.2, -17],
-          [1.37, 0],
-          [1.44, 0],
-          [1.76, -17],
-        ],
-        s,
-      ),
-    },
-    reach: { x: reach * (1 - leaveDesk), y: reach * (1 - leaveDesk) },
-    grip: track(
-      [
-        [0.9, 0.55],
-        [1.12, 0.1],
-        [1.31, 0.1],
-        [1.41, 1],
-      ],
-      s,
-    ),
-    holding: s >= CUES.pickUp,
-    far: farArm(step),
-    rest: track(
-      [
-        [0.86, 0],
-        [1.16, 1],
-        [1.34, 1],
-        [1.62, 0],
-      ],
-      s,
-    ),
-    hair: hairTrail((when) => walkAt(when).x, s),
-    jeffGlance: 0,
-    jeffPauses: false,
+          t,
+        );
+  const head = (first: number, look: number) =>
+    t <= 0
+      ? 0
+      : track(
+          [
+            [1.3, first],
+            [1.5, 0],
+            [2.0, 0],
+            [2.2, first],
+            [2.85, first],
+            [3.05, look],
+            [3.8, look],
+            [4.0, 0.3 * look],
+            [4.04, 0.3 * look],
+            [4.18, 0],
+          ],
+          t,
+        );
+  return {
+    gaze: { x: gaze(HER.x, CUP.x), y: gaze(HER.y, CUP.y) },
+    tilt: head(-3, -4),
+    lift: head(1.5, 2.5),
+    typing: t <= 0 || (t >= 1.36 && t < 2.0) || t >= 4.08,
   };
 }
 
-function setDown(s: number): Blocking {
-  const walkAt = (when: number) => walk(when, 1.0, 2.55, 3.6);
-  const step = walkAt(s);
-  // Square to the desk for the cup, a little toward Jeff for the glance,
-  // then away.
-  const turn = track(
-    [
-      [0.8, 1],
-      [1.06, AT_DESK],
-      [2.0, AT_DESK],
-      [2.2, 0.34],
-      [2.42, 0.34],
-      [2.7, -1],
-    ],
-    s,
-  );
-  const lean = (at: number) =>
-    track(
-      [
-        [0.84, INTO],
-        [1.03, INTO + 2, out],
-        [1.3, OVER],
-        [1.92, OVER],
-        [2.18, 0],
-        [2.5, 0],
-        [2.86, -INTO - 0.5],
-      ],
-      at,
-    );
-
-  // The cup goes down, she lets go, and her arm drops back to her side,
-  // clear of the handle. Where it will hang is settled while she still has
-  // hold of the cup, so the hand leaves the handle outward.
-  const toHang = track(
-    [
-      [1.54, 0],
-      [1.84, 1],
-    ],
-    s,
-  );
-  const leaveDesk = track(
-    [
-      [2.0, 0],
-      [2.32, 1],
-    ],
-    s,
-  );
-
-  return {
-    step,
-    turn,
-    lean: lean(s) + step.pitch,
-    bow: track(
-      [
-        [1.04, 0],
-        [1.56, 1, settle],
-        [1.92, 1],
-        [2.2, 0.12],
-        [2.5, 0.12],
-        [2.8, 0],
-      ],
-      s,
-    ),
-    drop: track(
-      [
-        [1.1, 0],
-        [1.56, 1],
-        [1.92, 1],
-        [2.16, 0],
-      ],
-      s,
-    ),
-    head: {
-      x: track(
-        [
-          [0.84, 2],
-          [1.16, 3],
-          [1.96, 3],
-          [2.22, 5],
-          [2.46, 5],
-          [2.72, -2],
-        ],
-        s,
-      ),
-      y: track(
-        [
-          [0.8, -58],
-          [1.26, -55],
-          [1.96, -55],
-          [2.22, -58],
-        ],
-        s,
-      ),
-      tilt:
-        track(
-          [
-            [0.8, 1.5],
-            [1.2, 3],
-            [1.96, 3],
-            [2.22, 5],
-            [2.5, 5],
-            [2.78, -1.5],
-          ],
-          s,
-        ) +
-        lean(s - HEAD_LAG) -
-        lean(s),
-    },
-    // Down at the cup, across to Jeff, then to the way out before she goes.
-    look: {
-      x: track(
-        [
-          [0.7, 0],
-          [0.96, -2.5],
-          [2.02, -2.5],
-          [2.13, 3],
-          [2.44, 3],
-          [2.56, 0],
-        ],
-        s,
-      ),
-      y: track(
-        [
-          [0.6, 0.5],
-          [0.9, 3],
-          [2.02, 3],
-          [2.13, 0.5],
-        ],
-        s,
-      ),
-    },
-    lid: track(
-      [
-        [2.02, 0],
-        [2.07, 1],
-        [2.14, 0],
-        [2.43, 0],
-        [2.48, 1],
-        [2.55, 0],
-      ],
-      s,
-    ),
-    smile: track(
-      [
-        [2.1, AT_EASE],
-        [2.26, 1],
-        [2.45, 1],
-        [2.79, AT_EASE],
-      ],
-      s,
-    ),
-    carried: {
-      x: lerp(
-        // Held in against her until she is through the soft edge, so the
-        // cup is never in the picture before she is.
-        track(
-          [
-            [0.4, CARRY_IN.x - HELD_IN],
-            [0.82, CARRY_IN.x],
-          ],
-          s,
-        ),
-        HANG.x + HAND_SWING * step.swing,
-        toHang,
-      ),
-      y: lerp(
-        CARRY_IN.y + STEADY * step.rise,
-        HANG.y - 3 * Math.abs(step.swing),
-        toHang,
-      ),
-    },
-    atDesk: {
-      // It lands a little short, and she slides it over to him. Letting go,
-      // her hand comes off the handle up and out.
-      x: track(
-        [
-          [1.64, -4],
-          [1.82, 0],
-          [1.9, 0],
-          [2.06, -7],
-        ],
-        s,
-      ),
-      y: track(
-        [
-          [1.9, 0],
-          [2.06, -5],
-        ],
-        s,
-      ),
-    },
-    reach: {
-      // Down a little ahead of in toward Jeff, which keeps her elbow nearer
-      // her side.
-      x:
-        track(
-          [
-            [1.02, 0],
-            [1.56, 1],
-          ],
-          s,
-        ) *
-        (1 - leaveDesk),
-      y:
-        track(
-          [
-            [0.96, 0],
-            [1.56, 1, settle],
-          ],
-          s,
-        ) *
-        (1 - leaveDesk),
-    },
-    grip: track(
-      [
-        [1.86, 1],
-        [2.02, 0.1],
-        [2.2, 0.1],
-        [2.45, 0.5],
-        [2.9, 0.55],
-      ],
-      s,
-    ),
-    holding: s < CUES.setDown - RETURN_AT,
-    far: farArm(step),
-    rest: track(
-      [
-        [0.9, 0],
-        [1.3, 1],
-        [2.3, 1],
-        [2.66, 0],
-      ],
-      s,
-    ),
-    hair: hairTrail((when) => walkAt(when).x, s),
-    // He looks up at the cup as it arrives, and once more as she goes.
-    jeffGlance: track(
-      [
-        [2.05, 0],
-        [2.17, 1],
-        [2.43, 1],
-        [2.62, 0],
-        [3.15, 0],
-        [3.32, 0.8],
-        [3.5, 0.8],
-        [3.7, 0],
-      ],
-      s,
-    ),
-    jeffPauses: s >= 2.01 && s < 2.62,
-  };
-}
-
-export type Pose = WifePose & {
-  /** 0 to 1: how far Jeff's eyes have gone to the fresh cup. */
-  jeffGlance: number;
-  jeffPauses: boolean;
-  /**
-   * 0 to 1: how far she is held clear of the room's fade. Standing at the
-   * desk she is all there, though her elbow is out where the wall is not.
-   */
-  solid: number;
-};
-
-/** How far in she is when that starts, and when she is wholly clear. */
-const SOLID = [40, 65];
+export type Pose = WifePose & { jeff: JeffReacts };
 
 /** Her pose `t` seconds into a swap of the mug that stands on `side`. */
 export function poseAt(t: number, side: Side): Pose {
-  const blocking = t >= RETURN_AT ? setDown(t - RETURN_AT) : pickUp(t);
-  const { step, lean, bow, drop, carried, atDesk, reach, rest, ...blocked } =
-    blocking;
-  const { turn } = blocked;
+  const step = walk(t);
+  const turn = track(BODY_TURN, t);
+  const headTurn = track(HEAD_TURN, t);
+
+  // Into her walk; over the cup; her weight back as she lifts; away. The
+  // second time she straightens up for him before she goes.
+  const lean = track(
+    [
+      [0.3, INTO],
+      [0.55, 2.5],
+      [0.8, 2.5],
+      [1.05, 0.5, out],
+      [1.27, -INTO],
+      [CUES.refill - 0.01, -INTO],
+      [CUES.refill, INTO, linear],
+      [2.2, INTO],
+      [2.46, 2.5],
+      [2.8, 2.5],
+      [3.0, 0],
+      [3.38, 0],
+      [3.62, -INTO],
+    ],
+    t,
+  );
+  // 0 to 1: bent over the desk, with her working shoulder dropped.
+  const bow = track(
+    [
+      [0.42, 0],
+      [0.72, 1, out],
+      [0.8, 1],
+      [1.05, 0, out],
+      [2.32, 0],
+      [2.76, 1, out],
+      [2.8, 1],
+      [3.0, 0, soft],
+    ],
+    t,
+  );
+
+  // How far her fist has left her side for the desk. She has the fresh cup
+  // down a little ahead of in toward Jeff, which keeps her elbow by her side.
+  const leave = track(
+    [
+      [0.95, 0],
+      [1.22, 1],
+      [CUES.refill - 0.01, 1],
+      [CUES.refill, 0, linear],
+      [2.84, 0],
+      [3.04, 1],
+    ],
+    t,
+  );
+  const reach = {
+    x:
+      track(
+        [
+          [0.42, 0],
+          [0.72, 1, out],
+          [CUES.refill - 0.01, 1],
+          [CUES.refill, 0, linear],
+          [2.34, 0],
+          [2.76, 1, out],
+        ],
+        t,
+      ) *
+      (1 - leave),
+    y:
+      track(
+        [
+          [0.42, 0],
+          [0.72, 1, out],
+          [CUES.refill - 0.01, 1],
+          [CUES.refill, 0, linear],
+          [2.32, 0],
+          [2.76, 1, out],
+        ],
+        t,
+      ) *
+      (1 - leave),
+  };
+  // Fist relative to the resting mug's handle. Her hand comes down onto it
+  // from above and her own side, and she lifts the cup straight up before
+  // bringing it in. Setting the fresh one down, her hand gives as the cup
+  // meets the desk, then comes off the handle up and out.
+  const atDesk = {
+    x: track(
+      [
+        [0.46, -10],
+        [0.7, 0, out],
+        [2.85, 0],
+        [2.98, -7, out],
+      ],
+      t,
+    ),
+    y: track(
+      [
+        [0.48, -16],
+        [0.72, 0, out],
+        [0.8, 0],
+        [1.05, -13, out],
+        [CUES.refill - 0.01, -13],
+        [CUES.refill, 0, linear],
+        [CUES.setDown, 0],
+        [2.79, 3, out],
+        [2.83, 0],
+        [2.95, -3, out],
+      ],
+      t,
+    ),
+  };
+  // Fist relative to her shoulder: swinging at her side, then holding the
+  // finished cup low; and the second time holding the fresh one at her waist
+  // until it is down, then at her side again.
+  const empty = {
+    x: HANG.x + HAND_SWING * step.swing,
+    y: HANG.y - 3 * Math.abs(step.swing),
+  };
+  const withCup =
+    t < CUES.refill
+      ? CARRY_OUT
+      : { x: CARRY_IN.x, y: CARRY_IN.y + STEADY * step.rise };
+  const carrying = track(
+    [
+      [0.92, 0],
+      [1.2, 1],
+      [2.7, 1],
+      [2.84, 0],
+    ],
+    t,
+  );
+  const carried = {
+    x: lerp(empty.x, withCup.x, carrying),
+    y: lerp(empty.y, withCup.y, carrying),
+  };
+
   // She bends at the hips, which the desk hides, so what shows of it is her
   // shoulders coming down and across.
   const tilt = (lean * Math.PI) / 180;
@@ -689,40 +487,151 @@ export function poseAt(t: number, side: Side): Pose {
     x: step.x + HIP * Math.sin(tilt),
     y: STAND.y + HIP * (1 - Math.cos(tilt)) + BOW * bow - step.rise,
     lean,
-    // Her shoulders turn with her, and a little more with each stride.
-    width:
-      (1 - (1 - TURNED_WIDTH) * Math.abs(turn)) *
-      (1 - 0.04 * Math.abs(turn) * step.swing),
+    width: 1 - (1 - TURNED_WIDTH) * Math.abs(turn),
   };
-  const shoulderDrop = SHOULDER_DROP * drop;
+  const shoulderDrop = SHOULDER_DROP * bow;
   const shoulder = shoulderOf(root, shoulderDrop);
   const fist = {
     x: lerp(shoulder.x + carried.x, MUG.handle.x + atDesk.x, reach.x),
     y: lerp(shoulder.y + carried.y, MUG.handle.y + atDesk.y, reach.y),
   };
+
   return {
-    ...blocked,
-    head: { ...blocked.head, y: blocked.head.y + 0.3 * BOW * bow },
-    // While she is at the desk her other arm rests bent, the hand by her hip.
-    far: {
-      upper: blocked.far.upper + CLEAR.upper * rest,
-      fore: blocked.far.fore + CLEAR.fore * rest,
-    },
-    root,
     side,
-    solid: inOut(
-      Math.max(0, Math.min(1, (step.x - SOLID[0]) / (SOLID[1] - SOLID[0]))),
-    ),
-    fist,
+    root,
+    turn,
+    headTurn,
     shoulder: shoulderDrop,
-    // Going empty-handed, her elbow points back the way she came, like the
-    // rest of her. With a cup in her hand it stays as it was.
-    arm: solveArm(
-      root,
-      fist,
-      shoulderDrop,
-      turn <= -TURNED_FROM && !blocked.holding ? -1 : 1,
+    head: {
+      x: track(
+        [
+          [0.36, 2],
+          [0.58, 3],
+          [0.85, 3],
+          [1.22, -2],
+          [CUES.refill - 0.01, -2],
+          [CUES.refill, 2, linear],
+          [2.22, 2],
+          [2.44, 3],
+          [2.84, 3],
+          [3.02, 6],
+          [3.33, 6],
+          [3.59, -2],
+        ],
+        t,
+      ),
+      // Down to the cup, and up again for him.
+      y:
+        0.3 * BOW * bow +
+        track(
+          [
+            [0.36, -58],
+            [0.6, -55],
+            [0.82, -55],
+            [1.0, -58],
+            [2.22, -58],
+            [2.46, -55],
+            [2.82, -55],
+            [3.02, -59],
+            [3.35, -59],
+            [3.57, -58],
+          ],
+          t,
+        ),
+      tilt: track(
+        [
+          [0.36, 1.5],
+          [0.58, 3],
+          [0.85, 3],
+          [1.22, -1.5],
+          [CUES.refill - 0.01, -1.5],
+          [CUES.refill, 1.5, linear],
+          [2.22, 1.5],
+          [2.44, 3],
+          [2.84, 3],
+          // Her head goes over toward him.
+          [3.04, 7],
+          [3.33, 7],
+          [3.59, -1.5],
+        ],
+        t,
+      ),
+    },
+    // Her eyes are on him as she comes, drop to the cup before her head
+    // does, and come back up to him: in passing the first time, and to stay
+    // the second. They are the last of her to leave him.
+    look: {
+      x: track(
+        [
+          [0.3, 2],
+          [0.4, -1, out],
+          [0.85, -1],
+          [0.94, 3.5, out],
+          [1.12, 3.5],
+          [1.22, 0, out],
+          [CUES.refill - 0.01, 0],
+          [CUES.refill, 2, linear],
+          [2.18, 2],
+          [2.28, -1, out],
+          [2.86, -1],
+          [2.95, 3, out],
+          [3.42, 3],
+          [3.52, 0, out],
+        ],
+        t,
+      ),
+      y: track(
+        [
+          [0.3, 0.5],
+          [0.4, 3, out],
+          [0.85, 3],
+          [0.94, 0, out],
+          [2.18, 0],
+          [2.28, 3, out],
+          [2.86, 3],
+          [2.95, 0, out],
+        ],
+        t,
+      ),
+    },
+    lid: lid(t),
+    smile: track(
+      [
+        [0.86, AT_EASE],
+        [0.98, 0.6, out],
+        [1.08, 0.6],
+        [1.28, AT_EASE],
+        [2.95, AT_EASE],
+        [3.1, 1, out],
+        [3.35, 1],
+        [3.6, AT_EASE],
+      ],
+      t,
     ),
+    // Her elbow bends away from the desk, and only ever that way.
+    arm: solveArm(root, fist, shoulderDrop),
+    far: farArm(step),
+    hair: hairTrail(t),
+    fist,
+    // Relaxed at her side, open over the handle, and shut on it: closing and
+    // letting go each take five frames.
+    grip: track(
+      [
+        [0.3, 0.5],
+        [0.5, 0.1],
+        [0.72, 0.1],
+        [CUES.pickUp, 1, linear],
+        [CUES.setDown, 1],
+        [2.84, 0.1, linear],
+        [2.9, 0.1],
+        [3.1, 0.5],
+      ],
+      t,
+    ),
+    holding: t >= CUES.pickUp && t < CUES.setDown,
+    fresh: t >= CUES.refill,
+    steam: STEAM_TRAIL * step.heading,
+    jeff: jeffAt(t),
   };
 }
 

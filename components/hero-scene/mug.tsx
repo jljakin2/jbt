@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { MIRROR_X, MUG, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { useStage } from "./stage";
@@ -27,10 +27,31 @@ type MugArtProps = {
    */
   state: "full" | "cooling" | "finished";
   onFinished?: () => void;
+  /**
+   * When its steam began, as the page's clock has it: steam that has been
+   * rising in someone's hand carries on from where it was.
+   */
+  steamFrom?: number;
+  /** A carried cup's steam is moved by whoever carries it: its first place. */
+  steam?: string;
 };
 
-export function MugArt({ design, state, onFinished }: MugArtProps) {
+/** The page's clock when the steam of the last cup to be filled began. */
+export const lastPour = { at: 0 };
+
+export function MugArt({
+  design,
+  state,
+  onFinished,
+  steamFrom,
+  steam,
+}: MugArtProps) {
   const { colour, drop, trim } = CUPS[design % CUPS.length];
+  // Read once, when the cup is first drawn.
+  const age = useRef(
+    steamFrom ? (performance.now() - steamFrom) / 1000 : 0,
+  ).current;
+  const aged = age ? { animationDelay: `${-age}s` } : undefined;
   const top = BODY.top + drop;
   const right = BODY.x + BODY.width;
   return (
@@ -102,16 +123,19 @@ export function MugArt({ design, state, onFinished }: MugArtProps) {
               if (event.target === event.currentTarget) onFinished?.();
             }}
           >
-            <g
-              transform={`translate(0 ${BODY.top + 1}) scale(0.72) translate(0 -245.5)`}
-            >
-              <g className={styles.steamSway}>
-                <path
-                  className={styles.steamRise}
-                  opacity="0.74"
-                  d="M-4.594 188.732C-4.594 188.732 -18.209 199.546 -4.594 220.272C-4.594 220.272 5.458 228.833 -4.594 245.504C-4.594 245.504 17.374 233.79 8.558 217.118C-0.259 200.447 -3.359 213.514 -4.594 188.732Z"
-                  fill="var(--hero-steam)"
-                />
+            <g data-rig={steam ? "steam" : undefined} transform={steam}>
+              <g
+                transform={`translate(0 ${BODY.top + 1}) scale(0.72) translate(0 -245.5)`}
+              >
+                <g className={styles.steamSway} style={aged}>
+                  <path
+                    className={styles.steamRise}
+                    style={aged}
+                    opacity="0.74"
+                    d="M-4.594 188.732C-4.594 188.732 -18.209 199.546 -4.594 220.272C-4.594 220.272 5.458 228.833 -4.594 245.504C-4.594 245.504 17.374 233.79 8.558 217.118C-0.259 200.447 -3.359 213.514 -4.594 188.732Z"
+                    fill="var(--hero-steam)"
+                  />
+                </g>
               </g>
             </g>
           </g>
@@ -141,6 +165,7 @@ export function DeskMug() {
         <MugArt
           design={mug.design}
           state={mug.fresh ? "cooling" : "finished"}
+          steamFrom={mug.fresh ? lastPour.at : undefined}
           onFinished={() => setMug({ fresh: false })}
         />
       </g>

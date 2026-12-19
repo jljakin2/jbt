@@ -21,14 +21,14 @@ export const WINGS = {
 // middle, so a scene blocked for the left plays on the right as well.
 export const MUG = {
   /** Middle of the cup's body. */
-  cx: 75,
+  cx: 83,
   /** Rim of the tallest cup. */
   top: 250,
   /**
    * Where a hand closes on the handle: on its outer bar, so the loop still
    * shows above, below and inside the fist.
    */
-  handle: { x: 40, y: 269.75 },
+  handle: { x: 48, y: 269.75 },
 } as const;
 
 export const MIRROR_X = STAGE.width;
