@@ -9,6 +9,7 @@ import {
   rigAttributes,
   type RigParts,
 } from "../../actors/wife-rig";
+import { holdBlinks } from "../../jeff";
 import { CUP_COUNT, steamInTime } from "../../mug";
 import { Slot, useStage } from "../../stage";
 import { useTimeline } from "../use-timeline";
@@ -32,6 +33,7 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
   const arm = useRef<SVGGElement>(null);
   const rig = useRef<RigParts>();
   const cue = useRef(0);
+  const eyesOpen = useRef(false);
 
   // Mug changes go through React straight away, so the cup in her hand and
   // the cup on the desk are never both missing for a frame.
@@ -54,6 +56,9 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
         rig.current = collectRig(body.current, arm.current);
         if (frame && arm.current) steamInTime(frame, arm.current);
       }
+
+      // He does not blink while she is here: he is looking at her.
+      if (frame) eyesOpen.current ||= holdBlinks(frame);
 
       const { jeff, ...pose } = poseAt(t, side);
       poseRig(rig.current, pose);

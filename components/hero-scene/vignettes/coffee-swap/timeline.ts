@@ -209,6 +209,8 @@ function farArm({ swing, heading }: Walk) {
   };
 }
 
+/** How far round to him her head is for the look. */
+const LOOKING = 0.4;
 // Which way her head faces, and then her body, four frames behind it. Each
 // turn is even from end to end: it is the lean and the tilt that ease.
 const HEAD_TURN: Key[] = [
@@ -220,10 +222,9 @@ const HEAD_TURN: Key[] = [
   [CUES.refill, 1, linear],
   [2.22, 1],
   [2.44, AT_DESK, linear],
-  // A third of the way round to him, for the look.
   [2.82, AT_DESK],
-  [3.04, 0.45, linear],
-  [3.33, 0.45],
+  [3.04, LOOKING, linear],
+  [3.33, LOOKING],
   [3.59, -1, linear],
 ];
 const BODY_TURN: Key[] = [
@@ -280,7 +281,7 @@ export type JeffReacts = {
 };
 
 /** Where his eyes go for her face, and for the cup on the desk. */
-const HER = { x: -6, y: -1.4 };
+const HER = { x: -8.5, y: -1.2 };
 const CUP = { x: -5.5, y: 2.4 };
 /** He notices her as she comes in: when his eyes start for her. */
 const NOTICES = 0.1;
@@ -334,7 +335,7 @@ function jeffAt(t: number): JeffReacts {
     );
   return {
     gaze: { x: gaze(HER.x, CUP.x), y: gaze(HER.y, CUP.y) },
-    tilt: head(-3, -4),
+    tilt: head(-3, -6),
     lift: head(1.5, 2.5),
     typing: t < NOTICES || (t >= 1.36 && t < 2.0) || t >= 4.08,
   };
@@ -587,8 +588,8 @@ export function poseAt(t: number, side: Side): Pose {
           [2.18, 2],
           [2.28, -1, out],
           [2.86, -1],
-          [2.95, 3, out],
-          [3.42, 3],
+          [2.95, 1, out],
+          [3.42, 1],
           [3.52, 0, out],
         ],
         t,

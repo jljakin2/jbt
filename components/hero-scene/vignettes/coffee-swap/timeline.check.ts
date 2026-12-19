@@ -161,11 +161,11 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
       // The look: her face and her eyes are toward him and she is smiling;
       // his eyes and his head are toward her.
       const mutual =
-        pose.headTurn >= 0.4 &&
-        pose.look.x >= 2.9 &&
+        pose.headTurn >= 0.39 &&
+        pose.look.x >= 0.9 &&
         pose.smile > 0.8 &&
-        pose.jeff.gaze.x <= -5.9 &&
-        pose.jeff.tilt <= -3.9;
+        pose.jeff.gaze.x <= -8.4 &&
+        pose.jeff.tilt <= -5.9;
       if (mutual) look++;
       if (within(t, LOOK) && !mutual)
         failures.push(`${at}: not looking at each other`);

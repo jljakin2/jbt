@@ -129,6 +129,11 @@ const NARROW = 0.14;
  */
 const SLID = { square: 9, turned: -8.5 };
 /**
+ * How much closer together the square drawing's features are by then: the
+ * far side of a face that turns away is seen at more of an angle.
+ */
+const SQUEEZE = 0.2;
+/**
  * Her other arm is always behind her. It hangs this far out from its
  * shoulder: square on, where it shows beside her; facing the middle of the
  * stage, where she hides it; and facing the wings, where it trails her.
@@ -185,7 +190,9 @@ export function rigAttributes(pose: WifePose) {
       // The three-quarter drawing faces +x, and is mirrored to face -x.
       headTurned: `scale(${headWay} 1)`,
       hairBackTurned: `scale(${headWay} 1)`,
-      featuresSquare: `translate(${n(look.x + SLID.square * before * headWay)} ${n(look.y)})`,
+      featuresSquare: `translate(${n(look.x + SLID.square * before * headWay)} ${n(look.y)}) scale(${n(1 - SQUEEZE * before)} 1)`,
+      // Her cheeks turn with her head, and stay where they are for a glance.
+      cheeksSquare: `translate(${n(SLID.square * before * headWay)} 0) scale(${n(1 - SQUEEZE * before)} 1)`,
       featuresTurned: `translate(${n(0.35 * look.x * headWay + SLID.turned * after)} ${n(look.y)})`,
       eyesSquare: lids,
       eyesTurned: lids,

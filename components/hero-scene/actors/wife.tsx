@@ -182,9 +182,14 @@ function Head({
       <path d={art.ear} fill={SKIN} />
       <g style={{ mixBlendMode: "multiply" }} fill="var(--hero-skin-shade)">
         <path d={art.earShade} opacity="0.5" />
-        {art.blush.map(([cx, cy, rx, ry]) => (
-          <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} opacity="0.34" />
-        ))}
+        <g
+          data-rig={`cheeks${view}`}
+          transform={view === "Square" ? t.cheeksSquare : undefined}
+        >
+          {art.blush.map(([cx, cy, rx, ry]) => (
+            <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} opacity="0.34" />
+          ))}
+        </g>
       </g>
       {art.hair.map((shape) => (
         <path key={shape} d={shape} fill={HAIR} />

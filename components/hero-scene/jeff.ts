@@ -48,6 +48,32 @@ export function poseJeff(frame: SVGSVGElement, pose: JeffPose) {
   }
 }
 
+/** Where in his round of blinks his eyes are shut, as parts of the round. */
+const SHUT = [
+  [0.21, 0.245],
+  [0.57, 0.635],
+];
+/** And where he has just blinked twice, with the longest wait ahead. */
+const BLINKED = 0.64;
+
+/**
+ * Puts him just past his double blink, so that his eyes stay open for the
+ * next six seconds: for a scene in which he looks at someone. It leaves a
+ * blink he is in the middle of alone, and answers whether it is done.
+ */
+export function holdBlinks(frame: SVGSVGElement) {
+  const [eyes] = partsOf(frame);
+  const blink = eyes
+    ?.getAnimations()
+    .find((animation) => animation instanceof CSSAnimation);
+  const { progress, duration } = blink?.effect?.getComputedTiming() ?? {};
+  if (!blink || progress == null || typeof duration !== "number") return true;
+  if (SHUT.some(([from, to]) => progress >= from && progress <= to))
+    return false;
+  blink.currentTime = BLINKED * duration;
+  return true;
+}
+
 /** Back to work, with nothing left behind. */
 export function restJeff(frame: SVGSVGElement) {
   partsOf(frame).forEach((part) => part?.removeAttribute("style"));
