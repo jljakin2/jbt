@@ -1,0 +1,308 @@
+/* The frame fills the box its parent gives it and takes its height from the
+   viewBox. Isolating it keeps the multiply layers blending inside the picture,
+   as they did when it was an image, instead of with the page behind. */
+.stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  isolation: isolate;
+  /* A crisp frame like the site's cards: the same corner, and a hairline
+     drawn inside its edge. People walk in from behind that edge. Under it
+     the wall's colour falls toward the headline as light. */
+  overflow: hidden;
+  border-radius: 0.75rem;
+  outline: 1px solid rgb(0 0 0 / 0.1);
+  outline-offset: -1px;
+  box-shadow: 0 28px 48px -28px var(--hero-glow);
+  --hero-glow: rgb(184 160 124 / 0.55);
+
+  /* The illustration's palette, shared by everyone who walks on. */
+  --hero-ink: #18181b;
+  --hero-skin: #ffdec2;
+  --hero-skin-shade: #ffc192;
+  --hero-hair: #995802;
+  --hero-hair-light: #c97c1f;
+  --hero-eye: #48466d;
+  --hero-desk: #875a42;
+  --hero-desk-front: #7a503a;
+  --hero-mug: #0ea5e9;
+  --hero-white: white;
+  --hero-steam: #80808c;
+  --hero-mug-gold: #e2a93b;
+  --hero-mug-teal: #49baac;
+  --hero-mug-stone: #b3b9c4;
+  --hero-pale: #f7f9fa;
+  --hero-laptop: #71717a;
+  --hero-laptop-base: #424242;
+  --hero-wife-skin: #fbd5b4;
+  --hero-wife-hair: #4a2b17;
+  --hero-wife-hair-deep: #38200f;
+  --hero-wife-hair-light: #6b4226;
+  --hero-wife-lip: #cf7468;
+  --hero-wife-lip-light: #e08e80;
+  --hero-wife-nose: #eeb08a;
+  --hero-wife-top: #27272a;
+  --hero-wife-gold: #e2a93b;
+  --hero-dino: #6aa84f;
+  --hero-screen: #9fd4ff;
+  --hero-screen-strength: 0.55;
+}
+
+/* Dark brown hair and her dark top need a lift to stand off the dark page,
+   and steam shows there as white. */
+:global(.dark) .stage {
+  outline-color: rgb(255 255 255 / 0.1);
+  --hero-glow: rgb(40 70 160 / 0.6);
+  --hero-steam: white;
+  --hero-screen-strength: 0.4;
+  --hero-wife-hair: #5e3a20;
+  --hero-wife-hair-deep: #472a15;
+  --hero-wife-hair-light: #7d5230;
+  --hero-wife-top: #3f3f46;
+}
+
+/* Motion. Nothing animates until Stage marks the frame after hydration.
+   Whatever is on the stage, these two rules hold it still: while the stage is
+   paused, and always for someone who asked for reduced motion. */
+.stage[data-stage="paused"] * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Idle life. Durations are deliberately unrelated to each other so the scene
+   never visibly loops. */
+.stage[data-stage] :is(.eyes, .headSway, .steamSway, .steamRise, .screenLight) {
+  transform-box: fill-box;
+  animation-iteration-count: infinite;
+}
+
+/* Working. His arms rest and his eyes stay on the screen: what shows he is
+   at it is the screen's light on his shirt and chin, shifting as what is on
+   it changes. */
+.screen {
+  mix-blend-mode: screen;
+  opacity: var(--hero-screen-strength);
+}
+
+.stage[data-stage] .screenLight {
+  animation-name: screen-light;
+  animation-duration: 5.3s;
+  animation-timing-function: ease-in-out;
+}
+
+.screenChin {
+  mix-blend-mode: screen;
+  opacity: calc(var(--hero-screen-strength) * 0.6);
+}
+
+.stage[data-stage] .eyes {
+  transform-origin: 50% 50%;
+  animation-name: blink;
+  animation-duration: 11.3s;
+  animation-timing-function: ease-in-out;
+}
+
+/* His head is never quite still, by a pixel or two. */
+.stage[data-stage] .headSway {
+  transform-box: view-box;
+  transform-origin: 246px 158px;
+  animation-name: head-sway;
+  animation-duration: 13.7s;
+  animation-timing-function: ease-in-out;
+}
+
+/* Where Jeff looks and how he holds his head, beyond the loops above. The
+   stage sets these on each of the two, from an idle break or for a vignette;
+   see jeff.ts. A break eases in and out, and a vignette moves him frame by
+   frame itself. */
+.eyes {
+  translate: var(--jeff-gaze-x, 0px) var(--jeff-gaze-y, 0px);
+  transition: translate 520ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.head {
+  transform-box: view-box;
+  transform-origin: 246px 158px;
+  rotate: var(--jeff-tilt, 0deg);
+  translate: 0 var(--jeff-lift, 0px);
+  transition:
+    rotate 620ms cubic-bezier(0.77, 0, 0.175, 1),
+    translate 620ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.stage[data-jeff="break"] .eyes {
+  transition-duration: 380ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.stage[data-jeff="directed"] :is(.eyes, .head) {
+  transition: none;
+}
+
+/* On a break, or when a scene stops him, the screen holds the light it
+   had. */
+.stage[data-jeff-typing="paused"] .screenLight {
+  animation-play-state: paused;
+}
+
+.stage[data-stage] .steamSway {
+  transform-origin: 50% 100%;
+  animation-name: steam-sway;
+  animation-duration: 8.3s;
+  animation-timing-function: ease-in-out;
+}
+
+.stage[data-stage] .steamRise {
+  transform-origin: 50% 100%;
+  animation-name: steam-rise;
+  animation-duration: 6.1s;
+  animation-timing-function: linear;
+}
+
+/* What is on the screen changes, and the light on him with it. */
+@keyframes screen-light {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  9% {
+    opacity: 1;
+  }
+  21% {
+    opacity: 0.7;
+  }
+  27% {
+    opacity: 0.94;
+  }
+  48% {
+    opacity: 0.86;
+  }
+  55% {
+    opacity: 0.62;
+  }
+  63% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 0.74;
+  }
+}
+
+@keyframes head-sway {
+  0%,
+  100% {
+    transform: rotate(-0.8deg);
+  }
+  42% {
+    transform: rotate(0.9deg);
+  }
+  71% {
+    transform: rotate(-0.2deg);
+  }
+}
+
+/* One blink, then a pause, then a double. */
+@keyframes blink {
+  0%,
+  22%,
+  23.6%,
+  58%,
+  59.6%,
+  61%,
+  62.6%,
+  100% {
+    transform: scaleY(1);
+  }
+  22.8%,
+  58.8%,
+  61.8% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes steam-sway {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  35% {
+    transform: skewX(-4deg);
+  }
+  70% {
+    transform: skewX(3deg);
+  }
+}
+
+/* The wisp lifts and thins out, then a new one forms at the lid. */
+@keyframes steam-rise {
+  0%,
+  100% {
+    opacity: 0.74;
+    transform: translateY(0) scaleY(1);
+  }
+  55% {
+    opacity: 0.26;
+    transform: translateY(-5px) scaleY(1.08);
+  }
+  70% {
+    opacity: 0;
+    transform: translateY(-7px) scaleY(1.1);
+  }
+  71% {
+    opacity: 0;
+    transform: translateY(2px) scaleY(0.8);
+  }
+}
+
+/* See DownstageReach. */
+.ownSheet {
+  will-change: transform;
+}
+
+/* The cup. Unless told otherwise it is finished: no steam. Steam is shown
+   and hidden by how solid its paint is, which the browser works out as it
+   draws; opacity would be handed to the compositor, and the desk redrawn
+   around it each time it began or ended. */
+.mugSteam {
+  fill-opacity: 0;
+  transition-property: fill-opacity;
+  transition-duration: 600ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* A fresh one steams, from the moment it is one. */
+:is(.mugFull, .mugCooling) .mugSteam {
+  fill-opacity: 1;
+  transition-duration: 0s;
+}
+
+/* A fresh cup on the desk goes cold and is drunk, in less time than anyone
+   takes to come back for it. It runs once and stays at its end, which is
+   the finished cup above; so does a cup that may not move. */
+.stage[data-stage] .mugCooling .mugSteam {
+  animation-name: mug-steam;
+  animation-duration: 45s;
+  animation-fill-mode: both;
+  animation-timing-function: linear;
+}
+
+/* It arrives steaming, so the steam is there from the start. */
+@keyframes mug-steam {
+  0%,
+  30% {
+    fill-opacity: 1;
+  }
+  55% {
+    fill-opacity: 0.45;
+  }
+  75%,
+  100% {
+    fill-opacity: 0;
+  }
+}
