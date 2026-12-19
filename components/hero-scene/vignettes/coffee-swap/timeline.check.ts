@@ -27,17 +27,21 @@ const HAIR_REACH = 48;
 const ARM_HALF = [8.5, 8.5, 11];
 /** From the handle's bar to the far side of the cup. */
 const CUP_REACH = MUG.cx - MUG.handle.x + 20;
+// How far in from where she is posed anything of her is drawn, measured off
+// the page with two units to spare: her hair and the back of her top when
+// she faces out or is half turned, and her face when she faces in.
+const DRAWN = { out: 67, in: 50 };
 /** Her arm is at the frame's edge until it is this far inside it. */
 const CROSSING = 30;
 /** Jeff notices her: his eyes start for her and are on her, in seconds. */
 const NOTICE: [number, number] = [0.15, 0.4];
 /** She stands at the desk, arm at work or at rest. */
 const STANDS: [number, number][] = [
-  [1.6, 2.64],
-  [5.95, 8.01],
+  [1.65, 3.09],
+  [7.6, 9.96],
 ];
 /** The two of them look at each other. */
-const LOOK: [number, number] = [6.91, 7.83];
+const LOOK: [number, number] = [8.9, 9.8];
 
 const worst = {
   reachError: 0,
@@ -97,7 +101,11 @@ function joints(from: Side, t: number) {
     reach,
     lead: body - working,
     crossing: working > -ENDS.sight && working < CROSSING,
-    inSight: reach.to > -ENDS.sight,
+    inSight:
+      Math.max(
+        reach.to,
+        root.x + DRAWN.out - (DRAWN.out - DRAWN.in) * Math.max(0, pose.turn),
+      ) > -ENDS.sight,
   };
 }
 
@@ -173,12 +181,12 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
       const { gaze, tilt } = pose.jeff;
       if (t < NOTICE[0] && (gaze.x || gaze.y || tilt))
         failures.push(`${at}: Jeff moves before he notices her`);
-      if (within(t, [NOTICE[1], 1.95]) && (gaze.x > -5.9 || tilt > -2.9))
+      if (within(t, [NOTICE[1], 2.2]) && (gaze.x > -5.9 || tilt > -2.9))
         failures.push(`${at}: Jeff has not noticed her`);
       // Jeff's arms are never asked for anything, and he types again after.
       if (
         pose.jeff.typing !==
-        (t < NOTICE[0] || within(t, [3.61, 4.6699]) || t >= 9.26)
+        (t < NOTICE[0] || within(t, [4.2, 6.2799]) || t >= 11.44)
       )
         failures.push(`${at}: typing out of turn`);
 
@@ -265,22 +273,22 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
   ["upperStep", "upper arm, most in one frame (deg)", (v) => v <= 6],
   ["foreStep", "forearm, most in one frame (deg)", (v) => v <= 10],
   ["farStep", "other arm, most in one frame (deg)", (v) => v <= 3],
-  ["fistStep", "fist travel in one frame (units)", (v) => v <= 9],
+  ["fistStep", "fist travel in one frame (units)", (v) => v <= 6],
   ["elbowStep", "elbow travel in one frame (units)", (v) => v <= 6],
   [
     "outermost",
-    "her outermost point inside the frame's edge while she stands (units)",
-    (v) => v >= 12,
+    "her outermost point inside where the page starts to fade her, while she stands (units)",
+    (v) => v >= 8,
   ],
   [
     "lead",
     "her head or body further in than her arm and cup at the frame's edge (units)",
     (v) => v >= 4,
   ],
-  ["bare", "desk bare with nobody in sight (s)", (v) => v >= 0.3 && v <= 0.8],
+  ["bare", "desk bare with nobody in sight (s)", (v) => v >= 1.2 && v <= 1.6],
   ["look", "the two of them looking at each other (s)", (v) => v >= 0.9],
 ];
-if (DURATION < 8 || DURATION > 9.5)
+if (DURATION < 10.5 || DURATION > 12)
   failures.push(`the swap takes ${DURATION}s`);
 
 limits.forEach(([key, label, ok]) => {
