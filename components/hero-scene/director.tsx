@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { jeffBreaks } from "./jeff-idle";
 import { StageWings, useStage } from "./stage";
 import { VIGNETTES, type Scene, type Vignette } from "./vignettes";
 
@@ -16,6 +17,12 @@ const TIMING: DirectorTiming = {
   second: [2_000, 3_000],
   between: [45_000, 75_000],
 };
+
+/**
+ * Milliseconds Jeff has been back at work before a scene may start, so his
+ * head is home from a break and has been for a moment.
+ */
+const BACK_AT_WORK = 1_000;
 
 type DirectorProps = {
   vignettes?: Vignette[];
@@ -38,10 +45,13 @@ declare global {
 // he would say it: the first about three seconds after the stage first
 // plays, the second a breath after that one ends. The rest come about a
 // minute apart. Each wait is counted from the end of the scene before, so
-// it holds however long the scenes are. It only runs down while the stage
-// is playing, and between vignettes it costs one timer and nothing else. A
-// vignette's code is fetched as its wait starts, so it is there when its
-// turn comes, and nothing on the stage changes until it has arrived.
+// it holds however long the scenes are. A scene that falls due while Jeff
+// is on one of his breaks waits until he has been back at work a second,
+// and he takes no new break once one is on its way. A wait only runs down
+// while the stage is playing, and between vignettes it costs one timer and
+// nothing else. A vignette's code is fetched as its wait starts, so it is
+// there when its turn comes, and nothing on the stage changes until it has
+// arrived.
 export function Director({
   vignettes = VIGNETTES,
   timing: givenTiming = TIMING,
@@ -56,6 +66,7 @@ export function Director({
 
   const putOn = useCallback(() => {
     wait.current = null;
+    jeffBreaks.held = true;
     setOnStage("loading");
     vignettes[played.current % vignettes.length].load().then(
       (Scene) => {
@@ -75,8 +86,14 @@ export function Director({
         [timing.first, timing.second][played.current] ?? timing.between;
       wait.current = min + Math.random() * (max - min);
     }
+    jeffBreaks.held = false;
     const started = performance.now();
-    const timer = window.setTimeout(putOn, wait.current);
+    const due = () => {
+      const early = jeffBreaks.over + BACK_AT_WORK - performance.now();
+      if (early > 0) timer = window.setTimeout(due, early);
+      else putOn();
+    };
+    let timer = window.setTimeout(due, wait.current);
     vignettes[played.current % vignettes.length].load().catch(() => {});
 
     return () => {
@@ -84,6 +101,13 @@ export function Director({
       if (wait.current !== null) wait.current -= performance.now() - started;
     };
   }, [playing, onStage, timing, putOn, vignettes]);
+
+  useEffect(
+    () => () => {
+      jeffBreaks.held = false;
+    },
+    [],
+  );
 
   const showing = onStage !== null && onStage !== "loading";
   useEffect(() => {

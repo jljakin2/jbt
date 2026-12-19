@@ -23,6 +23,13 @@ const BREAKS: ((toCup: number) => JeffPose)[] = [
   () => ({ gaze: { x: -2, y: 3 }, tilt: 2, lift: -1.6 }),
 ];
 
+/**
+ * For the director, so a scene never starts on top of a break: when the
+ * break he is on, or the last one he took, is over, by the page's clock; and
+ * `held`, which it sets while a scene is on its way, so he starts no new one.
+ */
+export const jeffBreaks = { over: 0, held: false };
+
 const between = ([min, max]: number[]) => min + Math.random() * (max - min);
 
 // Jeff's own life between vignettes: he types for a while, stops to think,
@@ -45,6 +52,10 @@ export function JeffIdle() {
       timer = window.setTimeout(think, between(TYPING));
     };
     const think = () => {
+      if (jeffBreaks.held) {
+        timer = window.setTimeout(think, between(TYPING));
+        return;
+      }
       // He goes through all of them in some order before any comes round
       // again, and never takes the one he took last.
       if (!left.current.length) {
@@ -61,12 +72,20 @@ export function JeffIdle() {
         ...BREAKS[last.current](cupSide.current === "right" ? 1 : -1),
         typing: false,
       });
-      timer = window.setTimeout(type, between(BREAK));
+      const long = between(BREAK);
+      jeffBreaks.over = performance.now() + long;
+      timer = window.setTimeout(() => {
+        // A timer can run late: it is over when he is back, not before.
+        jeffBreaks.over = performance.now();
+        type();
+      }, long);
     };
     type();
 
     return () => {
       window.clearTimeout(timer);
+      // Cut short, a break is over now.
+      jeffBreaks.over = Math.min(jeffBreaks.over, performance.now());
       restJeff(frame);
       delete frame.dataset.jeff;
     };
