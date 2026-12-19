@@ -7,11 +7,22 @@ export type Scene = ComponentType<{ onEnd: () => void }>;
 export type Vignette = {
   id: string;
   load: () => Promise<Scene>;
+  /** Plays once for each time the page is loaded, and never comes round again. */
+  once?: boolean;
 };
+
+/** Whose turn it is after `played` scenes: each in order, then the ones that repeat. */
+export function nextUp(vignettes: Vignette[], played: number) {
+  if (played < vignettes.length) return vignettes[played];
+  const again = vignettes.filter((vignette) => !vignette.once);
+  const round = again.length > 0 ? again : vignettes;
+  return round[(played - vignettes.length) % round.length];
+}
 
 export const VIGNETTES: Vignette[] = [
   {
     id: "coffee-swap",
+    once: true,
     load: () =>
       import("./coffee-swap/coffee-swap").then((module) => module.CoffeeSwap),
   },

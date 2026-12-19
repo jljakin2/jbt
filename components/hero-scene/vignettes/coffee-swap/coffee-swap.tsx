@@ -15,8 +15,8 @@ import { Slot, useStage } from "../../stage";
 import { useTimeline } from "../use-timeline";
 import { CUES, DURATION, poseAt } from "./timeline";
 
-// She brings a fresh one, in a different cup, and sets it down in place of
-// the one on the desk.
+// She brings him a coffee and sets it down on the desk, which has no cup on
+// it until she does.
 export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
   const { frame, mug, setMug, directJeff } = useStage();
   const side = useRef(mug.side).current;
@@ -29,12 +29,13 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
   const cue = useRef(0);
   const eyesOpen = useRef(false);
 
-  // The mug changes through React straight away, so the cup in her hand and
-  // the cup on the desk are never both missing for a frame.
+  // The cup goes onto the desk through React straight away, so it is never
+  // missing for a frame between her hand and the desk.
   const cues = [
     {
       at: CUES.setDown,
-      run: () => flushSync(() => setMug({ design: fresh, fresh: true })),
+      run: () =>
+        flushSync(() => setMug({ design: fresh, fresh: true, onDesk: true })),
     },
   ];
 

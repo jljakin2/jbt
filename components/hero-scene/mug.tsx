@@ -164,8 +164,8 @@ export function steamInTime(frame: SVGSVGElement, carried: Element) {
 export const sideTransform = (side: Side) =>
   side === "right" ? `translate(${MIRROR_X} 0) scale(-1 1)` : undefined;
 
-// The mug on the desk. A fresh one steams, cools and is drunk in the next
-// half a minute or so, by which time it is ready to be taken away. Its steam
+// The mug on the desk, once she has brought it. It steams, cools and is
+// drunk in the next half a minute or so. Its steam
 // is drawn the whole time, seen or not, and the cup itself is all that comes
 // and goes: steam that started or stopped being drawn would have the browser
 // draw the desk and the laptop afresh, and their edges would shift.
@@ -173,9 +173,12 @@ export function DeskMug() {
   const { mug, setMug, reducedMotion } = useStage();
   // Someone who asks for reduced motion sees the finished cup, and it stays
   // finished if they change their mind.
+  // Nobody brings them one either, so theirs is on the desk already.
   useEffect(() => {
-    if (reducedMotion && mug.fresh) setMug({ fresh: false });
-  }, [reducedMotion, mug.fresh, setMug]);
+    if (reducedMotion && (mug.fresh || !mug.onDesk)) {
+      setMug({ fresh: false, onDesk: true });
+    }
+  }, [reducedMotion, mug.fresh, mug.onDesk, setMug]);
   return (
     <g transform={sideTransform(mug.side)}>
       <g

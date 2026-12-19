@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { jeffBreaks } from "./jeff-idle";
 import { StageWings, useStage } from "./stage";
-import { VIGNETTES, type Scene, type Vignette } from "./vignettes";
+import { nextUp, VIGNETTES, type Scene, type Vignette } from "./vignettes";
 
 /** Waits in milliseconds, each drawn at random between its two ends. */
 export type DirectorTiming = {
@@ -44,7 +44,8 @@ declare global {
 // Puts one vignette on at a time. The first two tell who he is at the pace
 // he would say it: the first about three seconds after the stage first
 // plays, the second a breath after that one ends. The rest come about a
-// minute apart. Each wait is counted from the end of the scene before, so
+// minute apart, and only from the scenes that repeat: she brings the one
+// cup. Each wait is counted from the end of the scene before, so
 // it holds however long the scenes are. A scene that falls due while Jeff
 // is on one of his breaks waits until he has been back at work a second,
 // and he takes no new break once one is on its way. A wait only runs down
@@ -68,14 +69,16 @@ export function Director({
     wait.current = null;
     jeffBreaks.held = true;
     setOnStage("loading");
-    vignettes[played.current % vignettes.length].load().then(
-      (Scene) => {
-        played.current++;
-        setOnStage({ Scene });
-      },
-      // It did not arrive: wait again and try it next time.
-      () => setOnStage(null),
-    );
+    nextUp(vignettes, played.current)
+      .load()
+      .then(
+        (Scene) => {
+          played.current++;
+          setOnStage({ Scene });
+        },
+        // It did not arrive: wait again and try it next time.
+        () => setOnStage(null),
+      );
   }, [vignettes]);
 
   useEffect(() => {
@@ -94,7 +97,9 @@ export function Director({
       else putOn();
     };
     let timer = window.setTimeout(due, wait.current);
-    vignettes[played.current % vignettes.length].load().catch(() => {});
+    nextUp(vignettes, played.current)
+      .load()
+      .catch(() => {});
 
     return () => {
       window.clearTimeout(timer);
