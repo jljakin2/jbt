@@ -545,7 +545,12 @@ export function Backdrop() {
         />
       </g>
 
-      <g data-part="window" transform="translate(6 0)">
+      {/* The window sits in the middle of the wall to the right of the
+          shelves, a little smaller than drawn, its head level with theirs. */}
+      <g
+        data-part="window"
+        transform="translate(396.5 6) scale(0.88) translate(-384 -22)"
+      >
         {/* The shadow the casing and the sill throw on the wall, then the
             reveal the sash sits back in. */}
         <path
@@ -635,11 +640,13 @@ export function Backdrop() {
         />
       </g>
 
-      {/* His guitar on a floor stand under the window: a dreadnought at the
-          size of the room, in a real one's proportions. It is drawn about
-          the foot of its body, which is down behind the desk with the
-          stand's legs, so only the yoke that holds its neck shows. */}
-      <g data-part="guitar" transform="translate(390 312) scale(0.9)">
+      {/* His two guitars on floor stands under the window, leaning in
+          towards each other: a dreadnought and a red solid-body electric
+          with a maple neck, at the size of the room and in real ones'
+          proportions. Each is drawn about the foot of its body, which is
+          down behind the desk with the stand's legs, so only the yoke that
+          holds its neck shows. */}
+      <g data-part="guitar" transform="translate(386 312) rotate(9) scale(0.9)">
         <path
           d="M-7.5 -103V-99Q-7.5 -96.5 -5 -96.5H5Q7.5 -96.5 7.5 -99V-103"
           stroke="var(--hero-room-stand)"
@@ -700,6 +707,75 @@ export function Backdrop() {
           <circle cx="6.6" cy="-112" r="1.6" />
           <circle cx="6.8" cy="-117.5" r="1.6" />
           <circle cx="7" cy="-123" r="1.6" />
+        </g>
+      </g>
+      <g
+        data-part="electric"
+        transform="translate(447 301) rotate(-9) scale(0.9)"
+      >
+        <path
+          d="M-7 -97V-93Q-7 -90.5 -4.5 -90.5H4.5Q7 -90.5 7 -93V-97"
+          stroke="var(--hero-room-stand)"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M0 0C11 0 19.5 -4 19.5 -15C19.5 -22 15 -25 15 -30C15 -35 17 -38 16 -43C15.3 -47 12 -48.5 10.5 -46.5C9 -44 7 -40 4 -39.5H-4C-7 -40 -8.5 -45 -10 -49C-11.5 -53 -15.5 -53.5 -16.5 -49C-17.5 -44 -14.5 -37 -15 -31C-15.5 -25 -19.5 -22 -19.5 -15C-19.5 -4 -11 0 0 0Z"
+          fill="var(--hero-room-electric)"
+          stroke="var(--hero-room-electric-edge)"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M-11 -41C-8 -38 -6 -37 -4 -37H4.5C8 -37.5 10 -41 12.5 -42C14 -38 12.5 -33 12.5 -28C12.5 -21 15 -17 13 -11C11 -8 7 -9 5 -12C2 -16 -4 -18 -8 -22C-11 -26 -12 -34 -11 -41Z"
+          fill="var(--hero-room-electric-guard)"
+        />
+        <g fill="var(--hero-room-guitar-fret)">
+          <rect x="-4.6" y="-34.5" width="9.2" height="2.4" rx="1.2" />
+          <rect x="-4.6" y="-28" width="9.2" height="2.4" rx="1.2" />
+          <rect
+            x="-4.6"
+            y="-21.5"
+            width="9.2"
+            height="2.4"
+            rx="1.2"
+            transform="rotate(-10 0 -20.3)"
+          />
+          <circle cx="9.5" cy="-20" r="1.3" />
+          <circle cx="10.5" cy="-15.5" r="1.3" />
+        </g>
+        <rect
+          x="-4.5"
+          y="-15.5"
+          width="9"
+          height="3"
+          rx="0.8"
+          fill="var(--hero-room-stand)"
+        />
+        {/* The maple neck from the body up to the nut, then the head with
+            its six pegs in a line. */}
+        <path
+          d="M-3.3 -39.5H3.3L2.6 -103L2.9 -106L3.2 -117C3.6 -120 4 -122.8 2 -123.5C-1 -124.5 -4 -122 -4.5 -118C-5.5 -112 -5 -108 -3.2 -106L-2.6 -103Z"
+          fill="var(--hero-room-electric-neck)"
+        />
+        <path
+          d="M-2.7 -98.6H2.7M-2.8 -90.5H2.8M-2.9 -83.3H2.9M-2.9 -76.8H2.9M-3 -71.1H3M-3 -63.7H3M-3.1 -57.4H3.1M-3.2 -51.9H3.2M-3.2 -46.5H3.2"
+          stroke="var(--hero-room-guitar-neck)"
+          strokeWidth="0.6"
+        />
+        <path
+          d="M-2.6 -103H2.6"
+          stroke="var(--hero-room-electric-guard)"
+          strokeWidth="1.4"
+        />
+        <path
+          d="M-1.8 -14L-1.4 -103M0 -14V-103M1.8 -14L1.4 -103"
+          stroke="var(--hero-room-stand)"
+          strokeWidth="0.35"
+        />
+        <g fill="var(--hero-room-stand)">
+          {[-108, -110.6, -113.2, -115.8, -118.4, -121].map((y) => (
+            <circle key={y} cx={-6.2 + (y + 108) * -0.03} cy={y} r="1.1" />
+          ))}
         </g>
       </g>
     </g>

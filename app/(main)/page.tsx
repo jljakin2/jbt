@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="grow pt-6 md:pt-16 pb-16 md:pb-20">
+    <div className="grow pt-14 md:pt-16 pb-16 md:pb-20">
       {/* Middle area */}
       <div className="grow">
         <div className="max-w-[700px] mx-auto">
