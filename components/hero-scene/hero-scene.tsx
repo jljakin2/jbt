@@ -3,7 +3,7 @@ import { Director } from "./director";
 import { STAGE } from "./geometry";
 import { JeffIdle } from "./jeff-idle";
 import { DeskMug } from "./mug";
-import { Stage } from "./stage";
+import { DownstageReach, Stage } from "./stage";
 import styles from "./hero-scene.module.css";
 
 type HeroSceneProps = {
@@ -228,7 +228,10 @@ export default function HeroScene({
           />
         </g>
 
-        <g data-layer="downstage">{downstage}</g>
+        <g data-layer="downstage">
+          <DownstageReach />
+          {downstage}
+        </g>
 
         <JeffIdle />
         <Director />

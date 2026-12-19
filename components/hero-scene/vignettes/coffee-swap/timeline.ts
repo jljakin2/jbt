@@ -41,7 +41,7 @@ export const OFFSTAGE = [
 
 // Where she stands at the desk: behind the cup, with her outer arm well
 // inside the picture and the cup's handle in front of her outer hand.
-export const STAND = { x: 80, y: 133 };
+export const STAND = { x: 82, y: 133 };
 /** Where her hips are when all of her is out of the picture. */
 const OFF = -70;
 /** From the base of her neck down to her hips, which is where she bends. */
@@ -67,6 +67,7 @@ const AT_EASE = 0.32;
 const HANG = { x: -6, y: 106 };
 const CARRY_IN = { x: 30, y: 54 };
 const CARRY_OUT = { x: -2, y: 106 };
+const CARRY_TUCK = 12;
 /** How far her empty hand swings ahead of and behind where it hangs. */
 const HAND_SWING = 15;
 /** How much of each step's rise her arm takes up to keep a full cup level. */
@@ -281,63 +282,61 @@ export type JeffReacts = {
 /** Where his eyes go for her face, and for the cup on the desk. */
 const HER = { x: -6, y: -1.4 };
 const CUP = { x: -5.5, y: 2.4 };
-/**
- * He notices her as she comes in. That first move is one change, which his
- * own easing carries out; after this long his moves are given frame by frame.
- */
-const NOTICED = 0.72;
+/** He notices her as she comes in: when his eyes start for her. */
+const NOTICES = 0.1;
 
 function jeffAt(t: number): JeffReacts {
   const gaze = (her: number, cup: number) =>
-    t <= 0
-      ? 0
-      : track(
-          [
-            [NOTICED, her],
-            // His eyes follow her hand to the cup, and come back up to her.
-            [0.82, cup, out],
-            [0.86, cup],
-            [0.96, her, out],
-            [1.3, her],
-            [1.4, 0, out],
-            // Sooner the second time.
-            [2.0, 0],
-            [2.1, her, out],
-            [2.45, her],
-            [2.55, cup, out],
-            [2.86, cup],
-            [2.98, her, out],
-            // He watches her go, then the cup, then the screen.
-            [3.8, her],
-            [3.9, cup, out],
-            [4.02, cup],
-            [4.14, 0, out],
-          ],
-          t,
-        );
+    track(
+      [
+        [NOTICES, 0],
+        [NOTICES + 0.14, her, out],
+        [0.72, her],
+        // His eyes follow her hand to the cup, and come back up to her.
+        [0.82, cup, out],
+        [0.86, cup],
+        [0.96, her, out],
+        [1.3, her],
+        [1.4, 0, out],
+        // Sooner the second time.
+        [2.0, 0],
+        [2.1, her, out],
+        [2.45, her],
+        [2.55, cup, out],
+        [2.86, cup],
+        [2.98, her, out],
+        // He watches her go, then the cup, then the screen.
+        [3.8, her],
+        [3.9, cup, out],
+        [4.02, cup],
+        [4.14, 0, out],
+      ],
+      t,
+    );
   const head = (first: number, look: number) =>
-    t <= 0
-      ? 0
-      : track(
-          [
-            [1.3, first],
-            [1.5, 0],
-            [2.0, 0],
-            [2.2, first],
-            [2.85, first],
-            [3.05, look],
-            [3.8, look],
-            [4.0, 0.3 * look],
-            [4.04, 0.3 * look],
-            [4.18, 0],
-          ],
-          t,
-        );
+    track(
+      [
+        // His head comes round after his eyes.
+        [NOTICES + 0.02, 0],
+        [NOTICES + 0.2, first],
+        [1.3, first],
+        [1.5, 0],
+        [2.0, 0],
+        [2.2, first],
+        [2.85, first],
+        [3.05, look],
+        [3.8, look],
+        [4.0, 0.3 * look],
+        [4.04, 0.3 * look],
+        [4.18, 0],
+      ],
+      t,
+    );
   return {
     gaze: { x: gaze(HER.x, CUP.x), y: gaze(HER.y, CUP.y) },
     tilt: head(-3, -4),
     lift: head(1.5, 2.5),
-    typing: t <= 0 || (t >= 1.36 && t < 2.0) || t >= 4.08,
+    typing: t < NOTICES || (t >= 1.36 && t < 2.0) || t >= 4.08,
   };
 }
 
@@ -465,7 +464,21 @@ export function poseAt(t: number, side: Side): Pose {
   const withCup =
     t < CUES.refill
       ? CARRY_OUT
-      : { x: CARRY_IN.x, y: CARRY_IN.y + STEADY * step.rise };
+      : {
+          // Close in as she comes round the frame's edge, so that her head is
+          // in the picture before the cup is.
+          x:
+            CARRY_IN.x -
+            CARRY_TUCK *
+              track(
+                [
+                  [VISITS[1].on + 0.08, 1],
+                  [2.3, 0],
+                ],
+                t,
+              ),
+          y: CARRY_IN.y + STEADY * step.rise,
+        };
   const carrying = track(
     [
       [0.92, 0],

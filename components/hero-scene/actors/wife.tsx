@@ -254,18 +254,11 @@ type ArmProps = PartProps & {
   };
 };
 
-// Her working arm is in front of the desk, with the cup. Something drawn
-// in front of the desk and partly out of the picture makes the browser draw
-// the desk and the laptop again on every frame it moves, a pixel's fraction
-// out, and their edges crawl. A rectangle that is not seen and reaches as far
-// out as she ever does keeps what is drawn here the same size throughout.
-const REACH = { x: -200, y: -40, width: 867, height: 371 };
-
+// Her working arm is in front of the desk, with the cup.
 export function WifeArm({ at, mug }: ArmProps) {
   const t = at.transform;
   return (
     <>
-      <rect {...REACH} opacity="0" />
       <g data-rig="stage" transform={t.stage}>
         <g data-rig="mug" transform={t.mug} display={at.display.mug}>
           <MugArt {...mug.taken} />

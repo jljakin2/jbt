@@ -1,5 +1,5 @@
 import { KIDS, type KidPose, type KidSpec } from "../../actors/kid-rig";
-import { PAINTED, STAGE, type Side } from "../../geometry";
+import { STAGE, type Side } from "../../geometry";
 
 // A chase in two passes behind Jeff. First the littlest runs across from
 // one side to the other, looking back and laughing, with his brothers after
@@ -9,10 +9,10 @@ import { PAINTED, STAGE, type Side } from "../../geometry";
 // for a first pass from the left, and mirrored for the other way.
 
 /**
- * A boy this far past the frame is out of sight: the picture shows people
- * only against the wall's paint.
+ * A boy whose middle is this far past the frame's edge is out of sight, his
+ * arms and whatever he carries with him.
  */
-export const GONE = PAINTED + 50;
+export const GONE = 91;
 /** Where each boy waits and where he stops: an arm's reach further out. */
 const OFFSTAGE = GONE + 35;
 const FROM = -OFFSTAGE;
@@ -154,15 +154,15 @@ export type KidsRunFrame = {
   jeff: { across: number; down: number; typing: boolean };
 };
 
-/** How far inside the paint a boy has to be before his arms are fully out. */
-const ELBOW_ROOM = 110;
+/** How far inside the frame a boy has to be before his arms are fully out. */
+const ELBOW_ROOM = 69;
 /** And how far inside it he is before they start to come out at all. */
-const HEAD_IN = 45;
+const HEAD_IN = 4;
 
 // A boy's arms reach further than the rest of him, so they stay tucked in
 // while he is at the edge of the picture and come out once he is well in.
 function tuckAt(x: number) {
-  const inside = Math.min(x + PAINTED, STAGE.width + PAINTED - x);
+  const inside = Math.min(x, STAGE.width - x);
   return (
     1 -
     inOut(Math.min(1, Math.max(0, (inside - HEAD_IN) / (ELBOW_ROOM - HEAD_IN))))

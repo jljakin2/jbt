@@ -109,15 +109,13 @@ export function Stage({ label, children }: StageProps) {
   }, [frame]);
 
   // While a vignette has Jeff it moves him frame by frame, so his own eased
-  // moves are off, but not before he has eased back from a break it may have
-  // caught him in. When it lets go he is put back exactly as he was.
+  // moves are off. The director never starts one until he is back from a
+  // break, so there is nothing of his own left to finish. When it lets go he
+  // is put back exactly as he was.
   useEffect(() => {
     if (!frame || !directed) return;
-    const handOver = window.setTimeout(() => {
-      frame.dataset.jeff = "directed";
-    }, HAND_OVER);
+    frame.dataset.jeff = "directed";
     return () => {
-      window.clearTimeout(handOver);
       restJeff(frame);
       delete frame.dataset.jeff;
     };
@@ -151,9 +149,6 @@ export function Stage({ label, children }: StageProps) {
   );
 }
 
-/** Milliseconds: as long as his head takes to come back from a break. */
-const HAND_OVER = 650;
-
 const BEHIND_DESK_ID = "hero-stage-behind-desk";
 
 // The frame cuts everyone off at its edge, so people walk in from behind
@@ -175,14 +170,25 @@ export function StageWings() {
   );
 }
 
-/**
- * Does nothing now that nobody fades at the frame's edge. It is here until
- * the coffee swap stops calling it.
- */
-export const holdSolid: (
-  frame: SVGSVGElement,
-  amount: number,
-) => void = () => {};
+// The browser draws the stage in sheets, split wherever something on it
+// animates, and a sheet that changes size or gains a neighbour is drawn
+// again a pixel's fraction out: its edges shift. This rectangle is not seen.
+// It reaches as far out as anyone in front of the desk ever does, so what
+// is drawn there stays the same size while an arm moves across it; and it
+// is a sheet of its own, so the laptop and his forearms below it are drawn
+// the same with someone in front of the desk as with nobody.
+export function DownstageReach() {
+  return (
+    <rect
+      className={styles.ownSheet}
+      x={WINGS.left.from - 40}
+      y={-40}
+      width={WINGS.right.to - WINGS.left.from + 80}
+      height={STAGE.height + 40}
+      opacity="0"
+    />
+  );
+}
 
 type SlotProps = {
   layer: "backstage" | "midstage" | "downstage";

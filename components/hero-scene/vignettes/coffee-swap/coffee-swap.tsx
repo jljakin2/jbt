@@ -9,7 +9,7 @@ import {
   rigAttributes,
   type RigParts,
 } from "../../actors/wife-rig";
-import { CUP_COUNT, lastPour } from "../../mug";
+import { CUP_COUNT, steamInTime } from "../../mug";
 import { Slot, useStage } from "../../stage";
 import { useTimeline } from "../use-timeline";
 import { CUES, DURATION, poseAt } from "./timeline";
@@ -17,7 +17,7 @@ import { CUES, DURATION, poseAt } from "./timeline";
 // She takes the finished cup away and brings a fresh one, in a different cup,
 // back to the same place.
 export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
-  const { mug, setMug, directJeff } = useStage();
+  const { frame, mug, setMug, directJeff } = useStage();
   const side = useRef(mug.side).current;
   const fresh = useRef(
     (mug.design + 1 + Math.floor(Math.random() * (CUP_COUNT - 1))) % CUP_COUNT,
@@ -50,10 +50,10 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
       while (cue.current < cues.length && t >= cues[cue.current].at) {
         cues[cue.current++].run();
       }
-      // The fresh cup has been steaming since she set out with it, and the
-      // cup on the desk will carry that on.
-      if (!rig.current) lastPour.at = performance.now();
-      rig.current ??= collectRig(body.current, arm.current);
+      if (!rig.current) {
+        rig.current = collectRig(body.current, arm.current);
+        if (frame && arm.current) steamInTime(frame, arm.current);
+      }
 
       const { jeff, ...pose } = poseAt(t, side);
       poseRig(rig.current, pose);

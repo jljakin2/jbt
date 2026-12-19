@@ -260,17 +260,26 @@
   }
 }
 
-/* The cup. Unless told otherwise it is finished: no steam. */
+/* See DownstageReach. */
+.ownSheet {
+  will-change: transform;
+}
+
+/* The cup. Unless told otherwise it is finished: no steam. Steam is shown
+   and hidden by how solid its paint is, which the browser works out as it
+   draws; opacity would be handed to the compositor, and the desk redrawn
+   around it each time it began or ended. */
 .mugSteam {
-  opacity: 0;
-  transition-property: opacity;
+  fill-opacity: 0;
+  transition-property: fill-opacity;
   transition-duration: 600ms;
   transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* A fresh one steams. */
-.mugFull .mugSteam {
-  opacity: 1;
+/* A fresh one steams, from the moment it is one. */
+:is(.mugFull, .mugCooling) .mugSteam {
+  fill-opacity: 1;
+  transition-duration: 0s;
 }
 
 /* A fresh cup on the desk goes cold and is drunk, in less time than anyone
@@ -278,7 +287,7 @@
    the finished cup above; so does a cup that may not move. */
 .stage[data-stage] .mugCooling .mugSteam {
   animation-name: mug-steam;
-  animation-duration: 170s;
+  animation-duration: 45s;
   animation-fill-mode: both;
   animation-timing-function: linear;
 }
@@ -287,13 +296,13 @@
 @keyframes mug-steam {
   0%,
   30% {
-    opacity: 1;
+    fill-opacity: 1;
   }
   55% {
-    opacity: 0.45;
+    fill-opacity: 0.45;
   }
   75%,
   100% {
-    opacity: 0;
+    fill-opacity: 0;
   }
 }

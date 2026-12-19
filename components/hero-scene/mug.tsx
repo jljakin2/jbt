@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { MIRROR_X, MUG, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { useStage } from "./stage";
@@ -18,52 +18,18 @@ const CUPS = [
 export const CUP_COUNT = CUPS.length;
 
 const BODY = { x: -20, top: MUG.top, width: 40, bottom: 296.4 };
+/** The outside of the handle's loop. */
+const HANDLE = { x: -32 };
 
-type MugArtProps = {
-  design: number;
-  /**
-   * A fresh cup in a hand, one going cold on the desk, or a finished one,
-   * which is as clean as a fresh one and only has no steam.
-   */
-  state: "full" | "cooling" | "finished";
-  onFinished?: () => void;
-  /**
-   * When its steam began, as the page's clock has it: steam that has been
-   * rising in someone's hand carries on from where it was.
-   */
-  steamFrom?: number;
-  /** A carried cup's steam is moved by whoever carries it: its first place. */
-  steam?: string;
-};
+type Design = { design: number };
 
-/** The page's clock when the steam of the last cup to be filled began. */
-export const lastPour = { at: 0 };
-
-export function MugArt({
-  design,
-  state,
-  onFinished,
-  steamFrom,
-  steam,
-}: MugArtProps) {
+// A cup without its steam.
+function Cup({ design }: Design) {
   const { colour, drop, trim } = CUPS[design % CUPS.length];
-  // Read once, when the cup is first drawn.
-  const age = useRef(
-    steamFrom ? (performance.now() - steamFrom) / 1000 : 0,
-  ).current;
-  const aged = age ? { animationDelay: `${-age}s` } : undefined;
   const top = BODY.top + drop;
   const right = BODY.x + BODY.width;
   return (
-    <g
-      className={
-        state === "cooling"
-          ? styles.mugCooling
-          : state === "full"
-            ? styles.mugFull
-            : undefined
-      }
-    >
+    <>
       <rect
         x="-29.574"
         y="258.524"
@@ -105,52 +71,104 @@ export function MugArt({
         </>
       )}
       {trim === "dot" && <circle cy="273" r="6.5" fill="var(--hero-mug)" />}
-      <g transform={`translate(0 ${drop})`}>
-        {/* The lip: all that shows of the rim from the side. */}
-        <rect
-          x={BODY.x}
-          y={BODY.top}
-          width={BODY.width}
-          height="2.4"
-          rx="1.2"
-          fill="var(--hero-white)"
-          opacity="0.55"
-        />
-        {state !== "finished" && (
-          <g
-            className={styles.mugSteam}
-            onAnimationEnd={(event) => {
-              if (event.target === event.currentTarget) onFinished?.();
-            }}
-          >
-            <g data-rig={steam ? "steam" : undefined} transform={steam}>
-              <g
-                transform={`translate(0 ${BODY.top + 1}) scale(0.72) translate(0 -245.5)`}
-              >
-                <g className={styles.steamSway} style={aged}>
-                  <path
-                    className={styles.steamRise}
-                    style={aged}
-                    opacity="0.74"
-                    d="M-4.594 188.732C-4.594 188.732 -18.209 199.546 -4.594 220.272C-4.594 220.272 5.458 228.833 -4.594 245.504C-4.594 245.504 17.374 233.79 8.558 217.118C-0.259 200.447 -3.359 213.514 -4.594 188.732Z"
-                    fill="var(--hero-steam)"
-                  />
-                </g>
-              </g>
-            </g>
+      {/* The lip: all that shows of the rim from the side. */}
+      <rect
+        x={BODY.x}
+        y={top}
+        width={BODY.width}
+        height="2.4"
+        rx="1.2"
+        fill="var(--hero-white)"
+        opacity="0.55"
+      />
+    </>
+  );
+}
+
+type SteamProps = Design & {
+  onFinished?: () => void;
+  /** A carried cup's steam is moved by whoever carries it: its first place. */
+  carried?: string;
+};
+
+// The wisp over a cup. Whether it shows is up to the cup it is drawn in.
+function Steam({ design, onFinished, carried }: SteamProps) {
+  const { drop } = CUPS[design % CUPS.length];
+  return (
+    <g
+      className={styles.mugSteam}
+      transform={`translate(0 ${drop})`}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) onFinished?.();
+      }}
+    >
+      <g data-rig={carried ? "steam" : undefined} transform={carried}>
+        <g
+          transform={`translate(0 ${BODY.top + 1}) scale(0.72) translate(0 -245.5)`}
+        >
+          <g className={styles.steamSway}>
+            <path
+              className={styles.steamRise}
+              opacity="0.74"
+              d="M-4.594 188.732C-4.594 188.732 -18.209 199.546 -4.594 220.272C-4.594 220.272 5.458 228.833 -4.594 245.504C-4.594 245.504 17.374 233.79 8.558 217.118C-0.259 200.447 -3.359 213.514 -4.594 188.732Z"
+              fill="var(--hero-steam)"
+            />
           </g>
-        )}
+        </g>
       </g>
     </g>
   );
+}
+
+type MugArtProps = Design & {
+  /** A fresh cup, or a finished one: as clean, and with no steam. */
+  state: "full" | "finished";
+  /** Where its steam starts out, for whoever carries it to move. */
+  steam?: string;
+};
+
+/** A cup in someone's hand. */
+export function MugArt({ design, state, steam }: MugArtProps) {
+  return (
+    <g className={state === "full" ? styles.mugFull : undefined}>
+      <Cup design={design} />
+      {state === "full" && <Steam design={design} carried={steam} />}
+    </g>
+  );
+}
+
+const DESK_STEAM = "mug-steam";
+const clockOf = (animation: Animation) =>
+  animation instanceof CSSAnimation ? animation.animationName : "";
+
+/**
+ * Sets the steam of the cup drawn under `carried` going in time with the
+ * steam of the cup on the desk, so that it carries on without a skip when
+ * that cup is set down in its place.
+ */
+export function steamInTime(frame: SVGSVGElement, carried: Element) {
+  const desk = frame.querySelector(`[data-part="${DESK_STEAM}"]`);
+  if (!desk) return;
+  const times = new Map(
+    desk
+      .getAnimations({ subtree: true })
+      .map((animation) => [clockOf(animation), animation.currentTime]),
+  );
+  carried.getAnimations({ subtree: true }).forEach((animation) => {
+    const time = times.get(clockOf(animation));
+    if (time != null) animation.currentTime = time;
+  });
 }
 
 /** Puts something drawn for the left of the desk on the side it belongs. */
 export const sideTransform = (side: Side) =>
   side === "right" ? `translate(${MIRROR_X} 0) scale(-1 1)` : undefined;
 
-// The mug on the desk. A fresh one steams, cools and is drunk over the next
-// few minutes, by which time it is ready to be taken away.
+// The mug on the desk. A fresh one steams, cools and is drunk in the next
+// half a minute or so, by which time it is ready to be taken away. Its steam
+// is drawn the whole time, seen or not, and the cup itself is all that comes
+// and goes: steam that started or stopped being drawn would have the browser
+// draw the desk and the laptop afresh, and their edges would shift.
 export function DeskMug() {
   const { mug, setMug, reducedMotion } = useStage();
   // Someone who asks for reduced motion sees the finished cup, and it stays
@@ -158,16 +176,31 @@ export function DeskMug() {
   useEffect(() => {
     if (reducedMotion && mug.fresh) setMug({ fresh: false });
   }, [reducedMotion, mug.fresh, setMug]);
-  if (!mug.onDesk) return null;
   return (
-    <g data-part="mug" transform={sideTransform(mug.side)}>
-      <g transform={`translate(${MUG.cx} 0)`}>
-        <MugArt
-          design={mug.design}
-          state={mug.fresh ? "cooling" : "finished"}
-          steamFrom={mug.fresh ? lastPour.at : undefined}
-          onFinished={() => setMug({ fresh: false })}
+    <g transform={sideTransform(mug.side)}>
+      <g
+        className={mug.onDesk && mug.fresh ? styles.mugCooling : undefined}
+        transform={`translate(${MUG.cx} 0)`}
+      >
+        {/* As large as any cup, so the desk is drawn the same without one. */}
+        <rect
+          x={HANDLE.x}
+          y={BODY.top}
+          width={BODY.x + BODY.width - HANDLE.x}
+          height={BODY.bottom - BODY.top}
+          opacity="0"
         />
+        {mug.onDesk && (
+          <g data-part="mug">
+            <Cup design={mug.design} />
+          </g>
+        )}
+        <g data-part={DESK_STEAM}>
+          <Steam
+            design={mug.design}
+            onFinished={() => setMug({ fresh: false })}
+          />
+        </g>
       </g>
     </g>
   );
