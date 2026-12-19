@@ -19,27 +19,25 @@ const FPS = 60;
 const PHASES = 4;
 /** Shoulder to the middle of the fist with the arm straight. */
 const REACH = SCALE * (ARM.upper + ARM.fore + FIST);
-/** Half her head, and how far her hair reaches when it trails. */
-const HEAD_HALF = 31 * HEAD_SCALE * SCALE;
-const HAIR_REACH = 48 * SCALE;
+/** Her head and hair about its middle, and her body about her neck. */
+const HEAD_BOX = { half: 38, top: -HAIR_TOP, bottom: 68 };
+const BODY_BOX = { shoulders: 46, waist: 37, down: 120 };
 /** Half the width of her arm at the shoulder and elbow, and of her hand. */
-const ARM_HALF = [8.5, 8.5, 11].map((half) => half * SCALE);
+const ARM_HALF = [7, 5.5, 9].map((half) => half * SCALE);
 /** From the handle's bar to the far side of the cup. */
 const CUP_REACH = MUG.cx - MUG.handle.x + 20;
-// How far in from where she is posed anything of her is drawn, measured off
-// the page with two units to spare: her hair and the back of her top if she
-// faced out, and her face when she faces in.
-const DRAWN = { out: 67 * SCALE, in: 50 * SCALE };
+/** How far in from the edge of sight she must stop to count as gone. */
+const CLEAR = 6;
 /** Her arm is at the frame's edge until it is this far inside it. */
 const CROSSING = 30;
 /** Jeff notices her: his eyes start for her and are on her, in seconds. */
 const NOTICE: [number, number] = [0.15, 0.4];
 /** She stands at the desk, arm at work or at rest. */
-const STANDS: [number, number] = [1.65, 4.2];
+const STANDS: [number, number] = [0.9, 3.3];
 /** The two of them look at each other. */
-const LOOK: [number, number] = [3, 3.95];
+const LOOK: [number, number] = [2.15, 3.1];
 /** He is at his work again. */
-const TYPES = 5.6;
+const TYPES = 4.3;
 
 const worst = {
   reachError: 0,
@@ -51,6 +49,7 @@ const worst = {
   upperStep: 0,
   foreStep: 0,
   farStep: 0,
+  bodyStep: 0,
   fistStep: 0,
   elbowStep: 0,
   outermost: Infinity,
@@ -75,17 +74,32 @@ function joints(from: Side, t: number) {
   const elbow = { x: shoulder.x + u.x, y: shoulder.y + u.y };
   const fist = { x: elbow.x + f.x, y: elbow.y + f.y };
 
-  // How far she reaches each way along the desk, as blocked for its left.
+  // How far she reaches each way along the desk, as blocked for its left:
+  // the corners of her head and hair, of her body down to the desk, and
+  // her working arm with what it holds.
   const head = rotate(
     { x: SCALE * pose.head.x, y: SCALE * pose.head.y },
     root.lean,
   );
-  const facing = Math.sign(pose.headTurn) || 1;
+  const corner = (x: number, y: number, tilt: number) =>
+    rotate({ x: SCALE * x, y: SCALE * y }, root.lean + tilt).x;
   const points = [
-    root.x + head.x + facing * HEAD_HALF,
-    root.x + head.x - facing * HAIR_REACH,
-    root.x - 55 * SCALE * root.width,
-    root.x + 65 * SCALE * root.width,
+    ...[HEAD_BOX.top, HEAD_BOX.bottom].flatMap((y) =>
+      [-1, 1].map(
+        (side) =>
+          root.x +
+          head.x +
+          corner(
+            side * HEAD_BOX.half * HEAD_SCALE,
+            y * HEAD_SCALE,
+            pose.head.tilt,
+          ),
+      ),
+    ),
+    ...[-1, 1].flatMap((side) => [
+      root.x + corner(side * BODY_BOX.shoulders * root.width, 0, 0),
+      root.x + corner(side * BODY_BOX.waist * root.width, BODY_BOX.down, 0),
+    ]),
     ...[shoulder, elbow, fist].flatMap((joint, i) => [
       joint.x - ARM_HALF[i],
       joint.x + ARM_HALF[i],
@@ -95,8 +109,8 @@ function joints(from: Side, t: number) {
   const reach = { from: Math.min(...points), to: Math.max(...points) };
   // The page has her until `ENDS.sight` out: how far in her head and body have
   // come, and how far in the arm and cup in front of the desk have.
-  const body = Math.max(...points.slice(0, 4));
-  const working = Math.max(...points.slice(4));
+  const body = Math.max(...points.slice(0, 8));
+  const working = Math.max(...points.slice(8));
   return {
     pose,
     shoulder,
@@ -105,11 +119,7 @@ function joints(from: Side, t: number) {
     reach,
     lead: body - working,
     crossing: working > -ENDS.sight && working < CROSSING,
-    inSight:
-      Math.max(
-        reach.to,
-        root.x + DRAWN.out - (DRAWN.out - DRAWN.in) * Math.max(0, pose.turn),
-      ) > -ENDS.sight,
+    inSight: reach.to + CLEAR > -ENDS.sight,
   };
 }
 
@@ -159,13 +169,13 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
 
       if (within(t, STANDS)) {
         worst.outermost = Math.min(worst.outermost, reach.from);
-        if (
-          pose.root.x -
-            152 * SCALE * Math.sin((pose.root.lean * Math.PI) / 180) !==
-          STAND.x
-        )
+        if (pose.root.x !== STAND.x || pose.root.y !== STAND.y)
           failures.push(`${at}: off her mark`);
       }
+      // She only comes in until the look is over, and only goes out after.
+      if (before && pose.root.x < before.pose.root.x === t <= LOOK[1])
+        if (pose.root.x !== before.pose.root.x)
+          failures.push(`${at}: leaning the wrong way`);
 
       // She faces him the whole time: nothing of her turns.
       if (
@@ -193,7 +203,7 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
       const { gaze, tilt } = pose.jeff;
       if (t < NOTICE[0] && (gaze.x || gaze.y || tilt))
         failures.push(`${at}: Jeff moves before he notices her`);
-      if (within(t, [NOTICE[1], 2]) && (gaze.x > -5.9 || tilt > -2.9))
+      if (within(t, [NOTICE[1], 1.2]) && (gaze.x > -5.9 || tilt > -2.9))
         failures.push(`${at}: Jeff has not noticed her`);
       // Jeff's arms are never asked for anything, and he types again after.
       if (pose.jeff.typing !== (t < NOTICE[0] || t >= TYPES))
@@ -231,8 +241,18 @@ const within = (t: number, [from, to]: readonly [number, number]) =>
           Math.abs(pose.far.upper - before.pose.far.upper),
           Math.abs(pose.far.fore - before.pose.far.fore),
         );
-        worst.fistStep = Math.max(worst.fistStep, dist(fist, before.fist));
-        worst.elbowStep = Math.max(worst.elbowStep, dist(elbow, before.elbow));
+        // Her arm is measured against her body, which is itself swinging.
+        const body = {
+          x: pose.root.x - before.pose.root.x,
+          y: pose.root.y - before.pose.root.y,
+        };
+        const moved = (
+          now: { x: number; y: number },
+          was: { x: number; y: number },
+        ) => dist(now, { x: was.x + body.x, y: was.y + body.y });
+        worst.bodyStep = Math.max(worst.bodyStep, Math.hypot(body.x, body.y));
+        worst.fistStep = Math.max(worst.fistStep, moved(fist, before.fist));
+        worst.elbowStep = Math.max(worst.elbowStep, moved(elbow, before.elbow));
       }
       before = now;
     }
@@ -277,8 +297,17 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
   ["upperStep", "upper arm, most in one frame (deg)", (v) => v <= 6],
   ["foreStep", "forearm, most in one frame (deg)", (v) => v <= 10],
   ["farStep", "other arm, most in one frame (deg)", (v) => v <= 3],
-  ["fistStep", "fist travel in one frame (units)", (v) => v <= 6 * SCALE],
-  ["elbowStep", "elbow travel in one frame (units)", (v) => v <= 6 * SCALE],
+  ["bodyStep", "her neck's travel in one frame (units)", (v) => v <= 12],
+  [
+    "fistStep",
+    "fist travel in one frame, past her body's (units)",
+    (v) => v <= 6 * SCALE,
+  ],
+  [
+    "elbowStep",
+    "elbow travel in one frame, past her body's (units)",
+    (v) => v <= 6 * SCALE,
+  ],
   [
     "outermost",
     "her outermost point, while she stands, from where the page starts to fade her (units)",
@@ -291,7 +320,7 @@ const limits: [keyof typeof worst, string, (v: number) => boolean][] = [
   ],
   ["look", "the two of them looking at each other (s)", (v) => v >= 0.9],
 ];
-if (DURATION < 5.5 || DURATION > 6.5)
+if (DURATION < 4.5 || DURATION > 5)
   failures.push(`the visit takes ${DURATION}s`);
 
 limits.forEach(([key, label, ok]) => {

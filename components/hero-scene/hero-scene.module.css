@@ -40,6 +40,7 @@
   --hero-wife-hair-light: #89603d;
   --hero-wife-lip: #c96f6d;
   --hero-wife-top: #27272a;
+  --hero-wife-top-light: #3a3a40;
   --hero-wife-stud: #f3ece2;
   --hero-wife-gold: #e2a93b;
   --hero-dino: #6aa84f;
@@ -58,6 +59,7 @@
   --hero-wife-hair-deep: #5f3d23;
   --hero-wife-hair-light: #946a45;
   --hero-wife-top: #3f3f46;
+  --hero-wife-top-light: #55555e;
 }
 
 /* Motion. Nothing animates until Stage marks the frame after hydration.

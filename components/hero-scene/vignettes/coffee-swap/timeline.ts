@@ -1,4 +1,5 @@
 import {
+  rotate,
   SCALE,
   shoulderOf,
   solveArm,
@@ -7,55 +8,54 @@ import {
 } from "../../actors/wife-rig";
 import { MIRROR_X, MUG, type Side } from "../../geometry";
 
-// Her visit as a function of time, at the pace of someone in no hurry in
-// her own house. She walks on at the mug's side with a fresh cup, sets it
-// down where the old one stands, smiles at him and goes back the way she
-// came. Everything is blocked once, for the left of the desk, and mirrored
-// for the right. The cup's handle is on the outside, which is the side she
-// comes from, so her hand never crosses the cup.
+// Her visit as a function of time. She leans in from the mug's side, as
+// round a doorway, with a fresh cup; sets it down where the old one stands;
+// smiles at him; and leans back out. Everything is blocked once, for the
+// left of the desk, and mirrored for the right. The cup's handle is on the
+// outside, which is the side she comes from, so her hand never crosses the
+// cup.
 //
 // She faces him the whole time, three-quarters on, and her head never
-// turns: she walks in, and steps back out, as she stands at the desk.
+// turns. She does not walk: all of her swings in and out about one point,
+// low and outside the picture, so her head and shoulders come first.
 
-export const DURATION = 5.75;
+export const DURATION = 4.6;
 
-/** She walks on, stands at the desk and walks off. */
-const VISIT = { on: 0, at: 1.65, leave: 4.2, off: 5.7 } as const;
+/** How long she takes to lean in, when she starts back, and how long out. */
+const LEAN = { in: 0.9, leaves: 3.3, out: 0.8 } as const;
 
 /** The moment the fresh cup is on the desk, in place of the old one. */
-export const CUES = { setDown: 2.45 } as const;
+export const CUES = { setDown: 1.6 } as const;
 
 /** When she is out of the picture: before and after. */
 export const OFFSTAGE = [
   [0, 0],
-  [VISIT.off, DURATION],
+  [LEAN.leaves + LEAN.out, DURATION],
 ] as const;
 
-// Where she stands at the desk: behind the cup, with her outer arm well
-// inside the picture and the cup's handle in front of her outer hand.
+// Where the base of her neck is at the desk: behind the cup, with her outer
+// arm well inside the picture and the cup's handle in front of her outer
+// hand. She stands there leaning a little toward him.
 export const STAND = { x: 100, y: 150 };
-// Where her hips are when the page has all of her, hair and all.
-const OFF = -140;
-/** From the base of her neck down to her hips, which is where she bends. */
-const HIP = 152 * SCALE;
-/** Steps she takes each way, the last of them landing her at the desk. */
-const STEPS = 2.5;
-/** How long her walk takes to slow to a stop, and to get going. */
-const SLOWING = 0.5;
-const GATHERING = 0.4;
-/** How far her body rises between one footfall and the next. */
-const BOB = 9;
-/** How far she leans into her walk on, in degrees. */
-const INTO = 5;
-/** Degrees her other arm swings either way, and its hang at rest. */
-const ARM_SWING = 8;
+const TILT = 4;
+/** What she swings about, and where her neck is when the page has all of her. */
+const PIVOT = { x: -10, y: 900 };
+const OFF = -150;
+const SPOKE = { x: STAND.x - PIVOT.x, y: STAND.y - PIVOT.y };
+/** How far round she swings from the desk to out of sight, in degrees. */
+const SWING =
+  ((Math.asin((OFF - PIVOT.x) / Math.hypot(SPOKE.x, SPOKE.y)) -
+    Math.atan2(SPOKE.x, -SPOKE.y)) *
+    180) /
+  Math.PI;
+/** Her other arm hangs at her side. */
 const FAR_HANG = { upper: -3, fore: -4 };
 /** Her resting face: lips closed, with the corners just turned up. */
 const AT_EASE = 0.32;
 
 /** How she faces him: her body, her head, and where her eyes are. */
 const FACING = { turn: 0.3, head: 0.4, look: { x: 1, y: 0 } };
-const HEAD = { x: 6, y: -57, tilt: 4 };
+const HEAD = { x: 6, y: -57, tilt: 2 };
 
 // Her fist relative to the shoulder when the arm is not at the desk: hanging
 // straight at her side, which is behind the desk, and bringing the full
@@ -63,18 +63,12 @@ const HEAD = { x: 6, y: -57, tilt: 4 };
 const HANG = { x: -8 * SCALE, y: 106 * SCALE };
 const CARRY = { x: 30 * SCALE, y: 54 * SCALE };
 const CARRY_TUCK = 12 * SCALE;
-/** How far her empty hand swings ahead of and behind where it hangs. */
-const HAND_SWING = 10 * SCALE;
 /** How long she takes to lower the cup onto the desk. */
 const LOWERING = 0.7;
 /** When her empty hand goes back behind the desk, after it lets go. */
 const HAND_AWAY = CUES.setDown + 0.08;
-/** How much of each step's rise her arm takes up to keep a full cup level. */
-const STEADY = 0.85;
-/** How far the steam of the cup trails as she walks on, in degrees. */
-const STEAM_TRAIL = 8;
 /** When her smile is all there, and how long she holds it for him. */
-const SMILES = { from: 3, held: 1 };
+const SMILES = { from: 2.15, held: 1 };
 
 type Ease = (u: number) => number;
 const linear: Ease = (u) => u;
@@ -96,8 +90,10 @@ function bezier(x1: number, y1: number, x2: number, y2: number): Ease {
 
 /** Quick away and long into the stop: a hand coming away, a glance. */
 const out = bezier(0.23, 1, 0.32, 1);
-/** How fast that one starts, as a multiple of its average speed. */
-const OUT_START = 1 / 0.23;
+/** Quick away, and slowing all the way in: leaning into the room. */
+const arrive = bezier(0.3, 0.55, 0.4, 1);
+/** Slow away and quick at the end: leaning back out of sight. */
+const into = bezier(0.5, 0, 0.8, 0.6);
 /** Slow at both ends: a head that tilts, a hand going back to her side. */
 const inOut = bezier(0.77, 0, 0.175, 1);
 /** The same with less of a wait before it moves: the cup going down. */
@@ -121,87 +117,50 @@ function track(keys: Key[], t: number) {
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const clamp = (v: number, most: number) => Math.max(-most, Math.min(most, v));
 
-// A walk at one speed that takes its last `tail` seconds to stop: how much
-// of the way she has gone, and how much of a full stride she is taking.
-function arriving(s: number, length: number, tail: number) {
-  const speed = 1 / (length - tail + tail / OUT_START);
-  const steady = length - tail;
-  if (s <= 0) return { gone: 0, stride: 1 };
-  if (s < steady) return { gone: speed * s, stride: 1 };
-  if (s >= length) return { gone: 1, stride: 0 };
-  const u = (s - steady) / tail;
-  return {
-    gone: speed * steady + (1 - speed * steady) * out(u),
-    // Her stride shortens evenly, which is gentler than her speed falls.
-    stride: (1 - u) * (1 + u),
-  };
+// How far in she is, 0 to 1. She comes most of the way quickly and settles
+// over the last of it, and goes slowly at first.
+function leaned(t: number) {
+  return t < LEAN.leaves
+    ? track(
+        [
+          [0, 0],
+          [LEAN.in - 0.2, 0.96, arrive],
+          [LEAN.in, 1],
+        ],
+        t,
+      )
+    : track(
+        [
+          [LEAN.leaves, 1],
+          [LEAN.leaves + LEAN.out, 0, into],
+        ],
+        t,
+      );
 }
 
-/** Where she is, and where in her stride, at one moment. */
-type Walk = {
-  /** Her hips along the desk. */
-  x: number;
-  /** How far the step she is on has lifted her. */
-  rise: number;
-  /** -1 to 1: her working arm swung behind her, or ahead. */
-  swing: number;
-  /** Which way she is going, scaled by how fast: 0 when she stands. */
-  heading: number;
-};
-
-// Her feet keep time, so her steps shorten as she slows. A whole number of
-// steps is a footfall, where she is lowest; half way to the next her leg
-// passes under her and she is highest.
-function walk(t: number): Walk {
-  if (t < VISIT.at) {
-    const length = VISIT.at - VISIT.on;
-    const { gone, stride } = arriving(t - VISIT.on, length, SLOWING);
-    // Counted back from an even footfall, so that she stops on one.
-    const step = 2 * Math.ceil(STEPS / 2) - (STEPS * (VISIT.at - t)) / length;
-    return {
-      x: lerp(OFF, STAND.x, gone),
-      rise: BOB * (0.4 + 0.6 * stride) * Math.sin(Math.PI * step) ** 2,
-      swing: stride * Math.sin(Math.PI * step),
-      heading: stride,
-    };
-  }
-  if (t < VISIT.leave) return { x: STAND.x, rise: 0, swing: 0, heading: 0 };
-  const length = VISIT.off - VISIT.leave;
-  const { gone, stride } = arriving(VISIT.off - t, length, GATHERING);
-  const step = (STEPS * (t - VISIT.leave)) / length;
-  return {
-    x: lerp(OFF, STAND.x, gone),
-    rise: BOB * (0.4 + 0.6 * stride) * Math.sin(Math.PI * step) ** 2,
-    swing: stride * Math.sin(Math.PI * step),
-    heading: -stride,
-  };
+/** How far she leans, in degrees, and where that puts the base of her neck. */
+function swung(t: number) {
+  const round = SWING * (1 - leaned(t));
+  const spoke = rotate(SPOKE, round);
+  return { lean: TILT + round, x: PIVOT.x + spoke.x, y: PIVOT.y + spoke.y };
 }
 
 // Her hair trails the way she has come, and swings on past her when she
 // stops.
 const HAIR_LAG = 0.1;
 function hairTrail(t: number) {
-  const now = walk(t).x;
-  const late = walk(t - HAIR_LAG).x;
-  return clamp(0.2 * (late - now) + 0.1 * (late - walk(t - 2 * HAIR_LAG).x), 7);
+  const now = swung(t).x;
+  const late = swung(t - HAIR_LAG).x;
+  return clamp(
+    0.2 * (late - now) + 0.1 * (late - swung(t - 2 * HAIR_LAG).x),
+    7,
+  );
 }
 
-// Her arms swing against each other as she walks. The other arm is posed by
-// its angles, outward positive, and its elbow gives as it comes forward.
-function farArm({ swing, heading }: Walk) {
-  const way = Math.sign(heading);
-  const forward = -swing;
-  return {
-    upper: FAR_HANG.upper + way * ARM_SWING * forward,
-    fore:
-      FAR_HANG.fore + way * (5 + 12 * Math.max(0, forward)) * Math.abs(heading),
-  };
-}
-
-// She blinks as she steps back to go: two frames to shut, one shut, three
-// to open.
+// She blinks as she starts back: two frames to shut, one shut, three to
+// open.
 const FRAME = 1 / 60;
-const BLINK = VISIT.leave + 0.05;
+const BLINK = LEAN.leaves + 0.05;
 
 function lid(t: number) {
   return track(
@@ -229,7 +188,7 @@ const CUP = { x: -5.5, y: 2.4 };
 /** He notices her as she comes in: when his eyes start for her. */
 const NOTICES = 0.15;
 /** He is at his work again as the last of her goes. */
-const TYPES = 5.6;
+const TYPES = 4.3;
 
 function jeffAt(t: number): JeffReacts {
   const gaze = (her: number, cup: number) =>
@@ -243,10 +202,10 @@ function jeffAt(t: number): JeffReacts {
         [CUES.setDown + 0.15, cup],
         [CUES.setDown + 0.27, her, out],
         // He watches her go, then the cup, then the screen.
-        [5.05, her],
-        [5.17, cup, out],
-        [5.43, cup],
-        [5.55, 0, out],
+        [3.75, her],
+        [3.87, cup, out],
+        [4.13, cup],
+        [4.25, 0, out],
       ],
       t,
     );
@@ -258,10 +217,10 @@ function jeffAt(t: number): JeffReacts {
         [NOTICES + 0.3, first],
         [CUES.setDown + 0.1, first],
         [CUES.setDown + 0.5, look],
-        [5.05, look],
-        [5.43, 0.3 * look],
-        [5.48, 0.3 * look],
-        [5.73, 0],
+        [3.75, look],
+        [4.13, 0.3 * look],
+        [4.18, 0.3 * look],
+        [4.43, 0],
       ],
       t,
     );
@@ -277,17 +236,8 @@ export type Pose = WifePose & { jeff: JeffReacts };
 
 /** Her pose `t` seconds into a visit to the mug that stands on `side`. */
 export function poseAt(t: number, side: Side): Pose {
-  const step = walk(t);
+  const { lean, ...at } = swung(t);
   const holding = t < CUES.setDown;
-
-  // Into her walk on, and upright from when she stops.
-  const lean = track(
-    [
-      [1, INTO],
-      [VISIT.at, 0],
-    ],
-    t,
-  );
 
   // How far her fist has left her side for the desk, and come back to it.
   const away = track(
@@ -325,7 +275,7 @@ export function poseAt(t: number, side: Side): Pose {
     ),
   };
   // Fist relative to her shoulder: holding the cup at her waist until it is
-  // down, then swinging at her side.
+  // down, then hanging at her side.
   const atSide = holding
     ? {
         // Close in as she comes out of the page, so that her head is in
@@ -335,24 +285,17 @@ export function poseAt(t: number, side: Side): Pose {
           CARRY_TUCK *
             track(
               [
-                [VISIT.on + 0.08, 1],
-                [VISIT.at - 0.23, 0],
+                [0.08, 1],
+                [LEAN.in - 0.15, 0],
               ],
               t,
             ),
-        y: CARRY.y + STEADY * step.rise,
+        y: CARRY.y,
       }
-    : {
-        x: HANG.x + HAND_SWING * step.swing,
-        y: HANG.y - 3 * Math.abs(step.swing),
-      };
+    : HANG;
 
-  // She bends at the hips, which the desk hides, so what shows of it is her
-  // shoulders coming down and across.
-  const tilt = (lean * Math.PI) / 180;
   const root = {
-    x: step.x + HIP * Math.sin(tilt),
-    y: STAND.y + HIP * (1 - Math.cos(tilt)) - step.rise,
+    ...at,
     lean,
     width: 1 - (1 - TURNED_WIDTH) * FACING.turn,
   };
@@ -382,7 +325,8 @@ export function poseAt(t: number, side: Side): Pose {
     ),
     // Her elbow bends away from the desk, and only ever that way.
     arm: solveArm(root, fist),
-    far: farArm(step),
+    // Her other arm hangs straight down however far she leans.
+    far: { upper: FAR_HANG.upper + lean, fore: FAR_HANG.fore },
     hair: hairTrail(t),
     fist,
     // Shut on the handle, and relaxed at her side: letting go takes five
@@ -397,7 +341,7 @@ export function poseAt(t: number, side: Side): Pose {
     ),
     holding,
     behind: t >= HAND_AWAY,
-    steam: STEAM_TRAIL * step.heading,
+    steam: 0,
     jeff: jeffAt(t),
   };
 }

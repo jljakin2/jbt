@@ -14,7 +14,7 @@ export const SCALE = 1.26;
 
 /** Shoulder pivot relative to the base of her neck, then two bones. */
 export const ARM = {
-  shoulder: { x: -46, y: 25 },
+  shoulder: { x: -38, y: 23 },
   upper: 52,
   fore: 44,
 } as const;

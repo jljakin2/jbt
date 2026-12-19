@@ -18,10 +18,10 @@ import { COLLAR, HEAD } from "./wife-shapes";
 type PartProps = { at: RigAttributes };
 
 const FINGERS = [
-  { x: -10.8, length: 21 },
-  { x: -5.4, length: 23 },
+  { x: -9, length: 21 },
+  { x: -4.5, length: 23 },
   { x: 0, length: 22 },
-  { x: 5.4, length: 18 },
+  { x: 4.5, length: 18 },
 ];
 
 const SKIN = "var(--hero-wife-skin)";
@@ -35,27 +35,27 @@ function FarArm({ at }: PartProps) {
   return (
     <g data-rig="farUpper" transform={t.farUpper}>
       <g data-rig="farFore" transform={t.farFore}>
-        <path d={`M-7.5 0H7.5L6.5 ${ARM.fore}H-6.5Z`} fill={SKIN} />
+        <path d={`M-5.5 0H5.5L4.2 ${ARM.fore}H-4.2Z`} fill={SKIN} />
         <g transform={`translate(0 ${ARM.fore})`}>
-          <path d={`M-7 0L-11 ${FIST}H11L7 0Z`} fill={SKIN} />
-          <circle r="7" fill={SKIN} />
+          <path d={`M-4.5 0L-9 ${FIST}H9L4.5 0Z`} fill={SKIN} />
+          <circle r="4.5" fill={SKIN} />
           {FINGERS.map(({ x, length }) => (
             <rect
               key={x}
               x={x}
               y={FIST - 2}
-              width="5.4"
+              width="4.5"
               height={0.85 * length + 4}
-              rx="2.7"
+              rx="2.25"
               fill={SKIN}
             />
           ))}
-          <circle cy={FIST} r="11" fill={SKIN} />
+          <circle cy={FIST} r="9" fill={SKIN} />
         </g>
-        <circle r="7.5" fill={SKIN} />
+        <circle r="5.5" fill={SKIN} />
       </g>
-      <path d={`M-8.5 0H8.5L7.5 ${ARM.upper}H-7.5Z`} fill={SKIN} />
-      <circle r="8.5" fill={SKIN} />
+      <path d={`M-6.5 0H6.5L5.5 ${ARM.upper}H-5.5Z`} fill={SKIN} />
+      <circle r="7" fill={SKIN} />
     </g>
   );
 }
@@ -69,22 +69,22 @@ function WorkingArm({ at }: PartProps) {
         <path
           data-rig="foreBone"
           transform={t.foreBone}
-          d={`M-7.5 0H7.5L6.5 ${ARM.fore}H-6.5Z`}
+          d={`M-5.5 0H5.5L4.2 ${ARM.fore}H-4.2Z`}
           fill={SKIN}
         />
         {/* The hand: a fist seen side-on, its middle FIST past the wrist. */}
         <g data-rig="hand" transform={t.hand}>
-          <path d={`M-7 0L-11 ${FIST}H11L7 0Z`} fill={SKIN} />
-          <circle r="7" fill={SKIN} />
+          <path d={`M-4.5 0L-9 ${FIST}H9L4.5 0Z`} fill={SKIN} />
+          <circle r="4.5" fill={SKIN} />
           <g data-rig="fingers" transform={t.fingers}>
             {FINGERS.map(({ x, length }) => (
               <rect
                 key={x}
                 x={x}
                 y={FIST + 2}
-                width="5.4"
+                width="4.5"
                 height={length}
-                rx="2.7"
+                rx="2.25"
                 fill={SKIN}
               />
             ))}
@@ -92,24 +92,24 @@ function WorkingArm({ at }: PartProps) {
           <rect
             data-rig="thumb"
             transform={t.thumb}
-            x="-8"
-            y="-15.5"
-            width="15"
-            height="8"
-            rx="4"
+            x="-7"
+            y="-14.5"
+            width="13"
+            height="7"
+            rx="3.5"
             fill={SKIN}
           />
-          <circle cy={FIST} r="11" fill={SKIN} />
+          <circle cy={FIST} r="9" fill={SKIN} />
         </g>
-        <circle r="7.5" fill={SKIN} />
+        <circle r="5.5" fill={SKIN} />
       </g>
       <path
         data-rig="upperBone"
         transform={t.upperBone}
-        d={`M-8.5 0H8.5L7.5 ${ARM.upper}H-7.5Z`}
+        d={`M-6.5 0H6.5L5.5 ${ARM.upper}H-5.5Z`}
         fill={SKIN}
       />
-      <circle r="8.5" fill={SKIN} />
+      <circle r="7" fill={SKIN} />
     </g>
   );
 }
@@ -150,6 +150,10 @@ export function WifeBody({ at }: PartProps) {
           ))}
         </g>
         <path data-rig="top" d={d.top} fill="var(--hero-wife-top)" />
+        <g fill="var(--hero-wife-top-light)">
+          <path data-rig="bustOuter" d={d.bustOuter} />
+          <path data-rig="bustInner" d={d.bustInner} />
+        </g>
       </g>
       <g data-rig="head" transform={t.head}>
         <Head at={at} />

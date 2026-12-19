@@ -57,8 +57,8 @@ export const HEAD = {
 
 /** Collarbones, square on only, in the torso's own units. */
 export const COLLAR = [
-  "M-13 3.2C-9.5 5.6 -6 6.4 -3 6.8",
-  "M13 3.2C9.5 5.6 6 6.4 3 6.8",
+  "M-27 5.5C-20 5 -11 6 -3.5 8.5",
+  "M27 5.5C20 5 11 6 3.5 8.5",
 ];
 
 const n = (v: number) => Math.round(v * 100) / 100;
@@ -76,25 +76,39 @@ export function mouth(smile: number) {
 }
 
 // Her neck, shoulders and top are simple enough to be redrawn from the one
-// view to the other as she turns.
+// view to the other as she turns. She is slim and in shape: a slender neck,
+// shoulders narrower than his, and a fitted top that is full at the chest
+// and comes in to her waist just above the desk.
 export const SHAPES = {
-  throat: morph("M-10 -30H10L11.5 0H-11.5Z", "M-9 -30H10L12.5 0H-10.5Z", {
+  throat: morph("M-7.5 -30H7.5L9 0H-9Z", "M-7 -30H7.5L10 0H-8Z", {
     points: 24,
   }),
   neckShade: morph(
-    "M-10 -24H10L10.5 -12C4 -5 -5 -6 -10.5 -13Z",
-    "M-9 -29H10L12.3 -1.5C5 0.5 -3 0.5 -10.3 -1.5Z",
+    "M-7.5 -24H7.5L8 -12C3 -6 -4 -7 -8 -13Z",
+    "M-7 -29H7.5L9.8 -1.5C4 0.5 -2.5 0.5 -8 -1.5Z",
     { points: 24 },
   ),
   // Bare shoulders, then the top with its armholes curving over them. The
   // top runs on well past the desk; the slot clips it there.
   shoulders: morph(
-    "M-15 -3C-30 0 -45 5 -52 15C-56 22 -56 36 -52 46L52 46C56 36 56 22 52 15C45 5 30 0 15 -3Z",
-    "M-12 -2C-24 0 -36 6 -40 17C-42 26 -41 38 -38 46L33 46C37 36 36 22 31 12C26 4 19 0 13 -2Z",
+    "M-11 -3C-24 0 -37 4 -43 13C-46 19 -46 32 -43 42L43 42C46 32 46 19 43 13C37 4 24 0 11 -3Z",
+    "M-9 -2C-19 0 -29 6 -33 16C-35 24 -34 34 -31 42L27 42C30 34 30 22 26 12C22 4 16 0 10 -2Z",
   ),
   top: morph(
-    "M-15 -3C-10 13 10 13 15 -3C22 -2 29 0 34 3C34 20 38 34 46 46C49 66 48 90 46 112C45 134 50 152 52 172V260H-52V172C-50 152 -45 134 -46 112C-48 90 -49 66 -46 46C-38 34 -34 20 -34 3C-29 0 -22 -2 -15 -3Z",
-    "M-12 -3C-6 11 11 12 15 -2C20 -1 24 1 28 5C30 20 33 34 38 46C42 56 43 66 40 76C37 90 32 100 31 112C30 130 36 150 39 172V260H-42V172C-40 150 -35 132 -36 112C-37 92 -38 70 -37 46C-30 36 -26 22 -26 3C-21 0 -17 -2 -12 -3Z",
+    "M-11 -3C-7 11 7 11 11 -3C17 -2 22 0 26 3C26 15 26.5 28 29.5 37C34 43 37.5 50 37 58C36 72 26 86 23.5 99C22.5 111 28 126 32 142V260H-32V142C-28 126 -22.5 111 -23.5 99C-26 86 -36 72 -37 58C-37.5 50 -34 43 -29.5 37C-26.5 28 -26 15 -26 3C-22 0 -17 -2 -11 -3Z",
+    "M-9 -3C-4 10 9 11 12 -2C16 -1 19 1 22 5C23 16 24 28 26.5 37C32 43 38 50 37.5 58C36.5 72 24 86 21.5 99C20.5 111 24 126 27 142V260H-30V142C-27 126 -21.5 111 -22 99C-23 84 -28 62 -27 42C-22 32 -20 18 -20 3C-16 0 -13 -2 -9 -3Z",
     { points: 96 },
+  ),
+  // A soft line of light under each side of her chest, where the top turns
+  // under.
+  bustOuter: morph(
+    "M-32 56C-29 67 -13 69 -4 61C-12 66 -26 65 -32 56Z",
+    "M-17 59C-13 67 1 69 8 62C1 66 -11 65.5 -17 59Z",
+    { points: 32 },
+  ),
+  bustInner: morph(
+    "M32 56C29 67 13 69 4 61C12 66 26 65 32 56Z",
+    "M12 62C18 68.5 31 68 36.5 57C31 65 20 65.5 12 62Z",
+    { points: 32 },
   ),
 };
