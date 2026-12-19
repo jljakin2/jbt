@@ -69,19 +69,13 @@ export function mouth(smile: number) {
 }
 
 // Her neck, shoulders and top are simple enough to be redrawn from the one
-// view to the other as she turns. She is slight: a slender neck, narrow
-// shoulders, sides that run almost straight down from under her arms, a
+// view to the other as she turns. She is slight and stands straight: a
+// slender neck, narrow shoulders held back and level, sides that run almost straight down from under her arms, a
 // waist a little in from them, and her hips starting out again just above
 // the desk. Her chest sits high, half way between her shoulders and her
 // waist. Nothing of her body is wider than her arms hang. She wears a
 // fitted short-sleeved top with a scooped neck; its sleeves are drawn on
 // her arms.
-/** Her collarbones, where the neck of the top shows them. */
-export const COLLARBONES = [
-  "M-9.5 3.2C-7.5 4.6 -5 5.4 -2.6 5.6",
-  "M9.5 3.2C7.5 4.6 5 5.4 2.6 5.6",
-];
-
 export const SHAPES = {
   throat: morph("M-8.5 -30H8.5L10 0H-10Z", "M-4.8 -30H8.8L10 0H-6Z", {
     points: 24,
@@ -99,8 +93,8 @@ export const SHAPES = {
     "M-6.8 -4C-11.6 -1 -16.4 3 -20.4 9V30H24.4V9C20.4 3 15.6 -1 10.8 -4Z",
   ),
   top: morph(
-    "M-12 -3C-8 16 8 16 12 -3C19 -1 27 4 32 9C36 12 37.5 16 37 21L26 34C27.5 38 29 42 28.5 47C28 52 25.5 54 25 58C24.5 66 22.5 75 22 84C21.5 94 25 104 29 114C31 124 32 134 33 144V260H-33V144C-32 134 -31 124 -29 114C-25 104 -21.5 94 -22 84C-22.5 75 -24.5 66 -25 58C-25.5 54 -28 52 -28.5 47C-29 42 -27.5 38 -26 34L-37 21C-37.5 16 -36 12 -32 9C-27 4 -19 -1 -12 -3Z",
-    "M-7.6 -3C-4.4 16 8.4 16 11.6 -3C17.2 -1 23.6 4 27.6 9C30.8 12 32 16 31.6 21L22.8 34C24 38 25.2 42 24.8 47C24.4 52 22.4 54 22 58C21.6 66 20 75 19.6 84C19.2 94 22 104 25.2 114C26.8 124 27.6 134 28.4 144V260H-24.4V144C-23.6 134 -22.8 124 -21.2 114C-18 104 -15.2 94 -15.6 84C-16 75 -17.6 66 -18 58C-18.4 54 -20.4 52 -20.8 47C-21.2 42 -20 38 -18.8 34L-27.6 21C-28 16 -26.8 12 -23.6 9C-19.6 4 -13.2 -1 -7.6 -3Z",
+    "M-12 -3C-8 16 8 16 12 -3C20 -2 28 0.5 33 4C37 6.5 38.5 10.5 38 16L26 34C27.5 38 29 42 28.5 47C28 52 25.5 54 25 58C24.5 66 22.5 75 22 84C21.5 94 25 104 29 114C31 124 32 134 33 144V260H-33V144C-32 134 -31 124 -29 114C-25 104 -21.5 94 -22 84C-22.5 75 -24.5 66 -25 58C-25.5 54 -28 52 -28.5 47C-29 42 -27.5 38 -26 34L-38 16C-38.5 10.5 -37 6.5 -33 4C-28 0.5 -20 -2 -12 -3Z",
+    "M-7.6 -3C-4.4 16 8.4 16 11.6 -3C18 -2 24.4 0.5 28.4 4C31.6 6.5 32.8 10.5 32.4 16L22.8 34C24 38 25.2 42 24.8 47C24.4 52 22.4 54 22 58C21.6 66 20 75 19.6 84C19.2 94 22 104 25.2 114C26.8 124 27.6 134 28.4 144V260H-24.4V144C-23.6 134 -22.8 124 -21.2 114C-18 104 -15.2 94 -15.6 84C-16 75 -17.6 66 -18 58C-18.4 54 -20.4 52 -20.8 47C-21.2 42 -20 38 -18.8 34L-28.4 16C-28.8 10.5 -27.6 6.5 -24.4 4C-20.4 0.5 -14 -2 -7.6 -3Z",
     { points: 96 },
   ),
   // The ribbed band that finishes the neck of the top.

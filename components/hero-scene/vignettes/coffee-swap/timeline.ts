@@ -36,9 +36,9 @@ export const OFFSTAGE = [
 // Where the base of her neck is at the desk: behind the cup, far enough
 // from him that her other arm shows beside his shoulder, with the cup's
 // handle in front of her outer hand. She stands there leaning a little
-// toward him.
+// toward him, with her shoulders back.
 export const STAND = { x: 72, y: 150 };
-const TILT = 4;
+const TILT = 2;
 /** What she swings about, and where her neck is when the page has all of her. */
 const PIVOT = { x: -10, y: 900 };
 const OFF = -150;

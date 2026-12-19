@@ -1,7 +1,7 @@
 import { MugArt } from "../mug";
 import { ARM, FIST, type RigAttributes } from "./wife-rig";
 import { STAGE } from "../geometry";
-import { COLLARBONES, HEAD } from "./wife-shapes";
+import { HEAD } from "./wife-shapes";
 
 // She is drawn around the base of her neck and stands behind the desk, so the
 // body goes in backstage and the reaching arm, with whatever it holds, goes
@@ -145,17 +145,6 @@ export function WifeBody({ at }: PartProps) {
       </g>
       <g data-rig="torso" transform={t.torso}>
         <path data-rig="shoulders" d={d.shoulders} fill={SKIN} />
-        <g
-          style={{ mixBlendMode: "multiply" }}
-          opacity="0.35"
-          stroke="var(--hero-skin-shade)"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        >
-          {COLLARBONES.map((bone) => (
-            <path key={bone} d={bone} />
-          ))}
-        </g>
         <path data-rig="top" d={d.top} fill={TOP} />
         <path data-rig="collar" d={d.collar} fill={TOP_LIGHT} />
         <g fill={TOP_LIGHT}>
