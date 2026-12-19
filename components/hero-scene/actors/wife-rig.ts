@@ -16,7 +16,7 @@ export const FIST = 13;
 
 export const HEAD_SCALE = 1.15;
 /** Top of her hair above the head's centre, before the head is scaled. */
-export const HAIR_TOP = 60;
+export const HAIR_TOP = 50;
 
 export type WifePose = {
   /** Which side of the desk she is working; right is the mirrored layout. */
