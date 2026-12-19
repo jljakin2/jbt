@@ -6,8 +6,15 @@
   width: 100%;
   height: auto;
   isolation: isolate;
-  /* The wall's paint runs past the frame, and people walk in across it. */
-  overflow: visible;
+  /* A crisp frame like the site's cards: the same corner, and a hairline
+     drawn inside its edge. People walk in from behind that edge. Under it
+     the wall's colour falls toward the headline as light. */
+  overflow: hidden;
+  border-radius: 0.75rem;
+  outline: 1px solid rgb(0 0 0 / 0.1);
+  outline-offset: -1px;
+  box-shadow: 0 28px 48px -28px var(--hero-glow);
+  --hero-glow: rgb(184 160 124 / 0.55);
 
   /* The illustration's palette, shared by everyone who walks on. */
   --hero-ink: #18181b;
@@ -17,6 +24,7 @@
   --hero-hair-light: #c97c1f;
   --hero-eye: #48466d;
   --hero-desk: #875a42;
+  --hero-desk-front: #7a503a;
   --hero-mug: #0ea5e9;
   --hero-white: white;
   --hero-steam: #80808c;
@@ -43,6 +51,8 @@
 /* Dark brown hair and her dark top need a lift to stand off the dark page,
    and steam shows there as white. */
 :global(.dark) .stage {
+  outline-color: rgb(255 255 255 / 0.1);
+  --hero-glow: rgb(40 70 160 / 0.6);
   --hero-steam: white;
   --hero-screen-strength: 0.4;
   --hero-wife-hair: #5e3a20;

@@ -40,7 +40,7 @@ export default function Home() {
       <div className="grow">
         <div className="max-w-[700px] mx-auto">
           <section className="mb-8 flex flex-col justify-center items-center gap-4 p-2 md:p-8 relative border-b border-border">
-            <HeroScene className="w-full md:w-1/2 mb-8" />
+            <HeroScene className="w-full md:w-3/5 mb-8" />
             <div className="flex flex-col gap-2 items-center text-center justify-center w-full">
               <h1 className="h1 font-aspekta mb-2">
                 Hi, I'm{" "}

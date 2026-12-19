@@ -16,6 +16,9 @@ type HeroSceneProps = {
   downstage?: React.ReactNode;
 };
 
+/** How much of the desk's top shows above its front edge. */
+const DESK_TOP_DEPTH = 7;
+
 // The hero picture as layers, back to front. Of Jeff's own desk, what moves
 // is his head, his eyes, the screen's light on him, and the mug.
 export default function HeroScene({
@@ -28,10 +31,6 @@ export default function HeroScene({
     <div className={className}>
       <Stage label="Jeff working on a project on his laptop">
         <Backdrop />
-
-        <g data-layer="ground" style={{ mixBlendMode: "multiply" }}>
-          <rect x="22" y="314" width="422" height="7" fill="var(--hero-ink)" />
-        </g>
 
         <g data-layer="backstage">{backstage}</g>
 
@@ -150,7 +149,20 @@ export default function HeroScene({
         <g data-layer="midstage">{midstage}</g>
 
         <g data-layer="desk">
-          <rect x="2" y="294" width="462" height="19" fill="var(--hero-desk)" />
+          {/* The desk runs from edge to edge and its front is the bottom of
+              the frame. */}
+          <rect
+            y={STAGE.deskTop}
+            width={STAGE.width}
+            height={DESK_TOP_DEPTH}
+            fill="var(--hero-desk)"
+          />
+          <rect
+            y={STAGE.deskTop + DESK_TOP_DEPTH}
+            width={STAGE.width}
+            height={STAGE.height - STAGE.deskTop - DESK_TOP_DEPTH}
+            fill="var(--hero-desk-front)"
+          />
           <DeskMug />
         </g>
 

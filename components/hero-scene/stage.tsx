@@ -9,9 +9,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { WALL } from "./backdrop/wall";
-import { WallField } from "./backdrop/wall-field";
-import { STAGE, type Side } from "./geometry";
+import { STAGE, WINGS, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { poseJeff, restJeff, type JeffPose } from "./jeff";
 
@@ -156,67 +154,35 @@ export function Stage({ label, children }: StageProps) {
 /** Milliseconds: as long as his head takes to come back from a break. */
 const HAND_OVER = 650;
 
-const IN_SIGHT_ID = "hero-stage-in-sight";
 const BEHIND_DESK_ID = "hero-stage-behind-desk";
-const FADE_ID = "hero-stage-fade";
-const SOLID = "data-stage-solid";
 
-const SIGHT = { x: WALL.x, y: WALL.y, width: WALL.width };
-/** The fade's own box runs this far past the wall, and is empty out there. */
-const PAST = 8;
-const FADE = {
-  x: WALL.x - PAST,
-  y: WALL.y - PAST,
-  width: WALL.width + 2 * PAST,
-  height: STAGE.height - WALL.y + 2 * PAST,
-};
-
-// Where actors are drawn, and how much of them. Anyone behind the desk
-// stops at its top edge. Everyone is as much there as the wall is at the
-// same place, so they walk in out of the fade the room comes out of, and
-// are gone where it is gone.
-//
-// The wall's edge falls part way across a pixel. With the fade and the cut
-// on one group, that pixel's column came out unfaded on some frames. So the
-// cut sits inside the fade, and the fade's box runs on past the edge.
+// The frame cuts everyone off at its edge, so people walk in from behind
+// it, all there from the first of them that shows. This is the one cut the
+// stage makes itself: anyone behind the desk stops at its top edge, however
+// far out in the wings they are.
 export function StageWings() {
   return (
     <defs>
-      <clipPath id={IN_SIGHT_ID}>
-        <rect {...SIGHT} height={STAGE.height - SIGHT.y} />
-      </clipPath>
       <clipPath id={BEHIND_DESK_ID}>
-        <rect {...SIGHT} height={STAGE.deskTop + 1 - SIGHT.y} />
-      </clipPath>
-      <mask id={FADE_ID} maskUnits="userSpaceOnUse" {...FADE}>
-        <rect {...FADE} fill="black" />
-        <WallField
-          id={FADE_ID}
-          paint="white"
-          ground="black"
-          bottom={STAGE.height}
-        />
         <rect
-          {...{ [SOLID]: true }}
-          x={WALL.x}
-          y={WALL.y}
-          width={WALL.width}
-          height={STAGE.height - WALL.y}
-          fill="white"
-          opacity="0"
+          x={WINGS.left.from}
+          y={-STAGE.height}
+          width={WINGS.right.to - WINGS.left.from}
+          height={STAGE.height + STAGE.deskTop + 1}
         />
-      </mask>
+      </clipPath>
     </defs>
   );
 }
 
 /**
- * Holds whoever is on the stage clear of the room's fade, from 0, not at
- * all, to 1, wholly: for someone who has walked in and stands by its edge.
+ * Does nothing now that nobody fades at the frame's edge. It is here until
+ * the coffee swap stops calling it.
  */
-export function holdSolid(frame: SVGSVGElement, amount: number) {
-  frame.querySelector(`[${SOLID}]`)?.setAttribute("opacity", `${amount}`);
-}
+export const holdSolid: (
+  frame: SVGSVGElement,
+  amount: number,
+) => void = () => {};
 
 type SlotProps = {
   layer: "backstage" | "midstage" | "downstage";
@@ -231,12 +197,11 @@ export function Slot({ layer, children }: SlotProps) {
   const target = frame?.querySelector(`[data-layer="${layer}"]`);
   if (!target) return null;
   return createPortal(
-    <g aria-hidden="true" mask={`url(#${FADE_ID})`}>
-      <g
-        clipPath={`url(#${layer === "downstage" ? IN_SIGHT_ID : BEHIND_DESK_ID})`}
-      >
-        {children}
-      </g>
+    <g
+      aria-hidden="true"
+      clipPath={layer === "downstage" ? undefined : `url(#${BEHIND_DESK_ID})`}
+    >
+      {children}
     </g>,
     target,
   );
