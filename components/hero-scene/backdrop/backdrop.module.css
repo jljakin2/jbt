@@ -5,6 +5,9 @@
   /* The room is a sheet of its own. Drawn on one with the people who walk
      through it, its edges came out differently wherever they passed. */
   will-change: transform;
+  /* The page the wall dies away into. */
+  --hero-room-page: hsl(var(--background));
+  --hero-room-glow: #fbf8f3;
   --hero-room-trim: #fdfcfa;
   --hero-room-shade: #e2dacd;
   --hero-room-sky: #d5e8f3;
@@ -39,8 +42,10 @@
   --hero-room-leaf-shade: #4da396;
 }
 
-/* At night the window is the night outside. */
+/* At night the window is the night outside and the glow is the lamp-light
+   the laptop throws back. */
 :global(.dark) .room {
+  --hero-room-glow: #2b3554;
   --hero-room-trim: #2a3448;
   --hero-room-shade: #070d19;
   --hero-room-sky: #101d3d;
@@ -75,23 +80,12 @@
   --hero-room-leaf-shade: #226a62;
 }
 
-.wall {
+.glowCore {
+  stop-color: var(--hero-room-glow);
+}
+
+.glowEdge {
   stop-color: var(--hero-wall);
-}
-
-/* The dome is drawn for a phone or for a wider screen. */
-.wide {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .wide {
-    display: inline;
-  }
-
-  .narrow {
-    display: none;
-  }
 }
 
 .skyTop {

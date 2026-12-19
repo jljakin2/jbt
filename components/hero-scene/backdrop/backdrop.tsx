@@ -1,4 +1,4 @@
-import { DOME, STAGE } from "../geometry";
+import { STAGE, WALL } from "../geometry";
 import styles from "./backdrop.module.css";
 
 const ID = "hero-room";
@@ -95,28 +95,38 @@ const BOOK_COLORS = ["a", "b", "c", "d", "e", "f", "g"].map(
 );
 
 /**
- * The dome as drawn on a wide screen and on a phone, where its swells are
- * `rim` of their size so that it ends on the screen. The wall is all there
- * just as far out on both; only the fade is narrower.
+ * How the wall dies away, as [how far out from the page, how much wall].
+ * Each step is a colour between the page and the wall, with no see-through
+ * in it: a see-through wall came out a shade darker than the page where it
+ * was thinnest, which drew a line around the room at night.
  */
-const DOMES = [
-  { name: "wide", rim: 1, className: styles.wide },
-  { name: "narrow", rim: 0.9, className: styles.narrow },
-];
+const EASE = [
+  [0, 0],
+  [0.2, 0.1],
+  [0.4, 0.35],
+  [0.6, 0.65],
+  [0.8, 0.9],
+  [1, 1],
+] as const;
+const mixed = (wall: number) => ({
+  stopColor: `color-mix(in srgb, var(--hero-wall) ${wall * 100}%, var(--hero-room-page))`,
+});
+/** Where the wall is all there. It ends inside the desk, so no edge shows. */
+const SOLID = {
+  left: -WALL.out,
+  right: STAGE.width + WALL.out,
+  top: WALL.top,
+  bottom: STAGE.deskTop + 6,
+};
+/** What each piece of the fade laps over the next, so no seam opens. */
+const LAP = 1;
+const MIRRORED = `translate(${STAGE.width}) scale(-1 1)`;
 
-/** How solid the wall is from the middle of a swell out to its rim. */
-const wallFade = (solid: number) =>
-  Array.from({ length: 13 }, (_, i) => {
-    const at = i / 12;
-    return [
-      solid + at * (1 - solid),
-      1 - at * at * at * (at * (6 * at - 15) + 10),
-    ] as const;
-  });
-
-// The room Jeff works in: a dome of wall that fades into the page, and in
-// front of it his shelves, the window and his guitar on its stand, behind
-// everyone. Nothing moves.
+// The room Jeff works in: the far wall of it, and in front of that his
+// shelves, the window and his guitar on its stand, behind everyone. The
+// wall has no frame. It runs out past the box and dies away into the page
+// at the sides and the top, and the desk covers where it ends. Nothing
+// moves.
 export function Backdrop() {
   return (
     <g data-layer="room" className={styles.room}>
@@ -125,45 +135,89 @@ export function Backdrop() {
           <stop offset="0" className={styles.skyTop} />
           <stop offset="1" className={styles.skyLow} />
         </linearGradient>
-        {DOMES.map(({ name, rim }) => (
-          <radialGradient key={name} id={`${ID}-wall-${name}`}>
-            {wallFade(DOME.solid / rim).map(([at, opacity]) => (
-              <stop
-                key={at}
-                offset={at}
-                className={styles.wall}
-                stopOpacity={opacity}
-              />
-            ))}
-          </radialGradient>
-        ))}
-        <clipPath id={`${ID}-above-desk`}>
-          <rect
-            x={DOME.left}
-            y={DOME.top}
-            width={DOME.right - DOME.left}
-            height={STAGE.deskTop - DOME.top}
-          />
-        </clipPath>
+        <linearGradient
+          id={`${ID}-side`}
+          gradientUnits="userSpaceOnUse"
+          x1={SOLID.left - WALL.fade}
+          x2={SOLID.left}
+        >
+          {EASE.map(([at, wall]) => (
+            <stop key={at} offset={at} style={mixed(wall)} />
+          ))}
+        </linearGradient>
+        <linearGradient
+          id={`${ID}-top`}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          x2="0"
+          y1={SOLID.top - WALL.fade}
+          y2={SOLID.top}
+        >
+          {EASE.map(([at, wall]) => (
+            <stop key={at} offset={at} style={mixed(wall)} />
+          ))}
+        </linearGradient>
+        <radialGradient
+          id={`${ID}-corner`}
+          gradientUnits="userSpaceOnUse"
+          cx={SOLID.left}
+          cy={SOLID.top}
+          r={WALL.fade}
+        >
+          {[...EASE].reverse().map(([at, wall]) => (
+            <stop key={at} offset={1 - at} style={mixed(wall)} />
+          ))}
+        </radialGradient>
+        <radialGradient
+          id={`${ID}-glow`}
+          gradientUnits="userSpaceOnUse"
+          cx="243"
+          cy="150"
+          r="200"
+          gradientTransform="translate(0 30) scale(1 0.8)"
+        >
+          <stop offset="0" className={styles.glowCore} />
+          <stop offset="1" className={styles.glowEdge} />
+        </radialGradient>
         <clipPath id={`${ID}-glass`}>
           <rect x="342" y="38" width="84" height="98" />
         </clipPath>
       </defs>
 
-      <g data-part="wall" clipPath={`url(#${ID}-above-desk)`}>
-        {DOMES.map(({ name, rim, className }) => (
-          <g key={name} className={className}>
-            {DOME.swells.map(({ cx, cy, r }) => (
-              <circle
-                key={cx}
-                cx={cx}
-                cy={cy}
-                r={r * rim}
-                fill={`url(#${ID}-wall-${name})`}
-              />
-            ))}
+      {/* Crisp, so that no half-covered row of page colour rounds darker. */}
+      <g data-part="wall" shapeRendering="crispEdges">
+        {[undefined, MIRRORED].map((transform) => (
+          <g key={transform ?? "left"} transform={transform}>
+            <rect
+              x={SOLID.left - WALL.fade}
+              y={SOLID.top - WALL.fade}
+              width={WALL.fade + LAP}
+              height={WALL.fade + LAP}
+              fill={`url(#${ID}-corner)`}
+            />
+            <rect
+              x={SOLID.left - WALL.fade}
+              y={SOLID.top}
+              width={WALL.fade + LAP}
+              height={SOLID.bottom - SOLID.top}
+              fill={`url(#${ID}-side)`}
+            />
           </g>
         ))}
+        <rect
+          x={SOLID.left}
+          y={SOLID.top - WALL.fade}
+          width={SOLID.right - SOLID.left}
+          height={WALL.fade + LAP}
+          fill={`url(#${ID}-top)`}
+        />
+        <rect
+          x={SOLID.left}
+          y={SOLID.top}
+          width={SOLID.right - SOLID.left}
+          height={SOLID.bottom - SOLID.top}
+          fill={`url(#${ID}-glow)`}
+        />
       </g>
 
       <g data-part="shelves">

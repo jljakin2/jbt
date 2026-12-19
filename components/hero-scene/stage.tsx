@@ -144,9 +144,7 @@ export function Stage({ label, children }: StageProps) {
       role="img"
       aria-label={label}
     >
-      <StageContext.Provider value={stage}>
-        <g className={styles.fit}>{children}</g>
-      </StageContext.Provider>
+      <StageContext.Provider value={stage}>{children}</StageContext.Provider>
     </svg>
   );
 }
@@ -155,97 +153,75 @@ const BEHIND_DESK_ID = "hero-stage-behind-desk";
 
 const IN_SIGHT_ID = "hero-stage-in-sight";
 const ENDS_ID = "hero-stage-ends";
-const WALL = { stopColor: "var(--hero-wall)" };
-/** How far into the fade, and how much of the wall is laid over it there. */
-const WALL_OVER = Array.from({ length: 7 }, (_, i) => {
+/** How far into the wall, and how much of whoever is there still shows. */
+const SHOWN = Array.from({ length: 7 }, (_, i) => {
   const at = i / 6;
-  return [at, at * at * (3 - 2 * at)] as const;
+  return [at, 1 - at * at * (3 - 2 * at)] as const;
 });
 const SIGHT = {
   x: -ENDS.sight,
   y: -STAGE.height,
   width: STAGE.width + 2 * ENDS.sight,
 };
-/**
- * How low the wall is laid a second time, in front of everything: clear of
- * the desk's top, so its edge lies on the wall alone.
- */
-const FRONT_TO = STAGE.deskTop - 6;
+
 /** The tallest anyone walking in stands, with room to spare. */
 const HEAD_ROOM = 40;
 
-// Where actors are drawn at all: no further out than the wall covers them,
-// and for anyone behind the desk, no lower than its top edge. In front of
-// the desk the wall stops short of its top, and below there nothing is
-// drawn past the box.
+// Where actors are drawn at all, and how much of them. Nobody is drawn
+// further out than `ENDS.sight`, and anyone behind the desk no lower than
+// its top edge. Past the box at each end they go into the wall: the mask
+// thins whoever is there, all of them alike, in front of the desk and
+// behind it. It lies on the people and on nothing else, so the wall and
+// the desk are the same with someone passing as with nobody.
 export function StageWings() {
   return (
     <defs>
       <clipPath id={IN_SIGHT_ID}>
-        <rect {...SIGHT} height={STAGE.height + FRONT_TO} />
-        <rect y={FRONT_TO} width={STAGE.width} height={STAGE.height} />
+        <rect {...SIGHT} height={2 * STAGE.height} />
       </clipPath>
       <clipPath id={BEHIND_DESK_ID}>
         <rect {...SIGHT} height={STAGE.height + STAGE.deskTop + 1} />
       </clipPath>
+      <linearGradient
+        id={`${ENDS_ID}-fade`}
+        gradientUnits="userSpaceOnUse"
+        x1={-ENDS.from}
+        x2={-ENDS.from - ENDS.fade}
+      >
+        {SHOWN.map(([at, opacity]) => (
+          <stop key={at} offset={at} stopColor="white" stopOpacity={opacity} />
+        ))}
+      </linearGradient>
+      <mask
+        id={ENDS_ID}
+        maskUnits="userSpaceOnUse"
+        {...SIGHT}
+        height={2 * STAGE.height}
+        style={{ maskType: "alpha" }}
+      >
+        <rect
+          x={-ENDS.sight}
+          y={SIGHT.y}
+          width={ENDS.sight + 1}
+          height={2 * STAGE.height}
+          fill={`url(#${ENDS_ID}-fade)`}
+        />
+        <rect
+          x={-ENDS.sight}
+          y={SIGHT.y}
+          width={ENDS.sight + 1}
+          height={2 * STAGE.height}
+          fill={`url(#${ENDS_ID}-fade)`}
+          transform={`translate(${STAGE.width}) scale(-1 1)`}
+        />
+        <rect
+          y={SIGHT.y}
+          width={STAGE.width}
+          height={2 * STAGE.height}
+          fill="white"
+        />
+      </mask>
     </defs>
-  );
-}
-
-// The wall, laid back over whoever is walking out through it at each end.
-// It is two still rectangles in front of everyone behind the desk and
-// behind the desk itself, which they leave as it is, and nothing that moves
-// is masked. They are no taller than the wall is all there, which is the
-// height of the box. Paint that is partly clear comes out a level off what
-// it lies on, so they are there only while a vignette is on. The rectangle
-// before them is not seen and is always there, so the sheet they are drawn
-// on is the same size with them as without.
-//
-// They are laid a second time in front of everything, for
-// an arm and a cup held in front of the desk, which would otherwise come
-// through the wall sharp while the rest of her was still faint.
-export function StageEnds({ front }: { front?: boolean }) {
-  const { directed } = useStage();
-  const band = { y: 0, height: front ? FRONT_TO : STAGE.deskTop };
-  const id = front ? `${ENDS_ID}-front` : ENDS_ID;
-  return (
-    <g data-layer={front ? "ends-front" : "ends"}>
-      <rect
-        {...band}
-        x={-ENDS.reach}
-        width={STAGE.width + 2 * ENDS.reach}
-        fill="transparent"
-      />
-      {directed &&
-        (["left", "right"] as const).map((side) => {
-          const left = side === "left";
-          const width = ENDS.reach - ENDS.from;
-          return (
-            <g key={side}>
-              <linearGradient
-                id={`${id}-${side}`}
-                x1={left ? 1 : 0}
-                x2={left ? 0 : 1}
-              >
-                {WALL_OVER.map(([at, opacity]) => (
-                  <stop
-                    key={at}
-                    offset={(at * ENDS.fade) / width}
-                    style={WALL}
-                    stopOpacity={opacity}
-                  />
-                ))}
-              </linearGradient>
-              <rect
-                {...band}
-                x={left ? -ENDS.reach : STAGE.width + ENDS.from}
-                width={width}
-                fill={`url(#${id}-${side})`}
-              />
-            </g>
-          );
-        })}
-    </g>
   );
 }
 
@@ -301,6 +277,7 @@ export function Slot({ layer, children }: SlotProps) {
     <g
       aria-hidden="true"
       clipPath={`url(#${layer === "downstage" ? IN_SIGHT_ID : BEHIND_DESK_ID})`}
+      mask={`url(#${ENDS_ID})`}
     >
       {children}
     </g>,

@@ -1,9 +1,9 @@
 import { Backdrop } from "./backdrop/backdrop";
 import { Director } from "./director";
-import { STAGE } from "./geometry";
+import { STAGE, WALL } from "./geometry";
 import { JeffIdle } from "./jeff-idle";
 import { DeskMug } from "./mug";
-import { BackstageReach, DownstageReach, Stage, StageEnds } from "./stage";
+import { BackstageReach, DownstageReach, Stage } from "./stage";
 import styles from "./hero-scene.module.css";
 
 type HeroSceneProps = {
@@ -19,27 +19,8 @@ type HeroSceneProps = {
 /** How much of the desk's top shows above its front edge. */
 const DESK_TOP_DEPTH = 7;
 const DESK_UNDERLAP = 2;
-/** The bottom of the desk's front edge. */
-const DESK_BOTTOM = 313;
-/** How far out past the box the wall ends at the desk, and the desk. */
-const DESK_REACH = { wall: 222, end: 262 };
-/** How thick the desk's top still is where it ends. */
-const DESK_END = 3;
-/** The desk's top: full under the room, thinning from where the wall ends. */
-const DESK_TOP = (() => {
-  const top = STAGE.deskTop - DESK_UNDERLAP;
-  const right = (x: number) => STAGE.width - x;
-  return `M${-DESK_REACH.end} ${top}H${right(-DESK_REACH.end)}V${top + DESK_UNDERLAP + DESK_END}L${right(-DESK_REACH.wall)} ${STAGE.deskTop + DESK_TOP_DEPTH}H${-DESK_REACH.wall}L${-DESK_REACH.end} ${top + DESK_UNDERLAP + DESK_END}Z`;
-})();
-/** How far the desk's front edge takes to thin out, where the wall ends. */
-const DESK_TAPER = 48;
-/** The desk's front edge: full under the room, then cut back to its top. */
-const DESK_FRONT = (() => {
-  const top = STAGE.deskTop + DESK_TOP_DEPTH - 1;
-  const [thin, full] = [-DESK_REACH.wall, DESK_TAPER - DESK_REACH.wall];
-  const right = (x: number) => STAGE.width - x;
-  return `M${thin} ${top}L${full} ${DESK_BOTTOM}H${right(full)}L${right(thin)} ${top}Z`;
-})();
+/** How far out past the box the desk runs: as far as the wall does. */
+const DESK_OUT = WALL.out + WALL.fade;
 
 // The hero picture as layers, back to front. Of Jeff's own desk, what moves
 // is his head, his eyes, the screen's light on him, and the mug.
@@ -170,19 +151,30 @@ export default function HeroScene({
         </g>
 
         <g data-layer="midstage">{midstage}</g>
-        <StageEnds />
 
         <g data-layer="desk">
-          {/* The desk runs out of the dome at both ends. Where the wall ends
-              its front is cut back, and its top goes on alone, thinning, a
-              little further. Its top starts two units above its edge,
+          {/* The desk runs as far out as the wall does and its front is the
+              bottom of the picture, with its top laid over that so the two
+              end together. Its top starts two units above its edge,
               under what stands on it. The laptop, his shirt and the desk all
               end on that line, and the browser draws them on separate sheets
               that it sets down up to half a pixel apart: without the
               overlap, whoever passes behind shows between them as a
               hairline. */}
-          <path d={DESK_FRONT} fill="var(--hero-desk-front)" />
-          <path d={DESK_TOP} fill="var(--hero-desk)" />
+          <rect
+            x={-DESK_OUT}
+            y={STAGE.deskTop - DESK_UNDERLAP}
+            width={STAGE.width + 2 * DESK_OUT}
+            height={STAGE.height - STAGE.deskTop + DESK_UNDERLAP}
+            fill="var(--hero-desk-front)"
+          />
+          <rect
+            x={-DESK_OUT}
+            y={STAGE.deskTop - DESK_UNDERLAP}
+            width={STAGE.width + 2 * DESK_OUT}
+            height={DESK_TOP_DEPTH + DESK_UNDERLAP}
+            fill="var(--hero-desk)"
+          />
           <DeskMug />
         </g>
 
@@ -252,7 +244,6 @@ export default function HeroScene({
           <DownstageReach />
           {downstage}
         </g>
-        <StageEnds front />
 
         <JeffIdle />
         <Director />
