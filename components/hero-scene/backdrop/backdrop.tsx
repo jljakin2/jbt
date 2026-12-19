@@ -182,9 +182,9 @@ export function Backdrop() {
         <radialGradient
           id={`${ID}-lamp`}
           gradientUnits="userSpaceOnUse"
-          cx="439"
-          cy="226"
-          r="58"
+          cx="494"
+          cy="212"
+          r="70"
         >
           <stop offset="0" className={styles.lampLight} />
           <stop offset="1" className={styles.lampLight} stopOpacity="0" />
@@ -922,124 +922,119 @@ export function Backdrop() {
 
       {/* The corner he reads in, under the window: a leather armchair, and
           beside it a small table with a lamp, a few books and a plant on
-          them. Their feet are down behind the desk. At night the lamp is
-          on, and lights the wall around it. */}
-      <g data-part="reading-corner">
-        <circle cx="439" cy="226" r="58" fill={`url(#${ID}-lamp)`} />
+          them. They are the size they would be against these shelves,
+          which are eight feet tall: the chair's back comes about half way
+          up them from the floor, which is well below the desk's top, and
+          its seat is down behind the desk with its feet. At night the lamp
+          is on, and lights the wall around it. */}
+      <g data-part="reading-corner" transform="translate(-13 0)">
+        <circle cx="494" cy="212" r="70" fill={`url(#${ID}-lamp)`} />
         <g data-part="armchair">
           <path
-            d="M362 300V224Q362 206 380 206H402Q420 206 420 224V300Z"
+            d="M366 300V214Q366 184 396 184H426Q456 184 456 214V300Z"
             fill="var(--hero-room-leather)"
           />
           <path
-            d="M369 300V227Q369 213 382 213H400Q413 213 413 227V300Z"
+            d="M377 300V218Q377 195 399 195H423Q445 195 445 218V300Z"
             fill="var(--hero-room-leather-light)"
           />
+          <g fill="var(--hero-room-leather)">
+            <circle cx="396" cy="222" r="1.6" />
+            <circle cx="426" cy="222" r="1.6" />
+            <circle cx="411" cy="246" r="1.6" />
+          </g>
           <path
-            d="M391 213V268"
-            stroke="var(--hero-room-leather)"
-            strokeWidth="1.2"
+            d="M355 300V272Q355 258 368 258Q381 258 381 272V300Z"
+            fill="var(--hero-room-leather-shade)"
+          />
+          <path
+            d="M441 300V272Q441 258 454 258Q467 258 467 272V300Z"
+            fill="var(--hero-room-leather-shade)"
           />
           <rect
-            x="370"
-            y="268"
-            width="42"
-            height="32"
-            rx="6"
+            x="381"
+            y="284"
+            width="60"
+            height="16"
+            rx="5"
             fill="var(--hero-room-leather)"
-          />
-          <rect
-            x="353"
-            y="250"
-            width="18"
-            height="50"
-            rx="9"
-            fill="var(--hero-room-leather-shade)"
-          />
-          <rect
-            x="411"
-            y="250"
-            width="18"
-            height="50"
-            rx="9"
-            fill="var(--hero-room-leather-shade)"
           />
         </g>
         <g data-part="side-table">
           <path
-            d="M435 272H438.5V300H435ZM459.5 272H463V300H459.5Z"
+            d="M477 268H481V300H477ZM509 268H513V300H509Z"
             fill="var(--hero-room-wood)"
           />
           <rect
-            x="431"
-            y="268"
-            width="36"
-            height="4.5"
+            x="472"
+            y="263"
+            width="46"
+            height="5"
             rx="2"
             fill="var(--hero-room-wood)"
           />
           <rect
-            x="434"
-            y="264"
-            width="10"
-            height="4"
-            rx="1.5"
+            x="477"
+            y="258"
+            width="16"
+            height="5"
+            rx="2"
             fill="var(--hero-room-brass)"
           />
           <rect
-            x="438.2"
-            y="234"
-            width="1.6"
-            height="30"
+            x="484"
+            y="222"
+            width="2"
+            height="36"
             fill="var(--hero-room-brass)"
           />
           <path
-            d="M430.5 236L434.5 211H443.5L447.5 236Z"
+            d="M469 224L475 195H495L501 224Z"
             fill="var(--hero-room-lamp)"
           />
           <rect
-            x="449"
-            y="263.5"
-            width="16"
-            height="4.5"
+            x="494"
+            y="258"
+            width="23"
+            height="5"
             rx="1"
             fill="var(--hero-room-book-g)"
           />
           <rect
-            x="450.5"
-            y="259"
-            width="14"
-            height="4.5"
+            x="496"
+            y="253"
+            width="20"
+            height="5"
             rx="1"
             fill="var(--hero-room-book-f)"
           />
           <rect
-            x="449.5"
-            y="255"
-            width="15"
-            height="4"
+            x="495"
+            y="248.5"
+            width="21"
+            height="4.5"
             rx="1"
             fill="var(--hero-room-book-e)"
           />
           <g fill="var(--hero-room-leaf)">
-            <ellipse cx="457" cy="240.5" rx="2.8" ry="6" />
+            <ellipse cx="506" cy="229" rx="3.6" ry="8" />
             <ellipse
-              cx="452.8"
-              cy="243"
-              rx="2.5"
-              ry="5"
-              transform="rotate(-38 452.8 243)"
+              cx="500.5"
+              cy="232.5"
+              rx="3.2"
+              ry="6.5"
+              transform="rotate(-38 500.5 232.5)"
             />
             <ellipse
-              cx="461.2"
-              cy="243"
-              rx="2.5"
-              ry="5"
-              transform="rotate(38 461.2 243)"
+              cx="511.5"
+              cy="232.5"
+              rx="3.2"
+              ry="6.5"
+              transform="rotate(38 511.5 232.5)"
             />
           </g>
           <path
-            d="M452.5 246.5H461.5L460.6 254Q460.5 255 459.5 255H454.5Q453.5 255 453.4 254Z"
+            d="M500 237H512L510.8 247Q510.7 248.5 509.2 248.500H502.800Q501.3 248.5 501.2 247Z"
             fill="var(--hero-room-pot)"
           />
         </g>
