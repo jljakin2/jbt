@@ -1,4 +1,4 @@
-import { STAGE } from "../geometry";
+import { PAINTED, STAGE } from "../geometry";
 import styles from "./backdrop.module.css";
 import { WALL } from "./wall";
 
@@ -8,6 +8,8 @@ const ID = "hero-room";
 const UPRIGHTS = [4, 83, 162, 241, 316];
 const BOARDS = [58, 108, 158, 208, 258];
 const UNIT = { left: 4, right: 321, top: 6, thick: 5 };
+/** How far short of the frame the desk stops at either end. */
+const DESK_INSET = 2;
 
 /**
  * Every book, as [x, top, width, height, colour, lean in degrees]. One that
@@ -95,8 +97,139 @@ const BOOK_COLORS = ["a", "b", "c", "d", "e", "f", "g"].map(
   (name) => `var(--hero-room-book-${name})`,
 );
 
+/** How much of the wall there is, from its edge to the inside of its blend. */
+const BLEND = Array.from({ length: 9 }, (_, i) => {
+  const at = i / 8;
+  return [at, at * at * (3 - 2 * at)] as const;
+});
+const PAINT = { stopColor: "var(--hero-room-wall)" };
+const EDGE = { right: WALL.x + WALL.width, bottom: STAGE.deskTop };
+/**
+ * Its four corners: the middle each is round about, how far from there the
+ * wall is all there, and the piece of the wall the corner fills. A bottom
+ * one is as round as brings the wall's edge down onto the desk at its end,
+ * so there is no wall beside the desk to stop along its top.
+ */
+const BLEND_CORNERS = [
+  { full: WALL.corner.top, top: true, left: true },
+  { full: WALL.corner.top, top: true, left: false },
+  { full: WALL.blendCorner, top: false, left: true },
+  { full: WALL.blendCorner, top: false, left: false },
+].map(({ full, top, left }, index) => {
+  const r = full + WALL.blend;
+  const cx = left ? WALL.x + r : EDGE.right - r;
+  const cy = top
+    ? WALL.y + r
+    : EDGE.bottom - Math.sqrt(r ** 2 - (r - PAINTED - DESK_INSET) ** 2);
+  return {
+    id: `${ID}-wall-corner-${index}`,
+    r,
+    cx,
+    cy,
+    x: left ? WALL.x : cx,
+    y: top ? WALL.y : cy,
+    width: r,
+    height: top ? r : EDGE.bottom - cy,
+  };
+});
+
+// The wall, in pieces that meet edge to edge: its middle, a strip along
+// the top and one across the sides, and the four corners.
+function Wall() {
+  const [topLeft, topRight, bottomLeft, bottomRight] = BLEND_CORNERS;
+  return (
+    <g data-part="wall" shapeRendering="crispEdges">
+      <linearGradient
+        id={`${ID}-wall-across`}
+        gradientUnits="userSpaceOnUse"
+        x1={WALL.x}
+        x2={EDGE.right}
+      >
+        {BLEND.map(([at, opacity]) => (
+          <stop
+            key={at}
+            offset={(at * WALL.blend) / WALL.width}
+            style={PAINT}
+            stopOpacity={opacity}
+          />
+        ))}
+        {[...BLEND].reverse().map(([at, opacity]) => (
+          <stop
+            key={-at}
+            offset={1 - (at * WALL.blend) / WALL.width}
+            style={PAINT}
+            stopOpacity={opacity}
+          />
+        ))}
+      </linearGradient>
+      <linearGradient
+        id={`${ID}-wall-down`}
+        gradientUnits="userSpaceOnUse"
+        x1="0"
+        x2="0"
+        y1={WALL.y}
+        y2={WALL.y + WALL.blend}
+      >
+        {BLEND.map(([at, opacity]) => (
+          <stop key={at} offset={at} style={PAINT} stopOpacity={opacity} />
+        ))}
+      </linearGradient>
+      {BLEND_CORNERS.map(({ id, cx, cy, r }) => (
+        <radialGradient
+          key={id}
+          id={id}
+          gradientUnits="userSpaceOnUse"
+          cx={cx}
+          cy={cy}
+          r={r}
+        >
+          {[...BLEND].reverse().map(([at, opacity]) => (
+            <stop
+              key={at}
+              offset={1 - (at * WALL.blend) / r}
+              style={PAINT}
+              stopOpacity={opacity}
+            />
+          ))}
+        </radialGradient>
+      ))}
+      <rect
+        x={topLeft.cx}
+        y={WALL.y}
+        width={topRight.cx - topLeft.cx}
+        height={topLeft.cy - WALL.y}
+        fill={`url(#${ID}-wall-down)`}
+      />
+      <rect
+        x={WALL.x}
+        y={topLeft.cy}
+        width={WALL.width}
+        height={bottomLeft.cy - topLeft.cy}
+        fill={`url(#${ID}-wall-across)`}
+      />
+      <rect
+        x={bottomLeft.cx}
+        y={bottomLeft.cy}
+        width={bottomRight.cx - bottomLeft.cx}
+        height={EDGE.bottom - bottomLeft.cy}
+        fill="var(--hero-room-wall)"
+      />
+      {BLEND_CORNERS.map(({ id, x, y, width, height }) => (
+        <rect
+          key={id}
+          x={x}
+          y={y}
+          width={width}
+          height={height}
+          fill={`url(#${id})`}
+        />
+      ))}
+    </g>
+  );
+}
+
 // The room Jeff works in: the far wall of it, behind everyone. The wall runs
-// past the frame, and the stage fades its edges into the page. On it are
+// past the frame and comes in out of the page from its edges. On it are
 // his built-in shelves, the window, and his guitar on its stand under the
 // window. Nothing moves.
 export function Backdrop() {
@@ -112,16 +245,7 @@ export function Backdrop() {
         </clipPath>
       </defs>
 
-      {/* A plain rectangle that runs past the frame. The stage fades its
-          sides and top into the page. */}
-      <rect
-        data-part="wall"
-        x={WALL.x}
-        y={WALL.y}
-        width={WALL.width}
-        height={STAGE.deskTop - WALL.y}
-        fill="var(--hero-room-wall)"
-      />
+      <Wall />
 
       <g data-part="shelves">
         <rect
