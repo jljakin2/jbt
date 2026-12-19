@@ -20,9 +20,7 @@ import { CUES, DURATION, poseAt } from "./timeline";
 export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
   const { frame, mug, setMug, directJeff } = useStage();
   const side = useRef(mug.side).current;
-  const fresh = useRef(
-    (mug.design + 1 + Math.floor(Math.random() * (CUP_COUNT - 1))) % CUP_COUNT,
-  ).current;
+  const fresh = useRef(Math.floor(Math.random() * CUP_COUNT)).current;
   const body = useRef<SVGGElement>(null);
   const arm = useRef<SVGGElement>(null);
   const rig = useRef<RigParts>();

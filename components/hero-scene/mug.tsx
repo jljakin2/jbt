@@ -5,14 +5,30 @@ import { MIRROR_X, MUG, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { useStage } from "./stage";
 
-// The cups in the cupboard, each seen from the side like everything else in
-// the room: a flat rim, straight walls and the handle in profile on the left.
-// They share that handle, so a hand closes on any of them in the same place.
+// The cups in the cupboard are the hand-thrown kind a good coffee shop
+// pours into: a matt glaze dipped to a straight line over a bare clay foot,
+// with a few flecks of iron in it. Each is seen from the side like
+// everything else in the room: a flat rim, straight walls and the handle in
+// profile on the left. They share that handle, so a hand closes on any of
+// them in the same place.
 const CUPS = [
-  { colour: "var(--hero-mug)", drop: 0, trim: null },
-  { colour: "var(--hero-mug-gold)", drop: 4, trim: "band" },
-  { colour: "var(--hero-mug-teal)", drop: 0, trim: "stripes" },
-  { colour: "var(--hero-mug-stone)", drop: 2, trim: "dot" },
+  { colour: "var(--hero-cup-oat)", drop: 0 },
+  { colour: "var(--hero-cup-sage)", drop: 4 },
+  { colour: "var(--hero-cup-ink)", drop: 0 },
+  { colour: "var(--hero-cup-blue)", drop: 2 },
+] as const;
+
+/** Where the glaze stops and the clay shows. */
+const FOOT = 286.5;
+/** Flecks in the glaze, the same on every cup. */
+const FLECKS = [
+  [-13, 262, 0.8],
+  [-4, 271, 0.6],
+  [6, 259, 0.7],
+  [12, 277, 0.8],
+  [-9, 281, 0.6],
+  [15, 266, 0.5],
+  [1, 280, 0.5],
 ] as const;
 
 export const CUP_COUNT = CUPS.length;
@@ -25,7 +41,7 @@ type Design = { design: number };
 
 // A cup without its steam.
 function Cup({ design }: Design) {
-  const { colour, drop, trim } = CUPS[design % CUPS.length];
+  const { colour, drop } = CUPS[design % CUPS.length];
   const top = BODY.top + drop;
   const right = BODY.x + BODY.width;
   return (
@@ -40,37 +56,18 @@ function Cup({ design }: Design) {
         strokeWidth="4.72"
       />
       <path
-        d={`M${BODY.x} ${top + 1.6}Q${BODY.x} ${top} ${BODY.x + 1.6} ${top}H${right - 1.6}Q${right} ${top} ${right} ${top + 1.6}V288.4Q${right} ${BODY.bottom} ${right - 8} ${BODY.bottom}H${BODY.x + 8}Q${BODY.x} ${BODY.bottom} ${BODY.x} 288.4Z`}
+        d={`M${BODY.x} ${FOOT - 1}H${right}V286.4Q${right} ${BODY.bottom} ${right - 10} ${BODY.bottom}H${BODY.x + 10}Q${BODY.x} ${BODY.bottom} ${BODY.x} 286.4Z`}
+        fill="var(--hero-cup-clay)"
+      />
+      <path
+        d={`M${BODY.x} ${top + 1.6}Q${BODY.x} ${top} ${BODY.x + 1.6} ${top}H${right - 1.6}Q${right} ${top} ${right} ${top + 1.6}V${FOOT}H${BODY.x}Z`}
         fill={colour}
       />
-      {trim === "band" && (
-        <rect
-          x={BODY.x}
-          y="273"
-          width={BODY.width}
-          height="7"
-          fill="var(--hero-white)"
-        />
-      )}
-      {trim === "stripes" && (
-        <>
-          <rect
-            x={BODY.x}
-            y="259"
-            width={BODY.width}
-            height="3.2"
-            fill="var(--hero-white)"
-          />
-          <rect
-            x={BODY.x}
-            y="265.4"
-            width={BODY.width}
-            height="3.2"
-            fill="var(--hero-white)"
-          />
-        </>
-      )}
-      {trim === "dot" && <circle cy="273" r="6.5" fill="var(--hero-mug)" />}
+      <g fill="var(--hero-cup-speck)" opacity="0.45">
+        {FLECKS.filter(([, y]) => y > top + 4).map(([x, y, r]) => (
+          <circle key={`${x} ${y}`} cx={x} cy={y} r={r} />
+        ))}
+      </g>
       {/* The lip: all that shows of the rim from the side. */}
       <rect
         x={BODY.x}
@@ -79,7 +76,7 @@ function Cup({ design }: Design) {
         height="2.4"
         rx="1.2"
         fill="var(--hero-white)"
-        opacity="0.55"
+        opacity="0.45"
       />
     </>
   );
