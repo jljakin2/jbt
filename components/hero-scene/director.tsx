@@ -12,9 +12,9 @@ export type DirectorTiming = {
 };
 
 const TIMING: DirectorTiming = {
-  first: [20_000, 30_000],
-  second: [45_000, 75_000],
-  between: [180_000, 300_000],
+  first: [2_500, 3_500],
+  second: [2_000, 3_000],
+  between: [45_000, 75_000],
 };
 
 type DirectorProps = {
@@ -34,12 +34,14 @@ declare global {
   }
 }
 
-// Puts one vignette on at a time: the first a little while after the stage
-// first plays, the second about a minute after that one ends, so that most
-// visits see two, and the rest a few minutes apart. The wait only
-// runs down while the stage is playing, and between vignettes it costs one
-// timer and nothing else. A vignette's code is fetched when its turn comes,
-// and nothing on the stage changes until it has arrived.
+// Puts one vignette on at a time. The first two tell who he is at the pace
+// he would say it: the first about three seconds after the stage first
+// plays, the second a breath after that one ends. The rest come about a
+// minute apart. Each wait is counted from the end of the scene before, so
+// it holds however long the scenes are. It only runs down while the stage
+// is playing, and between vignettes it costs one timer and nothing else. A
+// vignette's code is fetched as its wait starts, so it is there when its
+// turn comes, and nothing on the stage changes until it has arrived.
 export function Director({
   vignettes = VIGNETTES,
   timing: givenTiming = TIMING,
@@ -75,12 +77,13 @@ export function Director({
     }
     const started = performance.now();
     const timer = window.setTimeout(putOn, wait.current);
+    vignettes[played.current % vignettes.length].load().catch(() => {});
 
     return () => {
       window.clearTimeout(timer);
       if (wait.current !== null) wait.current -= performance.now() - started;
     };
-  }, [playing, onStage, timing, putOn]);
+  }, [playing, onStage, timing, putOn, vignettes]);
 
   const showing = onStage !== null && onStage !== "loading";
   useEffect(() => {
