@@ -161,37 +161,35 @@ const BEHIND_DESK_ID = "hero-stage-behind-desk";
 const FADE_ID = "hero-stage-fade";
 const SOLID = "data-stage-solid";
 
+const SIGHT = { x: WALL.x, y: WALL.y, width: WALL.width };
+/** The fade's own box runs this far past the wall, and is empty out there. */
+const PAST = 8;
+const FADE = {
+  x: WALL.x - PAST,
+  y: WALL.y - PAST,
+  width: WALL.width + 2 * PAST,
+  height: STAGE.height - WALL.y + 2 * PAST,
+};
+
 // Where actors are drawn, and how much of them. Anyone behind the desk
 // stops at its top edge. Everyone is as much there as the wall is at the
 // same place, so they walk in out of the fade the room comes out of, and
 // are gone where it is gone.
+//
+// The wall's edge falls part way across a pixel. With the fade and the cut
+// on one group, that pixel's column came out unfaded on some frames. So the
+// cut sits inside the fade, and the fade's box runs on past the edge.
 export function StageWings() {
   return (
     <defs>
       <clipPath id={IN_SIGHT_ID}>
-        <rect
-          x={WALL.x}
-          y={WALL.y}
-          width={WALL.width}
-          height={STAGE.height - WALL.y}
-        />
+        <rect {...SIGHT} height={STAGE.height - SIGHT.y} />
       </clipPath>
       <clipPath id={BEHIND_DESK_ID}>
-        <rect
-          x={WALL.x}
-          y={WALL.y}
-          width={WALL.width}
-          height={STAGE.deskTop + 1 - WALL.y}
-        />
+        <rect {...SIGHT} height={STAGE.deskTop + 1 - SIGHT.y} />
       </clipPath>
-      <mask
-        id={FADE_ID}
-        maskUnits="userSpaceOnUse"
-        x={WALL.x}
-        y={WALL.y}
-        width={WALL.width}
-        height={STAGE.height - WALL.y}
-      >
+      <mask id={FADE_ID} maskUnits="userSpaceOnUse" {...FADE}>
+        <rect {...FADE} fill="black" />
         <WallField
           id={FADE_ID}
           paint="white"
@@ -233,12 +231,12 @@ export function Slot({ layer, children }: SlotProps) {
   const target = frame?.querySelector(`[data-layer="${layer}"]`);
   if (!target) return null;
   return createPortal(
-    <g
-      aria-hidden="true"
-      clipPath={`url(#${layer === "downstage" ? IN_SIGHT_ID : BEHIND_DESK_ID})`}
-      mask={`url(#${FADE_ID})`}
-    >
-      {children}
+    <g aria-hidden="true" mask={`url(#${FADE_ID})`}>
+      <g
+        clipPath={`url(#${layer === "downstage" ? IN_SIGHT_ID : BEHIND_DESK_ID})`}
+      >
+        {children}
+      </g>
     </g>,
     target,
   );
