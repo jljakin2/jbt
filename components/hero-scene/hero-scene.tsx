@@ -18,6 +18,7 @@ type HeroSceneProps = {
 
 /** How much of the desk's top shows above its front edge. */
 const DESK_TOP_DEPTH = 7;
+const DESK_UNDERLAP = 2;
 
 // The hero picture as layers, back to front. Of Jeff's own desk, what moves
 // is his head, his eyes, the screen's light on him, and the mug.
@@ -150,11 +151,16 @@ export default function HeroScene({
 
         <g data-layer="desk">
           {/* The desk runs from edge to edge and its front is the bottom of
-              the frame. */}
+              the frame. Its top starts two units above its edge, under
+              what stands on it. The laptop, his shirt and the desk all end
+              on that line, and the browser draws them on separate sheets
+              that it sets down up to half a pixel apart: without the
+              overlap, whoever passes behind shows between them as a
+              hairline. */}
           <rect
-            y={STAGE.deskTop}
+            y={STAGE.deskTop - DESK_UNDERLAP}
             width={STAGE.width}
-            height={DESK_TOP_DEPTH}
+            height={DESK_TOP_DEPTH + DESK_UNDERLAP}
             fill="var(--hero-desk)"
           />
           <rect

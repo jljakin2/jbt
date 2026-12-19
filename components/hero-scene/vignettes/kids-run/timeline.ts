@@ -36,10 +36,11 @@ const ROLES: Record<string, Role> = {
 /** How many times a second the dinosaur waves his noodle. */
 const WAVES = 1.7;
 /**
- * Jeff's eyes are back on his work as the last boy goes: how long they take
- * to get there, and how long the scene runs on once he is gone.
+ * Jeff watches the last boy to the frame's edge, and then goes back to his
+ * work: how long his eyes take to get there, and how long the scene runs on
+ * once they have.
  */
-const LINGER = { back: 0.55, after: 0.05 };
+const LINGER = { back: 0.38, after: 0.03 };
 
 type Pass = {
   from: number;
@@ -62,8 +63,13 @@ const RUNS: Run[] = KIDS.map((spec) => {
   return { spec, role, passes: [pass(0), pass(1)] };
 });
 
-const lastGone = Math.max(...RUNS.map((run) => run.passes[1].gone));
-export const DURATION = lastGone + LINGER.after;
+const last = RUNS.reduce((a, b) =>
+  a.passes[1].gone > b.passes[1].gone ? a : b,
+).passes[1];
+const lastGone = last.gone;
+/** When the last boy is half out of the picture. */
+const lastLeaves = last.from + (TO - 0) / last.speed;
+export const DURATION = lastLeaves + LINGER.back + LINGER.after;
 /** When the first pass has left the frame, and when the second comes in. */
 export const BEAT = {
   from: Math.max(...RUNS.map((run) => run.passes[0].gone)),
@@ -202,12 +208,12 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
 
   // Jeff looks to where they come in, follows them across and looks after
   // them; comes most of the way back to the screen in the lull, then
-  // follows them back the other way, and is at his work again as the last
-  // of them leaves.
+  // follows them back the other way, watches the last of them to the
+  // frame's edge, and is at his work again a moment after he has gone.
   const inSight = Math.min(
     ...RUNS.map((run) => run.passes[0].from + OFFSTAGE / run.passes[0].speed),
   );
-  const back = lastGone - LINGER.back;
+  const back = lastLeaves + LINGER.back;
   const across = track(
     [
       [inSight, 0],
@@ -215,8 +221,9 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
       [inSight + 0.4, -0.7],
       [inSight + 1.2, 1],
       [SWAP.until + 0.1, 1],
-      [back, -1],
-      [lastGone, 0],
+      [lastLeaves - 0.2, -1],
+      [lastLeaves, -1],
+      [back, 0],
     ],
     t,
   );
@@ -227,8 +234,9 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
       [SWAP.from, 1],
       [LULL, 0.4],
       [SWAP.until, 1],
-      [back, 1],
-      [lastGone, 0],
+      // His eyes come up as the last of them goes, before they come across.
+      [lastLeaves - 0.3, 1],
+      [lastLeaves + 0.3, 0],
     ],
     t,
   );
@@ -238,7 +246,7 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
     jeff: {
       across,
       down,
-      typing: t < inSight || t > lastGone - 0.05,
+      typing: t < inSight || t > lastGone,
     },
   };
 }

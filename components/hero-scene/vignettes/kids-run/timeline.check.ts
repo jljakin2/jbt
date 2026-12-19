@@ -17,8 +17,11 @@ const EMPTY = 0.2;
 /** The least room between the little one and whoever is nearest him. */
 const APART = 55;
 const LENGTH = [4, 4.3];
-/** The longest the scene may run on once the last of them is out of sight. */
-const TAIL = 0.1;
+/**
+ * The longest the scene may run on once the last of them is out of sight:
+ * as long as Jeff's eyes take to come back from watching him go.
+ */
+const TAIL = 0.25;
 
 const inFrame = (x: number) => x > 0 && x < STAGE.width;
 // The picture shows people some way past the frame itself.
