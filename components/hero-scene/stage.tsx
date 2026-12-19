@@ -166,16 +166,24 @@ const SIGHT = {
   y: -STAGE.height,
   width: STAGE.width + 2 * ENDS.sight,
 };
+/**
+ * How low the wall is laid a second time, in front of everything: clear of
+ * the desk's top, so its edge lies on the wall alone.
+ */
+const FRONT_TO = STAGE.deskTop - 6;
 /** The tallest anyone walking in stands, with room to spare. */
 const HEAD_ROOM = 40;
 
 // Where actors are drawn at all: no further out than the wall covers them,
-// and for anyone behind the desk, no lower than its top edge.
+// and for anyone behind the desk, no lower than its top edge. In front of
+// the desk the wall stops short of its top, and below there nothing is
+// drawn past the box.
 export function StageWings() {
   return (
     <defs>
       <clipPath id={IN_SIGHT_ID}>
-        <rect {...SIGHT} height={2 * STAGE.height} />
+        <rect {...SIGHT} height={STAGE.height + FRONT_TO} />
+        <rect y={FRONT_TO} width={STAGE.width} height={STAGE.height} />
       </clipPath>
       <clipPath id={BEHIND_DESK_ID}>
         <rect {...SIGHT} height={STAGE.height + STAGE.deskTop + 1} />
@@ -192,11 +200,16 @@ export function StageWings() {
 // it lies on, so they are there only while a vignette is on. The rectangle
 // before them is not seen and is always there, so the sheet they are drawn
 // on is the same size with them as without.
-export function StageEnds() {
+//
+// They are laid a second time in front of everything, for
+// an arm and a cup held in front of the desk, which would otherwise come
+// through the wall sharp while the rest of her was still faint.
+export function StageEnds({ front }: { front?: boolean }) {
   const { directed } = useStage();
-  const band = { y: 0, height: STAGE.deskTop };
+  const band = { y: 0, height: front ? FRONT_TO : STAGE.deskTop };
+  const id = front ? `${ENDS_ID}-front` : ENDS_ID;
   return (
-    <g data-layer="ends">
+    <g data-layer={front ? "ends-front" : "ends"}>
       <rect
         {...band}
         x={-ENDS.reach}
@@ -210,7 +223,7 @@ export function StageEnds() {
           return (
             <g key={side}>
               <linearGradient
-                id={`${ENDS_ID}-${side}`}
+                id={`${id}-${side}`}
                 x1={left ? 1 : 0}
                 x2={left ? 0 : 1}
               >
@@ -227,7 +240,7 @@ export function StageEnds() {
                 {...band}
                 x={left ? -ENDS.reach : STAGE.width + ENDS.from}
                 width={width}
-                fill={`url(#${ENDS_ID}-${side})`}
+                fill={`url(#${id}-${side})`}
               />
             </g>
           );

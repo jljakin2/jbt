@@ -252,6 +252,7 @@ export default function HeroScene({
           <DownstageReach />
           {downstage}
         </g>
+        <StageEnds front />
 
         <JeffIdle />
         <Director />
