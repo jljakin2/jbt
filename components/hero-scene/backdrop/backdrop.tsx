@@ -1,5 +1,6 @@
 import { STAGE, WALL } from "../geometry";
 import styles from "./backdrop.module.css";
+import { WindowView } from "./window-view";
 
 const ID = "hero-room";
 
@@ -847,21 +848,7 @@ export function Backdrop() {
         />
         <rect x="342" y="38" width="84" height="98" fill={`url(#${ID}-sky)`} />
         <g clipPath={`url(#${ID}-glass)`}>
-          <circle cx="364" cy="61" r="9" fill="var(--hero-room-sun)" />
-          <g fill="var(--hero-room-star)">
-            <circle cx="399" cy="52" r="1.3" />
-            <circle cx="415" cy="70" r="1" />
-            <circle cx="404" cy="80" r="1.2" />
-            <circle cx="353" cy="98" r="1" />
-          </g>
-          <path
-            d="M342 121C355 108 373 106 388 116C401 108 416 108 426 117V136H342Z"
-            fill="var(--hero-room-hill-far)"
-          />
-          <path
-            d="M342 129C358 120 376 122 391 129C404 123 417 123 426 127V136H342Z"
-            fill="var(--hero-room-hill)"
-          />
+          <WindowView />
         </g>
         {/* The sash: a frame closed all the way round, and its two bars. */}
         <path
