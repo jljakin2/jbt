@@ -1,6 +1,5 @@
-import Image from "next/image";
 import { BorderBeam } from "@/components/ui/border-beam";
-import AboutImg from "@/public/images/jbt_hero.svg";
+import HeroScene from "@/components/hero-scene/hero-scene";
 import Experience from "@/components/experience";
 import { Button } from "@/components/ui/button";
 import { Github, LinkedIn, X } from "@/components/brand-icons";
@@ -36,18 +35,12 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="grow pt-6 md:pt-16 pb-16 md:pb-20">
+    <div className="grow pt-14 md:pt-16 pb-16 md:pb-20">
       {/* Middle area */}
       <div className="grow">
         <div className="max-w-[700px] mx-auto">
           <section className="mb-8 flex flex-col justify-center items-center gap-4 p-2 md:p-8 relative border-b border-border">
-            <Image
-              className="w-full md:w-1/2 mb-8"
-              src={AboutImg}
-              width={600}
-              height={450}
-              alt="Jeff working on a project on his laptop"
-            />
+            <HeroScene className="w-full md:w-3/5 mb-8" />
             <div className="flex flex-col gap-2 items-center text-center justify-center w-full">
               <h1 className="h1 font-aspekta mb-2">
                 Hi, I'm{" "}

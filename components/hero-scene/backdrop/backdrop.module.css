@@ -1,0 +1,101 @@
+/* The room's own palette. It is quieter than the people and the desk in
+   front of it: every colour sits close to the wall, and only the leaves
+   and the chair carry any strength. */
+.room {
+  /* The room is a sheet of its own. Drawn on one with the people who walk
+     through it, its edges came out differently wherever they passed. */
+  will-change: transform;
+  /* The page the wall dies away into. */
+  --hero-room-page: hsl(var(--background));
+  --hero-room-glow: #fbf8f3;
+  --hero-room-trim: #fdfcfa;
+  --hero-room-shade: #e2dacd;
+  --hero-room-sky: #d5e8f3;
+  --hero-room-sky-low: #e7f1f3;
+  --hero-room-hill: #bcd9cb;
+  --hero-room-hill-far: #cfe3da;
+  --hero-room-sun: #fbe3a4;
+  --hero-room-star: transparent;
+  --hero-room-wood: #c9ac93;
+  --hero-room-recess: #e4dbce;
+  --hero-room-book-a: #a9bfcc;
+  --hero-room-book-b: #d9c5a8;
+  --hero-room-book-c: #b9aa9b;
+  --hero-room-book-d: #f3ece1;
+  --hero-room-book-e: #b7c6ae;
+  --hero-room-book-f: #d6ab95;
+  --hero-room-book-g: #9aa6b6;
+  --hero-room-leather: #b47a4e;
+  --hero-room-leather-shade: #9a643d;
+  --hero-room-leather-light: #c48d60;
+  --hero-room-brass: #c2a05f;
+  --hero-room-lamp: #e4d9c4;
+  --hero-room-lamp-light: transparent;
+  --hero-room-camera: #3f424b;
+  --hero-room-camera-top: #c3c7ce;
+  --hero-room-camera-glass: #7f93a8;
+  --hero-room-rover: #e9b96e;
+  --hero-room-rover-wheel: #4b4e58;
+  --hero-room-rover-far: #8b8e97;
+  --hero-room-pot: #dcdfe3;
+  --hero-room-leaf: #6cc3b5;
+  --hero-room-leaf-shade: #4da396;
+}
+
+/* At night the window is the night outside, the glow is the light the
+   laptop throws back, and the lamp by the chair is on. */
+:global(.dark) .room {
+  --hero-room-glow: #2b3554;
+  --hero-room-trim: #2a3448;
+  --hero-room-shade: #070d19;
+  --hero-room-sky: #101d3d;
+  --hero-room-sky-low: #182a4d;
+  --hero-room-hill: #0a1429;
+  --hero-room-hill-far: #0e1a34;
+  --hero-room-sun: #e6e3cf;
+  --hero-room-star: #aab6d3;
+  --hero-room-wood: #3b2c25;
+  --hero-room-recess: #0a1120;
+  --hero-room-book-a: #25405a;
+  --hero-room-book-b: #4a3f31;
+  --hero-room-book-c: #2c3345;
+  --hero-room-book-d: #3d4254;
+  --hero-room-book-e: #2c463d;
+  --hero-room-book-f: #553930;
+  --hero-room-book-g: #36435a;
+  --hero-room-leather: #6a442d;
+  --hero-room-leather-shade: #523322;
+  --hero-room-leather-light: #7a5137;
+  --hero-room-brass: #8f7440;
+  --hero-room-lamp: #ffdc9c;
+  --hero-room-lamp-light: rgba(255, 206, 132, 0.42);
+  --hero-room-camera: #2c3448;
+  --hero-room-camera-top: #7d8597;
+  --hero-room-camera-glass: #4a6079;
+  --hero-room-rover: #8f6c3d;
+  --hero-room-rover-wheel: #4a5570;
+  --hero-room-rover-far: #2a3145;
+  --hero-room-pot: #4a5060;
+  --hero-room-leaf: #2f8579;
+  --hero-room-leaf-shade: #226a62;
+}
+
+.glowCore {
+  stop-color: var(--hero-room-glow);
+}
+
+.glowEdge {
+  stop-color: var(--hero-wall);
+}
+
+.skyTop {
+  stop-color: var(--hero-room-sky);
+}
+
+.skyLow {
+  stop-color: var(--hero-room-sky-low);
+}
+
+.lampLight {
+  stop-color: var(--hero-room-lamp-light);
+}
