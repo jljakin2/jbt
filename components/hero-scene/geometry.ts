@@ -37,14 +37,17 @@ export const MIRROR_X = STAGE.width;
 /**
  * The room is one uneven shape that holds the whole picture, with room to
  * spare at the top and sides, and its foot is the foot of the desk. It is
- * the edge of everything: the wall is painted in it, and whoever walks on
- * or off comes out from behind its edge.
+ * the edge of everything, and that edge is soft: the wall blends into the
+ * page there, and whoever walks on or off blends in and out with it.
  */
 export const ROOM = {
   outline:
     "M-50 317C-120 317-124 226-94 166C-72 126-102 70-64 20C-26-30 60-62 150-52C230-44 282-70 370-56C460-44 542-20 582 50C614 108 582 160 600 220C616 276 592 317 522 317Z",
-  /** The box that holds it, with a little to spare. */
-  box: { x: -130, y: -70, width: 750, height: 412 },
+  /** The box that holds it and its soft edge, with a little to spare. */
+  box: { x: -170, y: -110, width: 830, height: 470 },
+  /** How far its edge is blurred into the page, and the filter that does it. */
+  blur: 12,
+  soft: "hero-room-soft",
 } as const;
 
 /** Jeff's desk: where its top ends at each side, and the foot of its front. */

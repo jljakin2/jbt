@@ -100,7 +100,7 @@ const BOOK_COLORS = ["a", "b", "c", "d", "e", "f", "g"].map(
 // The room Jeff works in: the far wall of it, and in front of that his
 // shelves, the window and a chair to read in, behind everyone. The wall is
 // one uneven shape with a clean edge, bigger than everything in the room,
-// and runs from light at the top left to deeper at the bottom right. Its
+// and its edge is soft, so it blends into the page all the way round. Its
 // foot is the foot of the desk. Nothing moves.
 export function Backdrop() {
   return (
@@ -110,35 +110,27 @@ export function Backdrop() {
           <stop offset="0" className={styles.skyTop} />
           <stop offset="1" className={styles.skyLow} />
         </linearGradient>
-        <linearGradient
-          id={`${ID}-wall`}
-          gradientUnits="userSpaceOnUse"
-          x1="-40"
-          y1="-40"
-          x2="540"
-          y2="320"
+        {/* Blurs the room's edge into the page. Whoever walks on is thinned
+            by the same blur: see StageWings. */}
+        <filter
+          id={ROOM.soft}
+          filterUnits="userSpaceOnUse"
+          {...ROOM.box}
+          colorInterpolationFilters="sRGB"
         >
-          <stop offset="0" className={styles.wallLight} />
-          <stop offset="1" className={styles.wallDeep} />
-        </linearGradient>
+          <feGaussianBlur stdDeviation={ROOM.blur} />
+        </filter>
         <clipPath id={`${ID}-glass`}>
           <rect x="342" y="38" width="84" height="98" />
         </clipPath>
       </defs>
 
-      {/* On a phone the shape would run off both sides of the screen, so
-          there the wall is a plain band from the top of the page down to the
-          foot of the desk. */}
-      <g data-part="wall" fill={`url(#${ID}-wall)`}>
-        <path className={styles.wallShape} d={ROOM.outline} />
-        <rect
-          className={styles.wallBand}
-          x={-STAGE.width}
-          y={-2 * STAGE.height}
-          width={3 * STAGE.width}
-          height={2 * STAGE.height + DESK.bottom}
-        />
-      </g>
+      <path
+        data-part="wall"
+        d={ROOM.outline}
+        fill="var(--hero-wall)"
+        filter={`url(#${ROOM.soft})`}
+      />
 
       <g data-part="shelves">
         <rect

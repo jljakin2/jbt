@@ -208,17 +208,23 @@ const SIGHT = {
 /** The tallest anyone walking in stands, with room to spare. */
 const HEAD_ROOM = 40;
 
-// Where actors are drawn at all. Everyone is cut off by the room's own
-// edge, so they come on and go off from behind it and never through a line
-// that is not drawn. Whoever is behind the desk is also cut off along its
-// top and down its two ends, so nothing of them shows underneath it.
+// Where actors are drawn at all, and how much of them. The room's edge is
+// soft, and everyone is thinned by that same edge, so they blend in and
+// out of the picture exactly where the wall does. Whoever is behind the
+// desk is also cut off along its top and down its two ends, so nothing of
+// them shows underneath it.
 export function StageWings() {
   const { box } = ROOM;
   return (
     <defs>
-      <clipPath id={IN_ROOM_ID}>
-        <path d={ROOM.outline} />
-      </clipPath>
+      <mask
+        id={IN_ROOM_ID}
+        maskUnits="userSpaceOnUse"
+        {...box}
+        style={{ maskType: "alpha" }}
+      >
+        <path d={ROOM.outline} fill="white" filter={`url(#${ROOM.soft})`} />
+      </mask>
       <clipPath id={BEHIND_DESK_ID}>
         <path
           clipRule="evenodd"
@@ -270,15 +276,15 @@ type SlotProps = {
   children: React.ReactNode;
 };
 
-// Puts an actor's part into one of the stage's layers. Everyone is cut off
-// by the room's edge, and anyone behind the desk by the desk. The frame's label
+// Puts an actor's part into one of the stage's layers. Everyone is thinned
+// by the room's soft edge, and anyone behind the desk by the desk. The frame's label
 // already describes the picture, so actors stay out of it.
 export function Slot({ layer, children }: SlotProps) {
   const { frame } = useStage();
   const target = frame?.querySelector(`[data-layer="${layer}"]`);
   if (!target) return null;
   return createPortal(
-    <g aria-hidden="true" clipPath={`url(#${IN_ROOM_ID})`}>
+    <g aria-hidden="true" mask={`url(#${IN_ROOM_ID})`}>
       {layer === "downstage" ? (
         children
       ) : (

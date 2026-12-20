@@ -21,7 +21,7 @@
   --hero-hair-light: #c97c1f;
   --hero-eye: #48466d;
   /* The wall is the page, warmed. */
-  --hero-wall: #d9c9b2;
+  --hero-wall: #f1ebe2;
   --hero-desk: #875a42;
   --hero-desk-front: #7a503a;
   --hero-mug: #0ea5e9;
@@ -59,7 +59,7 @@
    and steam shows there as white. At night the wall is a little lighter than
    the page. */
 :global(.dark) .stage {
-  --hero-wall: #0a1120;
+  --hero-wall: #121d33;
   --hero-steam: white;
   --hero-screen-strength: 0.4;
   --hero-wife-hair: #775031;
