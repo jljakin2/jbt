@@ -182,16 +182,6 @@ export function Backdrop() {
           <stop offset="0" className={styles.glowCore} />
           <stop offset="1" className={styles.glowEdge} />
         </radialGradient>
-        <radialGradient
-          id={`${ID}-lamp`}
-          gradientUnits="userSpaceOnUse"
-          cx="494"
-          cy="212"
-          r="70"
-        >
-          <stop offset="0" className={styles.lampLight} />
-          <stop offset="1" className={styles.lampLight} stopOpacity="0" />
-        </radialGradient>
         <clipPath id={`${ID}-glass`}>
           <rect x="342" y="38" width="84" height="98" />
         </clipPath>
@@ -930,6 +920,17 @@ export function Backdrop() {
           is on, and lights the wall around it; a click turns it on or
           off. */}
       <LampSwitch data-part="reading-corner" transform="translate(-13 0)">
+        {/* Its light is defined in here, so that it follows the switch. */}
+        <radialGradient
+          id={`${ID}-lamp`}
+          gradientUnits="userSpaceOnUse"
+          cx="494"
+          cy="212"
+          r="70"
+        >
+          <stop offset="0" className={styles.lampLight} />
+          <stop offset="1" className={styles.lampLight} stopOpacity="0" />
+        </radialGradient>
         <circle cx="494" cy="212" r="70" fill={`url(#${ID}-lamp)`} />
         <g data-part="armchair">
           <path
