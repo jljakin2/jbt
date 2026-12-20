@@ -41,7 +41,7 @@ export const STAND = { x: 72, y: 150 };
 const TILT = 2;
 /** What she swings about, and where her neck is when the page has all of her. */
 const PIVOT = { x: -10, y: 900 };
-const OFF = -150;
+const OFF = -185;
 const SPOKE = { x: STAND.x - PIVOT.x, y: STAND.y - PIVOT.y };
 /** How far round she swings from the desk to out of sight, in degrees. */
 const SWING =
