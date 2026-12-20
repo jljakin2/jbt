@@ -145,6 +145,7 @@ export function WifeBody({ at }: PartProps) {
       </g>
       <g data-rig="torso" transform={t.torso}>
         <path data-rig="shoulders" d={d.shoulders} fill={SKIN} />
+        <path data-rig="jeans" d={d.jeans} fill="var(--hero-wife-jeans)" />
         <path data-rig="top" d={d.top} fill={TOP} />
         <path data-rig="collar" d={d.collar} fill={TOP_LIGHT} />
         <g fill={TOP_LIGHT}>

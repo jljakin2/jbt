@@ -71,8 +71,8 @@ export function mouth(smile: number) {
 // Her neck, shoulders and top are simple enough to be redrawn from the one
 // view to the other as she turns. She is slight and stands straight: a
 // slender neck, narrow shoulders held back and level, sides that run almost straight down from under her arms, a
-// waist a little in from them, and her hips starting out again just above
-// the desk. Her chest sits high, half way between her shoulders and her
+// waist a little in from them, and the hem of her top on her hips, with
+// her jeans showing under it above the desk. Her chest sits high, half way between her shoulders and her
 // waist. Nothing of her body is wider than her arms hang. She wears a
 // fitted short-sleeved top with a scooped neck; its sleeves are drawn on
 // her arms.
@@ -86,16 +86,22 @@ export const SHAPES = {
     { points: 24 },
   ),
   // Her skin where the neck of the top shows it, then the top out to the
-  // point of each shoulder. The top runs on well past the desk; the slot
-  // clips it there.
+  // point of each shoulder. The top ends in a hem at her hips; her jeans
+  // run on well past the desk, and the slot clips them there.
   shoulders: morph(
     "M-11 -4C-17 -1 -23 3 -28 9V30H28V9C23 3 17 -1 11 -4Z",
     "M-6.8 -4C-11.6 -1 -16.4 3 -20.4 9V30H24.4V9C20.4 3 15.6 -1 10.8 -4Z",
   ),
   top: morph(
-    "M-12 -3C-8 16 8 16 12 -3C20 -2 28 0.5 33 4C37 6.5 38.5 10.5 38 16L26 34C27.5 38 29 42 28.5 47C28 52 25.5 54 25 58C24.5 66 22.5 75 22 84C21.5 94 25 104 29 114C31 124 32 134 33 144V260H-33V144C-32 134 -31 124 -29 114C-25 104 -21.5 94 -22 84C-22.5 75 -24.5 66 -25 58C-25.5 54 -28 52 -28.5 47C-29 42 -27.5 38 -26 34L-38 16C-38.5 10.5 -37 6.5 -33 4C-28 0.5 -20 -2 -12 -3Z",
-    "M-7.6 -3C-4.4 16 8.4 16 11.6 -3C18 -2 24.4 0.5 28.4 4C31.6 6.5 32.8 10.5 32.4 16L22.8 34C24 38 25.2 42 24.8 47C24.4 52 22.4 54 22 58C21.6 66 20 75 19.6 84C19.2 94 22 104 25.2 114C26.8 124 27.6 134 28.4 144V260H-24.4V144C-23.6 134 -22.8 124 -21.2 114C-18 104 -15.2 94 -15.6 84C-16 75 -17.6 66 -18 58C-18.4 54 -20.4 52 -20.8 47C-21.2 42 -20 38 -18.8 34L-28.4 16C-28.8 10.5 -27.6 6.5 -24.4 4C-20.4 0.5 -14 -2 -7.6 -3Z",
+    "M-12 -3C-8 16 8 16 12 -3C20 -2 28 0.5 33 4C37 6.5 38.5 10.5 38 16L26 30C27.5 33 29 36 28.5 40C28 44 25.5 45.5 25 48.5C24.5 55 22.5 62 22 69C21.8 76 23.5 82 26.5 88C14 91.5 -14 91.5 -26.5 88C-23.5 82 -21.8 76 -22 69C-22.5 62 -24.5 55 -25 48.5C-25.5 45.5 -28 44 -28.5 40C-29 36 -27.5 33 -26 30L-38 16C-38.5 10.5 -37 6.5 -33 4C-28 0.5 -20 -2 -12 -3Z",
+    "M-7.6 -3C-4.4 16 8.4 16 11.6 -3C18 -2 24.4 0.5 28.4 4C31.6 6.5 32.8 10.5 32.4 16L22.8 30C24 33 25.2 36 24.8 40C24.4 44 22.4 45.5 22 48.5C21.6 55 20 62 19.6 69C19.4 76 20.8 82 23.2 88C13.2 91.5 -9.2 91.5 -19.2 88C-16.8 82 -15.4 76 -15.6 69C-16 62 -17.6 55 -18 48.5C-18.4 45.5 -20.4 44 -20.8 40C-21.2 36 -20 33 -18.8 30L-28.4 16C-28.8 10.5 -27.6 6.5 -24.4 4C-20.4 0.5 -14 -2 -7.6 -3Z",
     { points: 96 },
+  ),
+  // Her jeans, from under the hem of her top down past the desk.
+  jeans: morph(
+    "M-22 72C-21.8 78 -23.5 84 -27 90C-30 98 -32 108 -33 120V260H33V120C32 108 30 98 27 90C23.5 84 21.8 78 22 72Z",
+    "M-15.6 72C-15.4 78 -16.8 84 -19.6 90C-22 98 -23.6 108 -24.4 120V260H28.4V120C27.6 108 26 98 23.6 90C20.8 84 19.4 78 19.6 72Z",
+    { points: 48 },
   ),
   // The ribbed band that finishes the neck of the top.
   collar: morph(
@@ -106,13 +112,13 @@ export const SHAPES = {
   // A soft line of light under each side of her chest, where the top turns
   // under, half way from her shoulders to her waist.
   bustOuter: morph(
-    "M-25 43C-22 53 -11 55 -4 49C-10 52.5 -20 51.5 -25 43Z",
-    "M-18 43C-15.6 53 -6.8 55 -1.2 49C-6 52.5 -14 51.5 -18 43Z",
+    "M-25 37C-22 46 -11 48 -4 42.5C-10 45.5 -20 44.5 -25 37Z",
+    "M-18 37C-15.6 46 -6.8 48 -1.2 42.5C-6 45.5 -14 44.5 -18 37Z",
     { points: 32 },
   ),
   bustInner: morph(
-    "M25 43C22 53 11 55 4 49C10 52.5 20 51.5 25 43Z",
-    "M22 43C19.6 53 10.8 55 5.2 49C10 52.5 18 51.5 22 43Z",
+    "M25 37C22 46 11 48 4 42.5C10 45.5 20 44.5 25 37Z",
+    "M22 37C19.6 46 10.8 48 5.2 42.5C10 45.5 18 44.5 22 37Z",
     { points: 32 },
   ),
 };
