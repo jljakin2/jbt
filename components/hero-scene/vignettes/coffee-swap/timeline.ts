@@ -70,7 +70,7 @@ const HANG = { x: -8 * SCALE, y: 106 * SCALE };
 const CARRY = { x: 30 * SCALE, y: 54 * SCALE };
 const CARRY_TUCK = 12 * SCALE;
 /** How long she takes to lower the cup onto the desk. */
-const LOWERING = 0.7;
+export const LOWERING = 0.7;
 /** When her empty hand goes back behind the desk, after it lets go. */
 const HAND_AWAY = CUES.setDown + 0.08;
 /** When her smile is all there, and how long she holds it for him. */

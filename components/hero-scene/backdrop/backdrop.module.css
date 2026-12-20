@@ -25,6 +25,7 @@
   --hero-room-book-e: #b7c6ae;
   --hero-room-book-f: #d6ab95;
   --hero-room-book-g: #9aa6b6;
+  --hero-room-flash: #ffffff;
   --hero-room-flake: #ffffff;
   --hero-room-blossom: #f1c3ce;
   --hero-room-leather: #b47a4e;
@@ -65,6 +66,7 @@
   --hero-room-book-e: #2c463d;
   --hero-room-book-f: #553930;
   --hero-room-book-g: #36435a;
+  --hero-room-flash: #f3f6ff;
   --hero-room-flake: #c9d3e8;
   --hero-room-blossom: #5a4560;
   --hero-room-leather: #6a442d;
@@ -123,4 +125,53 @@
 :global(.dark) .view[data-season="autumn"] {
   --hero-room-hill: #2b1f17;
   --hero-room-hill-far: #33261b;
+}
+
+/* What answers a click: the lamp and the camera. */
+.clickable {
+  cursor: pointer;
+}
+
+.flash {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The lamp once someone has switched it by hand, whatever the hour. */
+.corner[data-lamp="on"] {
+  --hero-room-lamp: #ffdc9c;
+  --hero-room-lamp-light: rgba(255, 206, 132, 0.42);
+}
+
+.corner[data-lamp="off"] {
+  --hero-room-lamp: #e4d9c4;
+  --hero-room-lamp-light: transparent;
+}
+
+:global(.dark) .corner[data-lamp="off"] {
+  --hero-room-lamp: #6b6657;
+}
+
+/* The rover's drive along its shelf: out in front of the books and back,
+   once in every two and a half minutes, and still the rest of the time. It
+   only goes once the stage has marked the frame, and the stage's own rules
+   hold it while the hero is off screen and for reduced motion. */
+:global(svg[data-stage]) .rover {
+  animation: rover-drive 150s ease-in-out infinite;
+}
+
+@keyframes rover-drive {
+  0%,
+  60% {
+    transform: translateX(0);
+  }
+  62.4%,
+  64.4% {
+    transform: translateX(-34px);
+  }
+  66.8%,
+  100% {
+    transform: translateX(0);
+  }
 }

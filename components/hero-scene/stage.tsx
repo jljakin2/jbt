@@ -45,6 +45,10 @@ type StageState = {
    * whether he types. He goes back to work by himself when it ends.
    */
   directJeff: (pose: JeffPose) => void;
+  /** The scene someone has asked for by clicking, until it is put on. */
+  called: string | null;
+  /** Asks for a scene by its id, or with null takes the asking back. */
+  call: (id: string | null) => void;
 };
 
 const StageContext = createContext<StageState | null>(null);
@@ -69,6 +73,7 @@ export function Stage({ label, children }: StageProps) {
     fresh: false,
   });
   const [directed, setDirected] = useState(false);
+  const [called, call] = useState<string | null>(null);
   const directJeff = useCallback(
     (pose: JeffPose) => {
       if (frame) poseJeff(frame, pose);
@@ -108,6 +113,47 @@ export function Stage({ label, children }: StageProps) {
     };
   }, [frame]);
 
+  // The frame is drawn under the rest of the page, so the page's own boxes
+  // take every click meant for it. A click that lands on nothing of the
+  // page's that can be clicked is handed on to whatever in the picture
+  // answers one, marked `data-click`, and the pointer shows a hand over it.
+  useEffect(() => {
+    if (!frame) return;
+    const answers = (x: number, y: number) =>
+      document
+        .elementsFromPoint(x, y)
+        .find((el) => frame.contains(el) && el.closest("[data-click]"));
+    const taken = (target: EventTarget | null) =>
+      target instanceof Element &&
+      (frame.contains(target) ||
+        target.closest("a, button, input, select, textarea, label, summary"));
+
+    const onClick = (event: MouseEvent) => {
+      if (taken(event.target)) return;
+      answers(event.clientX, event.clientY)?.dispatchEvent(
+        new MouseEvent("click", { bubbles: true }),
+      );
+    };
+    let pending = 0;
+    const onMove = (event: PointerEvent) => {
+      if (pending || event.pointerType !== "mouse") return;
+      pending = requestAnimationFrame(() => {
+        pending = 0;
+        const over =
+          !taken(event.target) && answers(event.clientX, event.clientY);
+        document.documentElement.style.cursor = over ? "pointer" : "";
+      });
+    };
+    document.addEventListener("click", onClick);
+    document.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(pending);
+      document.documentElement.style.cursor = "";
+    };
+  }, [frame]);
+
   // While a vignette has Jeff it moves him frame by frame, so his own eased
   // moves are off. The director never starts one until he is back from a
   // break, so there is nothing of his own left to finish. When it lets go he
@@ -131,8 +177,10 @@ export function Stage({ label, children }: StageProps) {
       directed,
       setDirected,
       directJeff,
+      called,
+      call,
     }),
-    [frame, playing, reducedMotion, mug, setMug, directed, directJeff],
+    [frame, playing, reducedMotion, mug, setMug, directed, directJeff, called],
   );
 
   return (

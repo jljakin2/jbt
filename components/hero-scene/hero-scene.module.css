@@ -286,6 +286,11 @@
   transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* His cup can be clicked, for her to bring another. */
+.mugAsk {
+  cursor: pointer;
+}
+
 /* A fresh one steams, from the moment it is one. */
 :is(.mugFull, .mugCooling) .mugSteam {
   fill-opacity: 1;

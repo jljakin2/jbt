@@ -57,7 +57,7 @@ export function Director({
   vignettes = VIGNETTES,
   timing: givenTiming = TIMING,
 }: DirectorProps) {
-  const { playing, setDirected } = useStage();
+  const { playing, setDirected, called, call } = useStage();
   const [timing, setTiming] = useState(givenTiming);
   const [onStage, setOnStage] = useState<{ Scene: Scene } | "loading" | null>(
     null,
@@ -65,21 +65,34 @@ export function Director({
   const wait = useRef<number | null>(null);
   const played = useRef(0);
 
-  const putOn = useCallback(() => {
-    wait.current = null;
-    jeffBreaks.held = true;
-    setOnStage("loading");
-    nextUp(vignettes, played.current)
-      .load()
-      .then(
+  // Puts on whoever's turn it is, or the scene someone asked for, which is
+  // extra: it takes nobody's turn, and the wait for the next one carries on
+  // after it from where it was.
+  const putOn = useCallback(
+    (asked?: Vignette) => {
+      if (!asked) wait.current = null;
+      jeffBreaks.held = true;
+      setOnStage("loading");
+      (asked ?? nextUp(vignettes, played.current)).load().then(
         (Scene) => {
-          played.current++;
+          if (!asked) played.current++;
           setOnStage({ Scene });
         },
         // It did not arrive: wait again and try it next time.
         () => setOnStage(null),
       );
-  }, [vignettes]);
+    },
+    [vignettes],
+  );
+
+  // A scene asked for by a click goes on at once if the stage is free, and
+  // is forgotten if it is not.
+  useEffect(() => {
+    if (!called) return;
+    call(null);
+    const asked = vignettes.find((vignette) => vignette.id === called);
+    if (asked && playing && !onStage) putOn(asked);
+  }, [called, call, vignettes, playing, onStage, putOn]);
 
   useEffect(() => {
     if (!playing || onStage) return;

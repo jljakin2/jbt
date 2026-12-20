@@ -13,14 +13,21 @@ import { holdBlinks } from "../../jeff";
 import { CUP_COUNT, steamInTime } from "../../mug";
 import { Slot, useStage } from "../../stage";
 import { useTimeline } from "../use-timeline";
-import { CUES, DURATION, poseAt } from "./timeline";
+import { CUES, DURATION, LOWERING, poseAt } from "./timeline";
 
-// She brings him a coffee and sets it down on the desk, which has no cup on
-// it until she does.
+// She brings him a coffee and sets it down on the desk. The first time the
+// desk has no cup on it; when he asks for another, it takes the place of
+// the one that is there.
 export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
   const { frame, mug, setMug, directJeff } = useStage();
   const side = useRef(mug.side).current;
-  const fresh = useRef(Math.floor(Math.random() * CUP_COUNT)).current;
+  // Any cup from the cupboard, but not the one already on the desk.
+  const fresh = useRef(
+    mug.onDesk
+      ? (mug.design + 1 + Math.floor(Math.random() * (CUP_COUNT - 1))) %
+          CUP_COUNT
+      : Math.floor(Math.random() * CUP_COUNT),
+  ).current;
   const body = useRef<SVGGElement>(null);
   const arm = useRef<SVGGElement>(null);
   const rig = useRef<RigParts>();
@@ -30,6 +37,12 @@ export function CoffeeSwap({ onEnd }: { onEnd: () => void }) {
   // The cup goes onto the desk through React straight away, so it is never
   // missing for a frame between her hand and the desk.
   const cues = [
+    // A cup that is there already is gone as she starts to lower the new
+    // one onto its place, so the two are never seen stacked.
+    {
+      at: CUES.setDown - LOWERING,
+      run: () => flushSync(() => setMug({ onDesk: false })),
+    },
     {
       at: CUES.setDown,
       run: () =>
