@@ -250,3 +250,88 @@ export function frameAt(t: number, enter: Side): KidsRunFrame {
     },
   };
 }
+
+// Afterwards the dinosaur comes back by himself. He has crept along behind
+// the desk, out of sight, to beside his father, and pops up there with his
+// noodle held high; they smile at each other, and he drops out of sight
+// again.
+
+/** How long the pop-up takes, from the end of the chase. */
+export const PEEK_DURATION = 3.1;
+/** Where he comes up, on the left: clear of the cup and of his father's arm. */
+const PEEK_AT = { left: 26, right: 406 };
+/** How far down he is while he hides: his noodle with him. */
+const HIDDEN = 215;
+/** Where Jeff's eyes and head go for him, for a boy on his left. */
+const AT_HIM = { gaze: { x: -8, y: 2.6 }, tilt: -5, lift: 1.5 };
+
+export type PeekFrame = {
+  spec: KidSpec;
+  pose: KidPose;
+  /** How far below where he stands he is. */
+  down: number;
+  jeff: {
+    gaze: { x: number; y: number };
+    tilt: number;
+    lift: number;
+    typing: boolean;
+  };
+};
+
+/** The pop-up `u` seconds after the chase ends, beside the end he left by. */
+export function peekAt(u: number, side: Side): PeekFrame {
+  const spec = KIDS.find((kid) => kid.costume !== undefined)!;
+  const way = side === "left" ? 1 : -1;
+  const looks = track(
+    [
+      [0.5, 0],
+      [0.72, 1],
+      [2.45, 1],
+      [2.8, 0],
+    ],
+    u,
+  );
+  return {
+    spec,
+    pose: {
+      x: PEEK_AT[side],
+      // He faces his father.
+      direction: way,
+      stride: 0,
+      effort: 0,
+      back: 0,
+      reach: 0,
+      tuck: 1,
+      laugh: track(
+        [
+          [0.85, 0.2],
+          [1.2, 1],
+        ],
+        u,
+      ),
+      scare: 0,
+      dressed: true,
+      wave: 0,
+    },
+    // Up with a little too much go in it, and settling; down quicker.
+    down: track(
+      [
+        [0.3, HIDDEN],
+        [0.72, -6],
+        [0.9, 0],
+        [2.4, 0],
+        [2.75, HIDDEN],
+      ],
+      u,
+    ),
+    jeff: {
+      gaze: {
+        x: way * AT_HIM.gaze.x * looks,
+        y: AT_HIM.gaze.y * looks,
+      },
+      tilt: way * AT_HIM.tilt * looks,
+      lift: AT_HIM.lift * looks,
+      typing: u < 0.5 || u > 2.8,
+    },
+  };
+}
