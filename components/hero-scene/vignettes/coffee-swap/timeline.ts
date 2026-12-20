@@ -16,8 +16,8 @@ import { MIRROR_X, MUG, type Side } from "../../geometry";
 // cup.
 //
 // She faces him the whole time, three-quarters on, and her head never
-// turns. She does not walk: all of her swings in and out about one point,
-// low and outside the picture, so her head and shoulders come first.
+// turns. She does not walk: all of her swings in and out about one point
+// far below the picture, so she stays upright and her head comes just first.
 
 export const DURATION = 4.6;
 
@@ -39,9 +39,14 @@ export const OFFSTAGE = [
 // toward him, with her shoulders back.
 export const STAND = { x: 72, y: 150 };
 const TILT = 2;
-/** What she swings about, and where her neck is when the page has all of her. */
-const PIVOT = { x: -10, y: 900 };
-const OFF = -185;
+/**
+ * What she swings about, and where her neck is when the page has all of
+ * her. It is a long way below her, so she comes and goes almost straight
+ * sideways, standing up, with only a few degrees of lean: nearer, and she
+ * tips over as she leaves.
+ */
+const PIVOT = { x: 60, y: 2800 };
+const OFF = -150;
 const SPOKE = { x: STAND.x - PIVOT.x, y: STAND.y - PIVOT.y };
 /** How far round she swings from the desk to out of sight, in degrees. */
 const SWING =
