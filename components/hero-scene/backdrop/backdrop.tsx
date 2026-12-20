@@ -1,4 +1,4 @@
-import { ROOM, STAGE } from "../geometry";
+import { DESK, ROOM, STAGE } from "../geometry";
 import styles from "./backdrop.module.css";
 import { CameraFlash } from "./camera-flash";
 import { LampSwitch } from "./lamp-switch";
@@ -100,7 +100,8 @@ const BOOK_COLORS = ["a", "b", "c", "d", "e", "f", "g"].map(
 // The room Jeff works in: the far wall of it, and in front of that his
 // shelves, the window and a chair to read in, behind everyone. The wall is
 // one uneven shape with a clean edge, bigger than everything in the room,
-// and a little lighter in the middle than at its edge. Nothing moves.
+// and runs from light at the top left to deeper at the bottom right. Its
+// foot is the foot of the desk. Nothing moves.
 export function Backdrop() {
   return (
     <g data-layer="room" className={styles.room}>
@@ -109,24 +110,34 @@ export function Backdrop() {
           <stop offset="0" className={styles.skyTop} />
           <stop offset="1" className={styles.skyLow} />
         </linearGradient>
-        <radialGradient
-          id={`${ID}-glow`}
+        <linearGradient
+          id={`${ID}-wall`}
           gradientUnits="userSpaceOnUse"
-          cx="243"
-          cy="150"
-          r="200"
-          gradientTransform="translate(0 30) scale(1 0.8)"
+          x1="-40"
+          y1="-40"
+          x2="540"
+          y2="320"
         >
-          <stop offset="0" className={styles.glowCore} />
-          <stop offset="1" className={styles.glowEdge} />
-        </radialGradient>
+          <stop offset="0" className={styles.wallLight} />
+          <stop offset="1" className={styles.wallDeep} />
+        </linearGradient>
         <clipPath id={`${ID}-glass`}>
           <rect x="342" y="38" width="84" height="98" />
         </clipPath>
       </defs>
 
-      <g data-part="wall">
-        <path d={ROOM.outline} fill={`url(#${ID}-glow)`} />
+      {/* On a phone the shape would run off both sides of the screen, so
+          there the wall is a plain band from the top of the page down to the
+          foot of the desk. */}
+      <g data-part="wall" fill={`url(#${ID}-wall)`}>
+        <path className={styles.wallShape} d={ROOM.outline} />
+        <rect
+          className={styles.wallBand}
+          x={-STAGE.width}
+          y={-2 * STAGE.height}
+          width={3 * STAGE.width}
+          height={2 * STAGE.height + DESK.bottom}
+        />
       </g>
 
       <g data-part="shelves">

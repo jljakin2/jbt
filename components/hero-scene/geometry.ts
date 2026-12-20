@@ -36,12 +36,13 @@ export const MIRROR_X = STAGE.width;
 
 /**
  * The room is one uneven shape that holds the whole picture, with room to
- * spare all round. It is the edge of everything: the wall is painted in it,
- * and whoever walks on or off comes out from behind its edge.
+ * spare at the top and sides, and its foot is the foot of the desk. It is
+ * the edge of everything: the wall is painted in it, and whoever walks on
+ * or off comes out from behind its edge.
  */
 export const ROOM = {
   outline:
-    "M-78 328C-128 302-122 216-94 166C-72 126-102 70-64 20C-26-30 60-62 150-52C230-44 282-70 370-56C460-44 542-20 582 50C614 108 582 160 600 220C614 272 590 318 528 329C430 338 360 325 270 330C170 335 20 338-78 328Z",
+    "M-50 317C-120 317-124 226-94 166C-72 126-102 70-64 20C-26-30 60-62 150-52C230-44 282-70 370-56C460-44 542-20 582 50C614 108 582 160 600 220C616 276 592 317 522 317Z",
   /** The box that holds it, with a little to spare. */
   box: { x: -130, y: -70, width: 750, height: 412 },
 } as const;

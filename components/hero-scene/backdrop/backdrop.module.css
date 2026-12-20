@@ -5,7 +5,7 @@
   /* The room is a sheet of its own. Drawn on one with the people who walk
      through it, its edges came out differently wherever they passed. */
   will-change: transform;
-  --hero-room-glow: #fbf8f3;
+  --hero-room-glow: #faf7f2;
   --hero-room-trim: #fdfcfa;
   --hero-room-shade: #e2dacd;
   --hero-room-sky: #d5e8f3;
@@ -46,7 +46,7 @@
 /* At night the window is the night outside, the glow is the light the
    laptop throws back, and the lamp by the chair is on. */
 :global(.dark) .room {
-  --hero-room-glow: #2b3554;
+  --hero-room-glow: #1f2d4d;
   --hero-room-trim: #2a3448;
   --hero-room-shade: #070d19;
   --hero-room-sky: #101d3d;
@@ -84,11 +84,11 @@
   --hero-room-leaf-shade: #226a62;
 }
 
-.glowCore {
+.wallLight {
   stop-color: var(--hero-room-glow);
 }
 
-.glowEdge {
+.wallDeep {
   stop-color: var(--hero-wall);
 }
 
@@ -171,5 +171,20 @@
   66.8%,
   100% {
     transform: translateX(0);
+  }
+}
+
+/* The room's shape on a wide screen, a plain band on a phone. */
+.wallBand {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .wallShape {
+    display: none;
+  }
+
+  .wallBand {
+    display: inline;
   }
 }
