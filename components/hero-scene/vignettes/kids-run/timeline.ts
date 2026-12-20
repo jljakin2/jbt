@@ -12,7 +12,7 @@ import { STAGE, type Side } from "../../geometry";
  * A boy whose middle is this far past the frame's edge is out of sight, his
  * arms and whatever he carries with him.
  */
-export const GONE = 91;
+export const GONE = 175;
 /** Where each boy waits and where he stops: an arm's reach further out. */
 const OFFSTAGE = GONE + 35;
 const FROM = -OFFSTAGE;
@@ -29,9 +29,9 @@ type Role = {
 // just quick enough that they never quite catch him. On the way back he is
 // slower in his suit, and has the room to himself by the end of it.
 const ROLES: Record<string, Role> = {
-  two: { speeds: [400, 390], cadence: 2.5, starts: [0.02, 2.79] },
-  seven: { speeds: [445, 445], cadence: 1.95, starts: [0.37, 2.38] },
-  four: { speeds: [435, 435], cadence: 2.2, starts: [0.53, 2.54] },
+  two: { speeds: [400, 390], cadence: 2.5, starts: [0.02, 3.18] },
+  seven: { speeds: [445, 445], cadence: 1.95, starts: [0.37, 2.77] },
+  four: { speeds: [435, 435], cadence: 2.2, starts: [0.53, 2.93] },
 };
 /** How many times a second the dinosaur waves his noodle. */
 const WAVES = 1.7;
@@ -67,8 +67,8 @@ const last = RUNS.reduce((a, b) =>
   a.passes[1].gone > b.passes[1].gone ? a : b,
 ).passes[1];
 const lastGone = last.gone;
-/** When the last boy is half out of the picture. */
-const lastLeaves = last.from + (TO - 0) / last.speed;
+/** When Jeff stops watching the last boy: as he gets to the room's edge. */
+const lastLeaves = last.gone - LINGER.back;
 export const DURATION = lastLeaves + LINGER.back + LINGER.after;
 /** When the first pass has left the frame, and when the second comes in. */
 export const BEAT = {

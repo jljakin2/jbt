@@ -1,6 +1,6 @@
 import { Backdrop } from "./backdrop/backdrop";
 import { Director } from "./director";
-import { STAGE, WALL } from "./geometry";
+import { DESK, STAGE } from "./geometry";
 import { JeffIdle } from "./jeff-idle";
 import { DeskMug } from "./mug";
 import { BackstageReach, DownstageReach, Stage } from "./stage";
@@ -19,8 +19,6 @@ type HeroSceneProps = {
 /** How much of the desk's top shows above its front edge. */
 const DESK_TOP_DEPTH = 7;
 const DESK_UNDERLAP = 2;
-/** How far out past the box the desk runs: as far as the wall does. */
-const DESK_OUT = WALL.out + WALL.fade;
 
 // The hero picture as layers, back to front. Of Jeff's own desk, what moves
 // is his head, his eyes, the screen's light on him, and the mug.
@@ -153,26 +151,27 @@ export default function HeroScene({
         <g data-layer="midstage">{midstage}</g>
 
         <g data-layer="desk">
-          {/* The desk runs as far out as the wall does and its front is the
-              bottom of the picture, with its top laid over that so the two
-              end together. Its top starts two units above its edge,
-              under what stands on it. The laptop, his shirt and the desk all
-              end on that line, and the browser draws them on separate sheets
-              that it sets down up to half a pixel apart: without the
-              overlap, whoever passes behind shows between them as a
-              hairline. */}
+          {/* A desk the size of a desk, standing inside the room. Its top
+              overhangs its front a little at each end and starts two units
+              above its edge, under what stands on it. The laptop, his shirt
+              and the desk all end on that line, and the browser draws them
+              on separate sheets that it sets down up to half a pixel apart:
+              without the overlap, whoever passes behind shows between them
+              as a hairline. */}
           <rect
-            x={-DESK_OUT}
+            x={DESK.left + 4}
             y={STAGE.deskTop - DESK_UNDERLAP}
-            width={STAGE.width + 2 * DESK_OUT}
-            height={STAGE.height - STAGE.deskTop + DESK_UNDERLAP}
+            width={DESK.right - DESK.left - 8}
+            height={DESK.bottom - STAGE.deskTop + DESK_UNDERLAP}
+            rx={3}
             fill="var(--hero-desk-front)"
           />
           <rect
-            x={-DESK_OUT}
+            x={DESK.left}
             y={STAGE.deskTop - DESK_UNDERLAP}
-            width={STAGE.width + 2 * DESK_OUT}
+            width={DESK.right - DESK.left}
             height={DESK_TOP_DEPTH + DESK_UNDERLAP}
+            rx={3}
             fill="var(--hero-desk)"
           />
           <DeskMug />

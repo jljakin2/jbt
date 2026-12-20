@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { ENDS, STAGE, WINGS, type Side } from "./geometry";
+import { DESK, ENDS, ROOM, STAGE, WINGS, type Side } from "./geometry";
 import styles from "./hero-scene.module.css";
 import { poseJeff, restJeff, type JeffPose } from "./jeff";
 
@@ -197,15 +197,8 @@ export function Stage({ label, children }: StageProps) {
   );
 }
 
+const IN_ROOM_ID = "hero-stage-in-room";
 const BEHIND_DESK_ID = "hero-stage-behind-desk";
-
-const IN_SIGHT_ID = "hero-stage-in-sight";
-const ENDS_ID = "hero-stage-ends";
-/** How far into the wall, and how much of whoever is there still shows. */
-const SHOWN = Array.from({ length: 7 }, (_, i) => {
-  const at = i / 6;
-  return [at, 1 - at * at * (3 - 2 * at)] as const;
-});
 const SIGHT = {
   x: -ENDS.sight,
   y: -STAGE.height,
@@ -215,60 +208,23 @@ const SIGHT = {
 /** The tallest anyone walking in stands, with room to spare. */
 const HEAD_ROOM = 40;
 
-// Where actors are drawn at all, and how much of them. Nobody is drawn
-// further out than `ENDS.sight`, and anyone behind the desk no lower than
-// its top edge. Past the box at each end they go into the wall: the mask
-// thins whoever is there, all of them alike, in front of the desk and
-// behind it. It lies on the people and on nothing else, so the wall and
-// the desk are the same with someone passing as with nobody.
+// Where actors are drawn at all. Everyone is cut off by the room's own
+// edge, so they come on and go off from behind it and never through a line
+// that is not drawn. Whoever is behind the desk is also cut off along its
+// top and down its two ends, so nothing of them shows underneath it.
 export function StageWings() {
+  const { box } = ROOM;
   return (
     <defs>
-      <clipPath id={IN_SIGHT_ID}>
-        <rect {...SIGHT} height={2 * STAGE.height} />
+      <clipPath id={IN_ROOM_ID}>
+        <path d={ROOM.outline} />
       </clipPath>
       <clipPath id={BEHIND_DESK_ID}>
-        <rect {...SIGHT} height={STAGE.height + STAGE.deskTop + 1} />
+        <path
+          clipRule="evenodd"
+          d={`M${box.x} ${box.y}h${box.width}v${box.height}h${-box.width}ZM${DESK.left + 4} ${STAGE.deskTop + 1}H${DESK.right - 4}V${box.y + box.height}H${DESK.left + 4}Z`}
+        />
       </clipPath>
-      <linearGradient
-        id={`${ENDS_ID}-fade`}
-        gradientUnits="userSpaceOnUse"
-        x1={-ENDS.from}
-        x2={-ENDS.from - ENDS.fade}
-      >
-        {SHOWN.map(([at, opacity]) => (
-          <stop key={at} offset={at} stopColor="white" stopOpacity={opacity} />
-        ))}
-      </linearGradient>
-      <mask
-        id={ENDS_ID}
-        maskUnits="userSpaceOnUse"
-        {...SIGHT}
-        height={2 * STAGE.height}
-        style={{ maskType: "alpha" }}
-      >
-        <rect
-          x={-ENDS.sight}
-          y={SIGHT.y}
-          width={ENDS.sight + 1}
-          height={2 * STAGE.height}
-          fill={`url(#${ENDS_ID}-fade)`}
-        />
-        <rect
-          x={-ENDS.sight}
-          y={SIGHT.y}
-          width={ENDS.sight + 1}
-          height={2 * STAGE.height}
-          fill={`url(#${ENDS_ID}-fade)`}
-          transform={`translate(${STAGE.width}) scale(-1 1)`}
-        />
-        <rect
-          y={SIGHT.y}
-          width={STAGE.width}
-          height={2 * STAGE.height}
-          fill="white"
-        />
-      </mask>
     </defs>
   );
 }
@@ -314,20 +270,20 @@ type SlotProps = {
   children: React.ReactNode;
 };
 
-// Puts an actor's part into one of the stage's layers. Anything behind the
-// desk ends inside it, so nothing shows underneath. The frame's label
+// Puts an actor's part into one of the stage's layers. Everyone is cut off
+// by the room's edge, and anyone behind the desk by the desk. The frame's label
 // already describes the picture, so actors stay out of it.
 export function Slot({ layer, children }: SlotProps) {
   const { frame } = useStage();
   const target = frame?.querySelector(`[data-layer="${layer}"]`);
   if (!target) return null;
   return createPortal(
-    <g
-      aria-hidden="true"
-      clipPath={`url(#${layer === "downstage" ? IN_SIGHT_ID : BEHIND_DESK_ID})`}
-      mask={`url(#${ENDS_ID})`}
-    >
-      {children}
+    <g aria-hidden="true" clipPath={`url(#${IN_ROOM_ID})`}>
+      {layer === "downstage" ? (
+        children
+      ) : (
+        <g clipPath={`url(#${BEHIND_DESK_ID})`}>{children}</g>
+      )}
     </g>,
     target,
   );

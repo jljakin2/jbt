@@ -5,8 +5,6 @@
   /* The room is a sheet of its own. Drawn on one with the people who walk
      through it, its edges came out differently wherever they passed. */
   will-change: transform;
-  /* The page the wall dies away into. */
-  --hero-room-page: hsl(var(--background));
   --hero-room-glow: #fbf8f3;
   --hero-room-trim: #fdfcfa;
   --hero-room-shade: #e2dacd;
@@ -28,9 +26,9 @@
   --hero-room-flash: #ffffff;
   --hero-room-flake: #ffffff;
   --hero-room-blossom: #f1c3ce;
-  --hero-room-leather: #b47a4e;
-  --hero-room-leather-shade: #9a643d;
-  --hero-room-leather-light: #c48d60;
+  --hero-room-leather: #c9973f;
+  --hero-room-leather-shade: #ad7f30;
+  --hero-room-leather-light: #d8aa56;
   --hero-room-brass: #c2a05f;
   --hero-room-lamp: #e4d9c4;
   --hero-room-lamp-light: transparent;
@@ -69,9 +67,9 @@
   --hero-room-flash: #f3f6ff;
   --hero-room-flake: #c9d3e8;
   --hero-room-blossom: #5a4560;
-  --hero-room-leather: #6a442d;
-  --hero-room-leather-shade: #523322;
-  --hero-room-leather-light: #7a5137;
+  --hero-room-leather: #8f6a2c;
+  --hero-room-leather-shade: #765622;
+  --hero-room-leather-light: #a17a38;
   --hero-room-brass: #8f7440;
   --hero-room-lamp: #ffdc9c;
   --hero-room-lamp-light: rgba(255, 206, 132, 0.42);

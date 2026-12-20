@@ -33,7 +33,7 @@ const CROSSING = 30;
 /** Jeff notices her: his eyes start for her and are on her, in seconds. */
 const NOTICE: [number, number] = [0.15, 0.4];
 /** She stands at the desk, arm at work or at rest. */
-const STANDS: [number, number] = [0.9, 3.3];
+const STANDS: [number, number] = [1, 3.3];
 /** The two of them look at each other. */
 const LOOK: [number, number] = [2.15, 3.1];
 /** He is at his work again. */

@@ -22,7 +22,7 @@ import { MIRROR_X, MUG, type Side } from "../../geometry";
 export const DURATION = 4.6;
 
 /** How long she takes to lean in, when she starts back, and how long out. */
-const LEAN = { in: 0.9, leaves: 3.3, out: 0.8 } as const;
+const LEAN = { in: 1, leaves: 3.3, out: 0.9 } as const;
 
 /** The moment the fresh cup is on the desk, in place of the old one. */
 export const CUES = { setDown: 1.6 } as const;
@@ -46,7 +46,7 @@ const TILT = 2;
  * tips over as she leaves.
  */
 const PIVOT = { x: 60, y: 2800 };
-const OFF = -150;
+const OFF = -215;
 const SPOKE = { x: STAND.x - PIVOT.x, y: STAND.y - PIVOT.y };
 /** How far round she swings from the desk to out of sight, in degrees. */
 const SWING =
