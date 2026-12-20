@@ -836,14 +836,12 @@ export function Backdrop() {
           its seat is down behind the desk with its feet. At night the lamp
           is on, and lights the wall around it; a click turns it on or
           off. */}
-      {/* The side table's legs run on down out of the picture, as the floor
-          does, and the room's edge cuts them off. */}
-      <g clipPath="url(#hero-stage-in-room)">
-        <path
-          d="M472 268H476V345H472ZM504 268H508V345H504Z"
-          fill="var(--hero-room-wood)"
-        />
-      </g>
+      {/* The side table's legs stand on the foot of the room, as the desk
+          does. */}
+      <path
+        d={`M472 268H476V${DESK.bottom}H472ZM504 268H508V${DESK.bottom}H504Z`}
+        fill="var(--hero-room-wood)"
+      />
       <LampSwitch data-part="reading-corner" transform="translate(-13 0)">
         {/* Its light is defined in here, so that it follows the switch. */}
         <radialGradient
