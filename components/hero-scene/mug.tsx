@@ -167,7 +167,7 @@ export const sideTransform = (side: Side) =>
 // and goes: steam that started or stopped being drawn would have the browser
 // draw the desk and the laptop afresh, and their edges would shift.
 export function DeskMug() {
-  const { mug, setMug, reducedMotion } = useStage();
+  const { mug, setMug, reducedMotion, call } = useStage();
   // Someone who asks for reduced motion sees the finished cup, and it stays
   // finished if they change their mind.
   // Nobody brings them one either, so theirs is on the desk already.
@@ -191,7 +191,13 @@ export function DeskMug() {
           opacity="0"
         />
         {mug.onDesk && (
-          <g data-part="mug">
+          // A click on his cup asks her for another.
+          <g
+            data-part="mug"
+            data-click
+            className={styles.mugAsk}
+            onClick={() => call("coffee-swap")}
+          >
             <Cup design={mug.design} />
           </g>
         )}

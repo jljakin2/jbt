@@ -1,5 +1,8 @@
 import { STAGE, WALL } from "../geometry";
 import styles from "./backdrop.module.css";
+import { CameraFlash } from "./camera-flash";
+import { LampSwitch } from "./lamp-switch";
+import { WindowView } from "./window-view";
 
 const ID = "hero-room";
 
@@ -178,16 +181,6 @@ export function Backdrop() {
         >
           <stop offset="0" className={styles.glowCore} />
           <stop offset="1" className={styles.glowEdge} />
-        </radialGradient>
-        <radialGradient
-          id={`${ID}-lamp`}
-          gradientUnits="userSpaceOnUse"
-          cx="494"
-          cy="212"
-          r="70"
-        >
-          <stop offset="0" className={styles.lampLight} />
-          <stop offset="1" className={styles.lampLight} stopOpacity="0" />
         </radialGradient>
         <clipPath id={`${ID}-glass`}>
           <rect x="342" y="38" width="84" height="98" />
@@ -372,108 +365,120 @@ export function Backdrop() {
         </g>
         {/* His old 35mm camera: a black body under a silver top plate, with
             the rewind knob at one end and the wind-on lever at the other. */}
-        <g data-part="camera" transform="translate(115 158)">
-          <path
-            d="M3 -24.5H9V-21H3ZM24 -24H30.5V-21H24ZM12 -21L13.5 -25.5H20.5L22 -21Z"
-            fill="var(--hero-room-camera-top)"
-          />
-          <rect
-            y="-17"
-            width="34"
-            height="17"
-            rx="2"
-            fill="var(--hero-room-camera)"
-          />
-          <path
-            d="M2 -22H32Q34 -22 34 -20V-15.5H0V-20Q0 -22 2 -22Z"
-            fill="var(--hero-room-camera-top)"
-          />
-          <rect
-            x="25.5"
-            y="-20"
-            width="5"
-            height="2.8"
-            rx="0.6"
-            fill="var(--hero-room-camera)"
-          />
-          <circle
-            cx="17"
-            cy="-8.5"
-            r="7.6"
-            fill="var(--hero-room-camera-top)"
-          />
-          <circle cx="17" cy="-8.5" r="5.6" fill="var(--hero-room-camera)" />
-          <circle
-            cx="17"
-            cy="-8.5"
-            r="3.4"
-            fill="var(--hero-room-camera-glass)"
-          />
-          <circle
-            cx="15.6"
-            cy="-9.9"
-            r="1.1"
-            fill="var(--hero-room-camera-top)"
-          />
-        </g>
+        <CameraFlash>
+          <g data-part="camera" transform="translate(115 158)">
+            <path
+              d="M3 -24.5H9V-21H3ZM24 -24H30.5V-21H24ZM12 -21L13.5 -25.5H20.5L22 -21Z"
+              fill="var(--hero-room-camera-top)"
+            />
+            <rect
+              y="-17"
+              width="34"
+              height="17"
+              rx="2"
+              fill="var(--hero-room-camera)"
+            />
+            <path
+              d="M2 -22H32Q34 -22 34 -20V-15.5H0V-20Q0 -22 2 -22Z"
+              fill="var(--hero-room-camera-top)"
+            />
+            <rect
+              x="25.5"
+              y="-20"
+              width="5"
+              height="2.8"
+              rx="0.6"
+              fill="var(--hero-room-camera)"
+            />
+            <circle
+              cx="17"
+              cy="-8.5"
+              r="7.6"
+              fill="var(--hero-room-camera-top)"
+            />
+            <circle cx="17" cy="-8.5" r="5.6" fill="var(--hero-room-camera)" />
+            <circle
+              cx="17"
+              cy="-8.5"
+              r="3.4"
+              fill="var(--hero-room-camera-glass)"
+            />
+            <circle
+              cx="15.6"
+              cy="-9.9"
+              r="1.1"
+              fill="var(--hero-room-camera-top)"
+            />
+          </g>
+        </CameraFlash>
         {/* The little Mars rover he and his son built: six bottle-top
-            wheels, a flat deck with a solar panel, and a camera on a mast. */}
-        <g data-part="rover" transform="translate(46 208) scale(1.15)">
-          <g fill="var(--hero-room-rover-far)">
-            <circle cx="7.5" cy="-5.5" r="3.6" />
-            <circle cx="18.5" cy="-5.5" r="3.6" />
-            <circle cx="29" cy="-5.5" r="3.6" />
+            wheels, a flat deck with a solar panel, and a camera on a mast.
+            Every couple of minutes it drives along its shelf in front of
+            the books, and back. */}
+        <g className={styles.rover}>
+          {" "}
+          <g data-part="rover" transform="translate(46 208) scale(1.15)">
+            <g fill="var(--hero-room-rover-far)">
+              <circle cx="7.5" cy="-5.5" r="3.6" />
+              <circle cx="18.5" cy="-5.5" r="3.6" />
+              <circle cx="29" cy="-5.5" r="3.6" />
+            </g>
+            <path
+              d="M10 -11.5L4.5 -4M10 -11.5L15.5 -4M22 -11.5L26.5 -4M24.5 -15V-24.5L26.5 -26M6 -15V-19.5"
+              stroke="var(--hero-room-stand)"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <g fill="var(--hero-room-rover-wheel)">
+              <circle cx="4.5" cy="-4" r="4" />
+              <circle cx="15.5" cy="-4" r="4" />
+              <circle cx="26.5" cy="-4" r="4" />
+            </g>
+            <g fill="var(--hero-room-camera-top)">
+              <circle cx="4.5" cy="-4" r="1.3" />
+              <circle cx="15.5" cy="-4" r="1.3" />
+              <circle cx="26.5" cy="-4" r="1.3" />
+            </g>
+            <rect
+              x="2"
+              y="-15"
+              width="27"
+              height="5.5"
+              rx="1.5"
+              fill="var(--hero-room-rover)"
+            />
+            <rect
+              x="8.5"
+              y="-17"
+              width="13"
+              height="2.4"
+              rx="0.6"
+              fill="var(--hero-room-book-g)"
+              transform="rotate(-3 15 -16)"
+            />
+            <rect
+              x="22"
+              y="-31"
+              width="9"
+              height="6"
+              rx="1.5"
+              fill="var(--hero-room-camera-top)"
+              transform="rotate(8 26.5 -28)"
+            />
+            <circle
+              cx="28.4"
+              cy="-27.6"
+              r="1.5"
+              fill="var(--hero-room-rover-wheel)"
+            />
+            <circle
+              cx="6"
+              cy="-21"
+              r="2.6"
+              fill="var(--hero-room-camera-top)"
+            />
           </g>
-          <path
-            d="M10 -11.5L4.5 -4M10 -11.5L15.5 -4M22 -11.5L26.5 -4M24.5 -15V-24.5L26.5 -26M6 -15V-19.5"
-            stroke="var(--hero-room-stand)"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <g fill="var(--hero-room-rover-wheel)">
-            <circle cx="4.5" cy="-4" r="4" />
-            <circle cx="15.5" cy="-4" r="4" />
-            <circle cx="26.5" cy="-4" r="4" />
-          </g>
-          <g fill="var(--hero-room-camera-top)">
-            <circle cx="4.5" cy="-4" r="1.3" />
-            <circle cx="15.5" cy="-4" r="1.3" />
-            <circle cx="26.5" cy="-4" r="1.3" />
-          </g>
-          <rect
-            x="2"
-            y="-15"
-            width="27"
-            height="5.5"
-            rx="1.5"
-            fill="var(--hero-room-rover)"
-          />
-          <rect
-            x="8.5"
-            y="-17"
-            width="13"
-            height="2.4"
-            rx="0.6"
-            fill="var(--hero-room-book-g)"
-            transform="rotate(-3 15 -16)"
-          />
-          <rect
-            x="22"
-            y="-31"
-            width="9"
-            height="6"
-            rx="1.5"
-            fill="var(--hero-room-camera-top)"
-            transform="rotate(8 26.5 -28)"
-          />
-          <circle
-            cx="28.4"
-            cy="-27.6"
-            r="1.5"
-            fill="var(--hero-room-rover-wheel)"
-          />
-          <circle cx="6" cy="-21" r="2.6" fill="var(--hero-room-camera-top)" />
         </g>
         <g data-part="cactus">
           <rect
@@ -847,21 +852,7 @@ export function Backdrop() {
         />
         <rect x="342" y="38" width="84" height="98" fill={`url(#${ID}-sky)`} />
         <g clipPath={`url(#${ID}-glass)`}>
-          <circle cx="364" cy="61" r="9" fill="var(--hero-room-sun)" />
-          <g fill="var(--hero-room-star)">
-            <circle cx="399" cy="52" r="1.3" />
-            <circle cx="415" cy="70" r="1" />
-            <circle cx="404" cy="80" r="1.2" />
-            <circle cx="353" cy="98" r="1" />
-          </g>
-          <path
-            d="M342 121C355 108 373 106 388 116C401 108 416 108 426 117V136H342Z"
-            fill="var(--hero-room-hill-far)"
-          />
-          <path
-            d="M342 129C358 120 376 122 391 129C404 123 417 123 426 127V136H342Z"
-            fill="var(--hero-room-hill)"
-          />
+          <WindowView />
         </g>
         {/* The sash: a frame closed all the way round, and its two bars. */}
         <path
@@ -926,8 +917,20 @@ export function Backdrop() {
           which are eight feet tall: the chair's back comes about half way
           up them from the floor, which is well below the desk's top, and
           its seat is down behind the desk with its feet. At night the lamp
-          is on, and lights the wall around it. */}
-      <g data-part="reading-corner" transform="translate(-13 0)">
+          is on, and lights the wall around it; a click turns it on or
+          off. */}
+      <LampSwitch data-part="reading-corner" transform="translate(-13 0)">
+        {/* Its light is defined in here, so that it follows the switch. */}
+        <radialGradient
+          id={`${ID}-lamp`}
+          gradientUnits="userSpaceOnUse"
+          cx="494"
+          cy="212"
+          r="70"
+        >
+          <stop offset="0" className={styles.lampLight} />
+          <stop offset="1" className={styles.lampLight} stopOpacity="0" />
+        </radialGradient>
         <circle cx="494" cy="212" r="70" fill={`url(#${ID}-lamp)`} />
         <g data-part="armchair">
           <path
@@ -973,25 +976,28 @@ export function Backdrop() {
             rx="2"
             fill="var(--hero-room-wood)"
           />
-          <rect
-            x="477"
-            y="258"
-            width="16"
-            height="5"
-            rx="2"
-            fill="var(--hero-room-brass)"
-          />
-          <rect
-            x="484"
-            y="222"
-            width="2"
-            height="36"
-            fill="var(--hero-room-brass)"
-          />
-          <path
-            d="M469 224L475 195H495L501 224Z"
-            fill="var(--hero-room-lamp)"
-          />
+          <g data-part="lamp" data-click className={styles.clickable}>
+            <rect x="466" y="192" width="38" height="72" opacity="0" />
+            <rect
+              x="477"
+              y="258"
+              width="16"
+              height="5"
+              rx="2"
+              fill="var(--hero-room-brass)"
+            />
+            <rect
+              x="484"
+              y="222"
+              width="2"
+              height="36"
+              fill="var(--hero-room-brass)"
+            />
+            <path
+              d="M469 224L475 195H495L501 224Z"
+              fill="var(--hero-room-lamp)"
+            />
+          </g>
           <rect
             x="494"
             y="258"
@@ -1038,7 +1044,7 @@ export function Backdrop() {
             fill="var(--hero-room-pot)"
           />
         </g>
-      </g>
+      </LampSwitch>
     </g>
   );
 }

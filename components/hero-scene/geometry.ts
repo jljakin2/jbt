@@ -43,10 +43,12 @@ export const WALL = { out: 60, top: -42, fade: 76 } as const;
 
 /**
  * Where people come and go, as distances out past the box at each end.
- * Whoever walks there goes into the wall: all there at `from` and gone
- * `fade` further out, about a stride, where the wall is still all there
- * itself. Nobody is drawn past `sight`.
+ * Whoever walks there is all there until `from`, which is nearly where the
+ * wall that runs out past the box starts to die away, and gone `fade`
+ * further out. So they leave at the edge of the room, and the band is
+ * narrow enough that nobody is half there for more than a few frames. On a
+ * phone it is off the screen. Nobody is drawn past `sight`.
  */
-export const ENDS = { from: 0, fade: 38, sight: 40 } as const;
+export const ENDS = { from: 54, fade: 16, sight: 72 } as const;
 
 export type Side = "left" | "right";
