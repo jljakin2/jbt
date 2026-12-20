@@ -35,20 +35,28 @@ export const MUG = {
 export const MIRROR_X = STAGE.width;
 
 /**
- * The wall behind the room. It is all there as far as `out` past the box at
- * each side and up to `top`, and from there dies away into the page over
- * `fade`.
+ * The room is one uneven shape that holds the whole picture, with room to
+ * spare at the top and sides, and its foot is the foot of the desk. It is
+ * the edge of everything, and that edge is soft: the wall blends into the
+ * page there, and whoever walks on or off blends in and out with it.
  */
-export const WALL = { out: 60, top: -42, fade: 76 } as const;
+export const ROOM = {
+  outline:
+    "M-50 317C-120 317-124 226-94 166C-72 126-102 70-64 20C-26-30 60-62 150-52C230-44 282-70 370-56C460-44 542-20 582 50C614 108 582 160 600 220C616 276 592 317 522 317Z",
+  /** The box that holds it and its soft edge, with a little to spare. */
+  box: { x: -170, y: -110, width: 830, height: 470 },
+  /** How far its edge is blurred into the page, and the filter that does it. */
+  blur: 12,
+  soft: "hero-room-soft",
+} as const;
+
+/** Jeff's desk: where its top ends at each side, and the foot of its front. */
+export const DESK = { left: 6, right: 461, bottom: 317 } as const;
 
 /**
- * Where people come and go, as distances out past the box at each end.
- * Whoever walks there is all there until `from`, which is nearly where the
- * wall that runs out past the box starts to die away, and gone `fade`
- * further out. So they leave at the edge of the room, and the band is
- * narrow enough that nobody is half there for more than a few frames. On a
- * phone it is off the screen. Nobody is drawn past `sight`.
+ * How far out past the box anyone is ever seen: as far as the room goes at
+ * the height people are.
  */
-export const ENDS = { from: 54, fade: 16, sight: 72 } as const;
+export const ENDS = { sight: 136 } as const;
 
 export type Side = "left" | "right";

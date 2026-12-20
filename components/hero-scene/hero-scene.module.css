@@ -6,10 +6,9 @@
   width: 100%;
   height: auto;
   isolation: isolate;
-  /* The wall behind the room is bigger than the box, and dies away into
-     the page above it and to either side. It goes under the rest of the
-     page, so on a phone the nav is drawn over the top of it and not cut
-     off by it. */
+  /* The room is bigger than the box on every side. It goes under the rest
+     of the page, so on a phone the nav is drawn over the top of it and not
+     cut off by it. */
   overflow: visible;
   position: relative;
   z-index: -1;
@@ -22,7 +21,7 @@
   --hero-hair-light: #c97c1f;
   --hero-eye: #48466d;
   /* The wall is the page, warmed. */
-  --hero-wall: #f1ece4;
+  --hero-wall: #f1ebe2;
   --hero-desk: #875a42;
   --hero-desk-front: #7a503a;
   --hero-mug: #0ea5e9;
@@ -60,7 +59,7 @@
    and steam shows there as white. At night the wall is a little lighter than
    the page. */
 :global(.dark) .stage {
-  --hero-wall: #0d1627;
+  --hero-wall: #121d33;
   --hero-steam: white;
   --hero-screen-strength: 0.4;
   --hero-wife-hair: #775031;

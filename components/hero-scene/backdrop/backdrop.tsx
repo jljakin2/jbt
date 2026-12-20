@@ -1,4 +1,4 @@
-import { STAGE, WALL } from "../geometry";
+import { DESK, ROOM, STAGE } from "../geometry";
 import styles from "./backdrop.module.css";
 import { CameraFlash } from "./camera-flash";
 import { LampSwitch } from "./lamp-switch";
@@ -97,39 +97,11 @@ const BOOK_COLORS = ["a", "b", "c", "d", "e", "f", "g"].map(
   (name) => `var(--hero-room-book-${name})`,
 );
 
-/**
- * How the wall dies away, as [how far out from the page, how much wall].
- * Each step is a colour between the page and the wall, with no see-through
- * in it: a see-through wall came out a shade darker than the page where it
- * was thinnest, which drew a line around the room at night.
- */
-const EASE = [
-  [0, 0],
-  [0.2, 0.1],
-  [0.4, 0.35],
-  [0.6, 0.65],
-  [0.8, 0.9],
-  [1, 1],
-] as const;
-const mixed = (wall: number) => ({
-  stopColor: `color-mix(in srgb, var(--hero-wall) ${wall * 100}%, var(--hero-room-page))`,
-});
-/** Where the wall is all there. It ends inside the desk, so no edge shows. */
-const SOLID = {
-  left: -WALL.out,
-  right: STAGE.width + WALL.out,
-  top: WALL.top,
-  bottom: STAGE.deskTop + 6,
-};
-/** What each piece of the fade laps over the next, so no seam opens. */
-const LAP = 1;
-const MIRRORED = `translate(${STAGE.width}) scale(-1 1)`;
-
 // The room Jeff works in: the far wall of it, and in front of that his
-// shelves, the window and a chair to read in, behind everyone. The
-// wall has no frame. It runs out past the box and dies away into the page
-// at the sides and the top, and the desk covers where it ends. Nothing
-// moves.
+// shelves, the window and a chair to read in, behind everyone. The wall is
+// one uneven shape with a clean edge, bigger than everything in the room,
+// and its edge is soft, so it blends into the page all the way round. Its
+// foot is the foot of the desk. Nothing moves.
 export function Backdrop() {
   return (
     <g data-layer="room" className={styles.room}>
@@ -138,90 +110,27 @@ export function Backdrop() {
           <stop offset="0" className={styles.skyTop} />
           <stop offset="1" className={styles.skyLow} />
         </linearGradient>
-        <linearGradient
-          id={`${ID}-side`}
-          gradientUnits="userSpaceOnUse"
-          x1={SOLID.left - WALL.fade}
-          x2={SOLID.left}
+        {/* Blurs the room's edge into the page. Whoever walks on is thinned
+            by the same blur: see StageWings. */}
+        <filter
+          id={ROOM.soft}
+          filterUnits="userSpaceOnUse"
+          {...ROOM.box}
+          colorInterpolationFilters="sRGB"
         >
-          {EASE.map(([at, wall]) => (
-            <stop key={at} offset={at} style={mixed(wall)} />
-          ))}
-        </linearGradient>
-        <linearGradient
-          id={`${ID}-top`}
-          gradientUnits="userSpaceOnUse"
-          x1="0"
-          x2="0"
-          y1={SOLID.top - WALL.fade}
-          y2={SOLID.top}
-        >
-          {EASE.map(([at, wall]) => (
-            <stop key={at} offset={at} style={mixed(wall)} />
-          ))}
-        </linearGradient>
-        <radialGradient
-          id={`${ID}-corner`}
-          gradientUnits="userSpaceOnUse"
-          cx={SOLID.left}
-          cy={SOLID.top}
-          r={WALL.fade}
-        >
-          {[...EASE].reverse().map(([at, wall]) => (
-            <stop key={at} offset={1 - at} style={mixed(wall)} />
-          ))}
-        </radialGradient>
-        <radialGradient
-          id={`${ID}-glow`}
-          gradientUnits="userSpaceOnUse"
-          cx="243"
-          cy="150"
-          r="200"
-          gradientTransform="translate(0 30) scale(1 0.8)"
-        >
-          <stop offset="0" className={styles.glowCore} />
-          <stop offset="1" className={styles.glowEdge} />
-        </radialGradient>
+          <feGaussianBlur stdDeviation={ROOM.blur} />
+        </filter>
         <clipPath id={`${ID}-glass`}>
           <rect x="342" y="38" width="84" height="98" />
         </clipPath>
       </defs>
 
-      {/* Crisp, so that no half-covered row of page colour rounds darker. */}
-      <g data-part="wall" shapeRendering="crispEdges">
-        {[undefined, MIRRORED].map((transform) => (
-          <g key={transform ?? "left"} transform={transform}>
-            <rect
-              x={SOLID.left - WALL.fade}
-              y={SOLID.top - WALL.fade}
-              width={WALL.fade + LAP}
-              height={WALL.fade + LAP}
-              fill={`url(#${ID}-corner)`}
-            />
-            <rect
-              x={SOLID.left - WALL.fade}
-              y={SOLID.top}
-              width={WALL.fade + LAP}
-              height={SOLID.bottom - SOLID.top}
-              fill={`url(#${ID}-side)`}
-            />
-          </g>
-        ))}
-        <rect
-          x={SOLID.left}
-          y={SOLID.top - WALL.fade}
-          width={SOLID.right - SOLID.left}
-          height={WALL.fade + LAP}
-          fill={`url(#${ID}-top)`}
-        />
-        <rect
-          x={SOLID.left}
-          y={SOLID.top}
-          width={SOLID.right - SOLID.left}
-          height={SOLID.bottom - SOLID.top}
-          fill={`url(#${ID}-glow)`}
-        />
-      </g>
+      <path
+        data-part="wall"
+        d={ROOM.outline}
+        fill="var(--hero-wall)"
+        filter={`url(#${ROOM.soft})`}
+      />
 
       <g data-part="shelves">
         <rect
@@ -919,6 +828,12 @@ export function Backdrop() {
           its seat is down behind the desk with its feet. At night the lamp
           is on, and lights the wall around it; a click turns it on or
           off. */}
+      {/* The side table's legs stand on the foot of the room, as the desk
+          does. */}
+      <path
+        d={`M472 268H476V${DESK.bottom}H472ZM504 268H508V${DESK.bottom}H504Z`}
+        fill="var(--hero-room-wood)"
+      />
       <LampSwitch data-part="reading-corner" transform="translate(-13 0)">
         {/* Its light is defined in here, so that it follows the switch. */}
         <radialGradient
@@ -932,7 +847,10 @@ export function Backdrop() {
           <stop offset="1" className={styles.lampLight} stopOpacity="0" />
         </radialGradient>
         <circle cx="494" cy="212" r="70" fill={`url(#${ID}-lamp)`} />
-        <g data-part="armchair">
+        <g
+          data-part="armchair"
+          transform="translate(411 300) scale(1.16) translate(-411 -300)"
+        >
           <path
             d="M366 300V214Q366 184 396 184H426Q456 184 456 214V300Z"
             fill="var(--hero-room-leather)"
@@ -963,11 +881,7 @@ export function Backdrop() {
             fill="var(--hero-room-leather)"
           />
         </g>
-        <g data-part="side-table">
-          <path
-            d="M477 268H481V300H477ZM509 268H513V300H509Z"
-            fill="var(--hero-room-wood)"
-          />
+        <g data-part="side-table" transform="translate(8 0)">
           <rect
             x="472"
             y="263"

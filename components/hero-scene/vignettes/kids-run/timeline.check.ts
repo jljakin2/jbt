@@ -16,7 +16,7 @@ const BEAT = [0.35, 0.7];
 const EMPTY = 0.2;
 /** The least room between the little one and whoever is nearest him. */
 const APART = 55;
-const LENGTH = [4.6, 4.8];
+const LENGTH = [5.3, 5.5];
 /**
  * The longest the scene may run on once the last of them is out of sight:
  * as long as Jeff's eyes take to come back from watching him go.
