@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "sync-photos": "node scripts/sync-photos.mjs",
-    "lint:ui": "oxlint"
+    "lint:ui": "oxlint",
+    "diagrams:export": "node scripts/export-diagrams.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.58",

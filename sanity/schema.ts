@@ -1,9 +1,10 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { CATEGORIES } from "../app/(main)/blog/lib/categories";
+import { DIAGRAMS } from "../components/diagrams/catalog";
 
 /**
  * A blog post. The body is Portable Text: standard blocks plus one object type per device the
- * site already renders (figure, code, pull quote, callout, divider, sidenote). Rendered by
+ * site already renders (figure, diagram, code, pull quote, callout, divider, sidenote). Rendered by
  * components/post-body.tsx. Drafts stay private until Publish; the site reads only published docs.
  */
 /** Languages offered in the code block's picker. Values are shiki language ids. */
@@ -79,6 +80,25 @@ const body = defineField({
         defineField({ name: "alt", title: "Alt text", type: "string", description: "What's in the picture, for people who can't see it." }),
         defineField({ name: "caption", title: "Caption", type: "string", description: "Optional. One line on why it's here." }),
       ],
+    }),
+    defineArrayMember({
+      name: "diagram",
+      title: "Diagram",
+      type: "object",
+      description: "One of the site's own animated diagrams. See them all at /diagrams.",
+      fields: [
+        defineField({
+          name: "diagram",
+          title: "Diagram",
+          type: "string",
+          options: { list: DIAGRAMS.map(({ id, name }) => ({ title: name, value: id })) },
+          validation: (r) => r.required(),
+        }),
+      ],
+      preview: {
+        select: { id: "diagram" },
+        prepare: ({ id }) => ({ title: DIAGRAMS.find((d) => d.id === id)?.name ?? id, subtitle: "Diagram" }),
+      },
     }),
     defineArrayMember({ type: "code", options: { withFilename: false, languageAlternatives: LANGS } }),
     defineArrayMember({
