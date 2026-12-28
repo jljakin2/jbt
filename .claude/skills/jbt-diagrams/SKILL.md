@@ -37,9 +37,31 @@ things when it does a job in the picture, never to decorate.
 | A shelf | Ground higher up. Two levels means two owners or two stages. |
 | Books | Things you can count. One book is one of them. |
 
-Need something new? Take it from the homepage room first (lamp, globe,
-cactus, armchair, window) and move its drawing into a file both can use, as
-`rover-art.tsx` is.
+These come from the rest of his life. They are in `things.tsx`, and each plays
+as `p` goes from 0 to 1. The `toolbox` diagram shows them all moving.
+
+| Thing | Means | From |
+| --- | --- | --- |
+| Tape measure | How much. Its blade is a bar on a chart. | Woodworking |
+| Spirit level | A trade-off, or two things in balance. | Woodworking |
+| Saw | Cutting scope. | Woodworking |
+| Clamp | Joining things, and holding them there. | Woodworking |
+| House frame | Work done in stages, in an order that matters. | Building houses |
+| Pour-over | A filter: a lot goes in, little gets through. | Coffee |
+| Aperture | Focus, or how much is let in. | His photography business |
+| Guitar | A signal over time, and how it fades. | Music |
+| Putt | A target. `reach` under 1 stops short. | Golf |
+| Ball and cones | Getting past one thing after another. | Coaching soccer |
+| Boomerang | Feedback: it goes out and comes back. | Woodworking |
+| Japanese maple | Slow growth. | Gardening |
+
+Pick by what the idea does, not by which is fun. One of these in a picture is
+usually enough, at the size the idea deserves: a tape measure can run the
+whole width as the chart itself.
+
+Need something new? Take it from his life or the homepage room (lamp, globe,
+cactus, armchair, window), never from a stock set. The repository is public:
+an object is fine, a name, an address or anything from a journal is not.
 
 ## Colour and type
 

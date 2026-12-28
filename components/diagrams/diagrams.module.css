@@ -5,6 +5,9 @@
   --d-wall: #faf7f2;
   --d-paper: #ffffff;
   --d-line: #18181b;
+  /* The edge of a white thing that has no sheet behind it. */
+  --d-outline: #18181b;
+  --d-white: #ffffff;
   --d-shelf: #18181b;
   --d-ink: #18181b;
   --d-ink-soft: #52525b;
@@ -21,6 +24,9 @@
   --d-blue-wash: rgba(14, 165, 233, 0.2);
   --d-on-blue: #04202e;
   --d-yellow: #ffcf33;
+  /* Timber, and the rover. */
+  --d-amber: #ffb020;
+  --d-steel: #a1a6b0;
   --d-coral: #ff6b4a;
   --d-mint: #2dd4a7;
 
@@ -52,6 +58,7 @@
   --d-wall: #080c16;
   --d-paper: #0f1523;
   --d-line: #3d4960;
+  --d-outline: #a3afc2;
   --d-shelf: #5a6780;
   --d-ink: #f8fafc;
   --d-ink-soft: #a3afc2;

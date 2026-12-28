@@ -2,6 +2,7 @@ import { AgentLoop } from "./agent-loop";
 import type { DiagramId } from "./catalog";
 import { FourSteps } from "./four-steps";
 import { PostsPerYear } from "./posts-per-year";
+import { Toolbox } from "./toolbox";
 import type { Diagram } from "./types";
 import { WorthMyAttention } from "./worth-my-attention";
 
@@ -41,5 +42,14 @@ export const REGISTRY: Record<DiagramId, Diagram> = {
     still: 8,
     heights: { wide: 300, tall: 300 },
     Scene: PostsPerYear,
+  },
+  toolbox: {
+    title: "Twelve things from my life, and the idea each one draws.",
+    mark: "the idea each one draws",
+    alt: "Shelves of twelve things, each acting out an idea. A tape measure is how much. A spirit level is a trade-off. A saw is cutting scope. A clamp is holding together. A boomerang is feedback. A pour-over is what gets through. A camera aperture is focus. A guitar is a signal, fading. A putt is on target or not. A ball going over cones is clearing hurdles. A house frame is built in stages. A maple is slow growth.",
+    loop: 16,
+    still: 14.6,
+    heights: { wide: 3 * 162, tall: 6 * 162 },
+    Scene: Toolbox,
   },
 };
