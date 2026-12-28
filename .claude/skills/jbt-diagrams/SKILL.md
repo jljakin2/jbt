@@ -13,8 +13,9 @@ them should know the third is his with the name covered up.
 The ones in `components/diagrams/` are the standard. Look at them on
 `/diagrams` before drawing a new one.
 
-**Never draw Jeff.** Not his face, his head or a figure that stands for him.
-His things speak for him. The same goes for his family.
+**Never draw Jeff**, or anything that stands in for him: no face, no figure, no
+laptop that talks, no speech bubbles. What he does is a step in the diagram
+like any other. The same goes for his family. The style is the watermark.
 
 ## What each thing means
 
@@ -25,7 +26,6 @@ These meanings never change. That is what makes it a style and not a theme.
 | The desk | The ground. Stacks and things stand on it. The site's name is on its front. |
 | Blue | The one thing to look at. |
 | The rover he built with his son | Whatever moves: a request, a file, attention. Nothing else drives. |
-| His laptop, with a speech bubble | Jeff asking, deciding or answering. |
 | His camera | Proof: photos, screenshots, records. It flashes when it takes one. |
 | The blog's typewriter | Writing. |
 | A mug | Waiting, or time off. |

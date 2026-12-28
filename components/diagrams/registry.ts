@@ -18,10 +18,10 @@ export const REGISTRY: Record<DiagramId, Diagram> = {
   "agent-loop": {
     title: "I ask and I merge. Agents do everything in between.",
     mark: "I ask and I merge.",
-    alt: "A loop that starts and ends at Jeff’s laptop, which says “Build this”. The request becomes a card with a checklist, one agent builds it, a separate agent ticks off every line, and it comes back to him as a pull request with photos at desktop and phone width, for him to merge.",
+    alt: "Two levels. On the lower one, mine, are two sheets: I ask and I merge. On the shelf above, the agents’, are three: Card, Builder and Evaluator. A rover carries my request up to become a card with a checklist, one agent builds it, a separate agent ticks off every line, and it comes back down with photos at desktop and phone width for me to merge.",
     loop: 16.8,
     still: 15.6,
-    heights: { wide: 318, tall: 360 },
+    heights: { wide: 318, tall: 318 },
     Scene: AgentLoop,
   },
   "worth-my-attention": {

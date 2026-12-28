@@ -87,36 +87,23 @@ type RoverProps = {
   y: number;
   /** 1 faces right, -1 left, and between the two it is turning round. */
   facing?: number;
-  /** Whether it has the blue sheet on its deck. */
-  loaded?: boolean;
+  /** How much of the blue sheet on its deck shows, from 0 to 1. */
+  loaded?: number;
 };
 
 const ROVER_SCALE = 1.3;
 
 /** The rover carries whatever moves through a picture. Nothing else drives. */
-export function Rover({ x, y, facing = 1, loaded }: RoverProps) {
+export function Rover({ x, y, facing = 1, loaded = 0 }: RoverProps) {
   return (
     <g transform={`translate(${x} ${y}) scale(${facing * ROVER_SCALE} ${ROVER_SCALE}) translate(-15.5 0)`}>
-      {loaded && (
-        <g transform="translate(8 -30)">
+      {loaded > 0 && (
+        <g transform="translate(8 -30)" opacity={loaded}>
           <rect width={12} height={14} rx={1.5} fill="var(--d-blue)" />
           <path d="M2.500 4H9.500M2.500 7H9.500M2.500 10H6.500" stroke="var(--d-on-blue)" strokeWidth={1.2} strokeLinecap="round" />
         </g>
       )}
       <RoverArt />
-    </g>
-  );
-}
-
-/** Jeff's laptop from behind, standing at `y`, with his logo on its lid. It speaks for him: he is never drawn. */
-export function Laptop({ x, y }: { x: number; y: number }) {
-  const logo = circles(0, -36, 9.5);
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect x={-48} y={-67} width={96} height={64} rx={7} fill="var(--d-laptop)" />
-      <path d={logo.lens} fill="var(--d-blue)" />
-      <path d={`${logo.leftDisc}${logo.rightDisc}`} stroke="var(--d-on-laptop)" strokeWidth={1.5} />
-      <rect x={-52} y={-6} width={104} height={6} rx={3} fill="var(--d-laptop-base)" />
     </g>
   );
 }

@@ -1,11 +1,11 @@
-import { Camera, Check, Label, Laptop, Line, Rover, Sheet, Shelf } from "./kit";
+import { Camera, Check, Line, Rover, Sheet, Shelf } from "./kit";
 import { along, during, easeOut, mix } from "./motion";
 import type { Scene } from "./types";
 
 const SHELF = 172;
 const LAYOUT = {
-  wide: { sheet: 108, gap: 22, left: 186, lifts: [156, 584], laptop: 72, request: { x: 21, y: 202 }, pull: { x: 392, width: 132, stop: 440 }, camera: 484 },
-  tall: { sheet: 80, gap: 4, left: 46, lifts: [21, 319], laptop: 104, request: { x: 53, y: 244 }, pull: { x: 172, width: 118, stop: 204 }, camera: 246 },
+  wide: { sheet: 132, gap: 24, left: 88, lifts: [58, 562], mine: 132, ask: { x: 88, stop: 154 }, merge: { x: 400, stop: 444 }, camera: 490 },
+  tall: { sheet: 80, gap: 4, left: 46, lifts: [21, 319], mine: 118, ask: { x: 46, stop: 105 }, merge: { x: 176, stop: 206 }, camera: 247 },
 };
 const LIFT = 40;
 const SHEET_TOP = 18;
@@ -13,15 +13,16 @@ const SHEET_HEIGHT = 98;
 
 /** When the rover gets to each stop, and when it leaves. */
 const STOPS = {
-  me: { leaves: 1 },
-  shelf: { arrives: 2 },
-  card: { arrives: 2.7, leaves: 3.8 },
+  ask: { arrives: 0.2, leaves: 1 },
+  lift: { arrives: 1.5 },
+  shelf: { arrives: 2.2 },
+  card: { arrives: 2.9, leaves: 3.8 },
   builder: { arrives: 4.7, leaves: 6.2 },
   evaluator: { arrives: 7.1, leaves: 9 },
-  lift: { arrives: 9.8 },
+  down: { arrives: 9.8 },
   desk: { arrives: 10.8 },
-  pull: { arrives: 11.6, leaves: 13.1 },
-  home: { arrives: 14.3 },
+  merge: { arrives: 11.6, leaves: 13.4 },
+  home: { arrives: 14.9 },
 };
 const RESET = 16.2;
 
@@ -30,12 +31,12 @@ export const AgentLoop: Scene = ({ t, tall, height }) => {
   const [up, down] = at.lifts;
   const sheetX = (i: number) => at.left + i * (at.sheet + at.gap);
   const middle = (i: number) => sheetX(i) + at.sheet / 2;
-  const pull = at.pull.stop;
-  const pullTop = height - 130;
+  const mineTop = height - 130;
 
   const rover = along(
     [
-      { at: STOPS.me.leaves, x: up, y: height },
+      { at: STOPS.ask.leaves, x: at.ask.stop, y: height },
+      { at: STOPS.lift.arrives, x: up, y: height },
       { at: STOPS.shelf.arrives, x: up, y: SHELF },
       { at: STOPS.card.arrives, x: middle(0), y: SHELF },
       { at: STOPS.card.leaves, x: middle(0), y: SHELF },
@@ -43,26 +44,27 @@ export const AgentLoop: Scene = ({ t, tall, height }) => {
       { at: STOPS.builder.leaves, x: middle(1), y: SHELF },
       { at: STOPS.evaluator.arrives, x: middle(2), y: SHELF },
       { at: STOPS.evaluator.leaves, x: middle(2), y: SHELF },
-      { at: STOPS.lift.arrives, x: down, y: SHELF },
+      { at: STOPS.down.arrives, x: down, y: SHELF },
       { at: STOPS.desk.arrives, x: down, y: height },
-      { at: STOPS.pull.arrives, x: pull, y: height },
-      { at: STOPS.pull.leaves, x: pull, y: height },
-      { at: STOPS.home.arrives, x: up, y: height },
+      { at: STOPS.merge.arrives, x: at.merge.stop, y: height },
+      { at: STOPS.merge.leaves, x: at.merge.stop, y: height },
+      { at: STOPS.home.arrives, x: at.ask.stop, y: height },
     ],
     t,
   );
-  const facing = mix(1, -1, during(t, STOPS.lift.arrives + 0.4, 0.3) - during(t, RESET, 0.3));
+  const facing = mix(-1, 1, during(t, STOPS.lift.arrives + 0.2, 0.3) - during(t, STOPS.down.arrives + 0.4, 0.3));
 
   // Each lift goes with the rover, then back for its next trip.
-  const upLift = t < STOPS.card.arrives ? along([{ at: STOPS.me.leaves, x: up, y: height }, { at: STOPS.shelf.arrives, x: up, y: SHELF }], t).y : mix(SHELF, height, during(t, 4, 1.2));
-  const downLift = t < 12 ? along([{ at: STOPS.lift.arrives, x: down, y: SHELF }, { at: STOPS.desk.arrives, x: down, y: height }], t).y : mix(height, SHELF, during(t, 12, 1.2));
+  const upLift = t < STOPS.card.arrives ? along([{ at: STOPS.lift.arrives, x: up, y: height }, { at: STOPS.shelf.arrives, x: up, y: SHELF }], t).y : mix(SHELF, height, during(t, 4, 1.2));
+  const downLift = t < 12 ? along([{ at: STOPS.down.arrives, x: down, y: SHELF }, { at: STOPS.desk.arrives, x: down, y: height }], t).y : mix(height, SHELF, during(t, 12, 1.2));
 
   // The work done at each stop, wiped as the next request comes in.
   const fresh = 1 - during(t, RESET, 0.4);
   const done = (from: number, length = 0.4) => during(t, from, length, easeOut) * fresh;
   const visiting = ({ arrives, leaves }: { arrives: number; leaves: number }) =>
     during(t, arrives - 0.2, 0.2) - during(t, leaves, 0.3);
-  const merged = done(STOPS.home.arrives, 0.3);
+  // It carries the request from the ask to the merge, and comes back empty.
+  const loaded = during(t, 0.6, 0.3) - during(t, 12.5, 0.3);
   const inner = at.sheet - 20;
 
   return (
@@ -107,12 +109,19 @@ export const AgentLoop: Scene = ({ t, tall, height }) => {
         ))}
       </Sheet>
 
-      <Sheet x={at.pull.x} y={pullTop} width={at.pull.width} height={76} title="Pull request" active={visiting(STOPS.pull)}>
+      <Sheet x={at.ask.x} y={mineTop} width={at.mine} height={76} title="I ask" active={visiting(STOPS.ask)}>
+        {[1, 0.75, 0.5].map((width, i) => (
+          <Line key={i} x={10} y={35 + i * 12} width={(at.mine - 20) * width * done(i * 0.2)} blue={i === 0} />
+        ))}
+      </Sheet>
+
+      <Sheet x={at.merge.x} y={mineTop} width={at.mine} height={76} title="I merge" active={visiting(STOPS.merge)}>
+        <Check x={at.mine - 22} y={10.5} p={done(12.5)} />
         {/* The same screen photographed at desktop width and on a phone. */}
         {[[10, 58], [76, 20]].map(([x, width], i) => (
           <g key={x}>
             <rect x={x + 0.5} y={31.5} width={width} height={35} rx={3} stroke="var(--d-scribble)" />
-            <g opacity={done(STOPS.pull.arrives + i * 0.35)}>
+            <g opacity={done(STOPS.merge.arrives + i * 0.35)}>
               <rect x={x} y={31} width={width + 1} height={36} rx={3} fill="var(--d-blue)" />
               <rect x={x + 5} y={37} width={width * 0.55} height={4} rx={2} fill="var(--d-paper)" />
               <rect x={x + 5} y={45} width={width - 9} height={16} rx={2} fill="var(--d-paper)" opacity={0.6} />
@@ -126,19 +135,8 @@ export const AgentLoop: Scene = ({ t, tall, height }) => {
         <rect key={x} x={x - LIFT / 2} y={y} width={LIFT} height={6} rx={2} fill="var(--d-shelf)" />
       ))}
 
-      <Laptop x={at.laptop} y={height} />
-      <g transform={`translate(${at.request.x} ${at.request.y})`}>
-        <path d="M10 0H92A8 8 0 0 1 100 8V22A8 8 0 0 1 92 30H57L51 38L45 30H10A8 8 0 0 1 2 22V8A8 8 0 0 1 10 0Z" fill="var(--d-blue)" />
-        <g opacity={1 - merged}>
-          <Label x={51} y={20} anchor="middle" strong mono onBlue>Build this</Label>
-        </g>
-        <g opacity={merged}>
-          <Label x={51} y={20} anchor="middle" strong mono onBlue>Merge it</Label>
-        </g>
-      </g>
-
-      <Camera x={at.camera} y={height} flash={during(t, STOPS.pull.arrives, 0.5, easeOut)} />
-      <Rover {...rover} facing={facing} loaded />
+      <Camera x={at.camera} y={height} flash={during(t, STOPS.merge.arrives, 0.5, easeOut)} />
+      <Rover {...rover} facing={facing} loaded={loaded} />
     </>
   );
 };
