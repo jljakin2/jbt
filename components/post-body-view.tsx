@@ -11,6 +11,8 @@ import PullQuote from "./mdx/pull-quote";
 import Callout from "./mdx/callout";
 import Mark from "./mdx/mark";
 import ModalImage from "./mdx/modal-image";
+import Diagram from "./diagrams/diagram";
+import { DIAGRAMS, type DiagramId } from "./diagrams/catalog";
 
 /** Anchored heading, same id scheme the MDX posts used so old #links keep working. */
 function heading(level: 2 | 3 | 4) {
@@ -67,6 +69,9 @@ function components(codeHtml: Record<string, string>): PortableTextComponents {
       },
       pullQuote: ({ value }: { value: { text: string; by?: string } }) => <PullQuote by={value.by}>{value.text}</PullQuote>,
       callout: ({ value }: { value: { text: string } }) => <Callout>{value.text}</Callout>,
+      // A diagram that has since been renamed or removed leaves nothing behind.
+      diagram: ({ value }: { value: { diagram: DiagramId } }) =>
+        DIAGRAMS.some(({ id }) => id === value.diagram) ? <Diagram id={value.diagram} /> : null,
       divider: () => <hr />,
       // Inline. Margin note on desktop; a small muted aside inline on smaller screens.
       sidenote: ({ value }: { value: Sidenote }) => (

@@ -39,8 +39,8 @@ const HANDLE = { x: -32 };
 
 type Design = { design: number };
 
-// A cup without its steam.
-function Cup({ design }: Design) {
+/** A cup without its steam: its middle on x = 0, and its foot where the desk is. */
+export function Cup({ design }: Design) {
   const { colour, drop } = CUPS[design % CUPS.length];
   const top = BODY.top + drop;
   const right = BODY.x + BODY.width;

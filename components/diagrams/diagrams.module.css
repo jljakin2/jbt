@@ -1,0 +1,192 @@
+/* A place to explain things: a plain wall, a desk along the foot of it, and
+   the site's name on the front of the desk. Everything is ink on paper but
+   for four marker colours, and blue leads. */
+.diagram {
+  --d-wall: #faf7f2;
+  --d-paper: #ffffff;
+  --d-line: #18181b;
+  /* The edge of a white thing that has no sheet behind it. */
+  --d-outline: #18181b;
+  --d-white: #ffffff;
+  --d-shelf: #18181b;
+  --d-ink: #18181b;
+  --d-ink-soft: #52525b;
+  --d-scribble: #d4d7dd;
+  --d-cord: #a1a6b0;
+  --d-screen: #18181b;
+  --d-desk: #3f3f46;
+  --d-desk-front: #18181b;
+  --d-on-desk: #ffffff;
+
+  --d-blue: #0ea5e9;
+  --d-blue-deep: #0284c7;
+  --d-blue-light: #7dd3fc;
+  --d-blue-wash: rgba(14, 165, 233, 0.2);
+  --d-on-blue: #04202e;
+  --d-yellow: #ffcf33;
+  /* Timber, and the rover. */
+  --d-amber: #ffb020;
+  --d-steel: #a1a6b0;
+  --d-coral: #ff6b4a;
+  --d-mint: #2dd4a7;
+
+  /* What the rover is painted with. */
+  --hero-room-rover: #ffb020;
+  --hero-room-rover-wheel: #27272a;
+  --hero-room-rover-far: #71717a;
+  --hero-room-camera-top: #a1a6b0;
+  --hero-room-stand: #52525b;
+  --hero-room-book-g: #0284c7;
+
+  /* The camera and the mug. */
+  --hero-room-camera: #18181b;
+  --hero-room-camera-glass: #0ea5e9;
+  --hero-cup-oat: #ff6b4a;
+  --hero-cup-clay: #18181b;
+  --hero-cup-speck: transparent;
+  --hero-white: #ffffff;
+
+  font-family: var(--font-aspekta), var(--font-inter), sans-serif;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--d-wall);
+  color: var(--d-ink);
+}
+
+:global(.dark) .diagram {
+  --d-wall: #080c16;
+  --d-paper: #0f1523;
+  --d-line: #3d4960;
+  --d-outline: #a3afc2;
+  --d-shelf: #5a6780;
+  --d-ink: #f8fafc;
+  --d-ink-soft: #a3afc2;
+  --d-scribble: #374258;
+  --d-cord: #3d4960;
+  --d-screen: #01040e;
+  --d-desk: #334155;
+  --d-desk-front: #1a2333;
+  --d-blue-wash: rgba(14, 165, 233, 0.32);
+
+  --hero-room-rover-wheel: #94a3b8;
+  --hero-room-rover-far: #475569;
+  --hero-room-camera-top: #cbd5e1;
+  --hero-room-stand: #94a3b8;
+  --hero-room-camera: #334155;
+  --hero-cup-clay: #64748b;
+}
+
+.title {
+  padding: 22px 26px 4px;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* The homepage's highlight, on the part of the title that matters. */
+.mark {
+  /* Shorter than the line, so it never covers the words above. */
+  background: linear-gradient(var(--d-blue-wash), var(--d-blue-wash)) 0 55% / 100% 82% no-repeat;
+  color: inherit;
+  padding-inline: 0.14em;
+  margin-inline: -0.06em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.mono,
+.sign {
+  font-family: var(--font-geist-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  isolation: isolate;
+}
+
+.tall {
+  display: none;
+}
+
+@container (max-width: 519px) {
+  .title {
+    padding: 18px 18px 4px;
+    font-size: 21px;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .tall {
+    display: block;
+  }
+}
+
+.desk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding-left: 22px;
+  border-top: 7px solid var(--d-desk);
+  box-sizing: content-box;
+  background: var(--d-desk-front);
+  color: var(--d-on-desk);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sign {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sign svg {
+  width: 29px;
+  height: 18px;
+  color: var(--d-on-desk);
+}
+
+/* The logo is drawn for the size of the header. Here it is a third of that. */
+.sign circle {
+  stroke-width: 18px;
+}
+
+.sign line {
+  stroke-width: 7px;
+}
+
+.desk .toggle {
+  color: inherit;
+  width: 52px;
+  height: 44px;
+  transition: opacity 150ms ease;
+}
+
+.desk .toggle:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--d-on-desk);
+  outline-offset: -6px;
+  border-radius: 10px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .desk .toggle:hover {
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .desk .toggle {
+    display: none;
+  }
+}

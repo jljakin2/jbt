@@ -46,3 +46,6 @@ CLAUDE.local.md
 
 # One-time migration cache (scripts/migrate-posts-to-sanity.mjs)
 scripts/.sanity-asset-cache.json
+
+# files made by npm run diagrams:export
+/diagrams-export

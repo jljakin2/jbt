@@ -9,7 +9,7 @@ export default function BlogMark({ className = "h-12 w-12" }: { className?: stri
   );
 }
 
-function TypewriterIcon(props: SVGProps<SVGSVGElement>) {
+export function TypewriterIcon(props: SVGProps<SVGSVGElement>) {
   return (
 <svg
   width="24"
