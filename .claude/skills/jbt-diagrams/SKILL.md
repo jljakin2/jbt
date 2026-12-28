@@ -7,19 +7,22 @@ argument-hint: "[what the picture should explain]"
 # Diagrams for jeffbuildstech.com
 
 Every diagram happens on Jeff's desk: a plain wall, the desk along the foot
-of it, and his own things acting out the idea. Someone who has seen two of
+of it, and the idea drawn plainly between them. Someone who has seen two of
 them should know the third is his with the name covered up.
 
 The ones in `components/diagrams/` are the standard. Look at them on
 `/diagrams` before drawing a new one.
 
-**Never draw Jeff**, or anything that stands in for him: no face, no figure, no
-laptop that talks, no speech bubbles. What he does is a step in the diagram
-like any other. The same goes for his family. The style is the watermark.
+**No characters and no speech bubbles, in any diagram.** No people, faces or
+mascots, and nothing that stands in for Jeff or his family. What a person does
+is a step in the diagram like any other. Just the diagram: the style is the
+watermark.
 
 ## What each thing means
 
 These meanings never change. That is what makes it a style and not a theme.
+Most diagrams need only sheets, shelves, lines and labels. Add one of his
+things when it does a job in the picture, never to decorate.
 
 | Thing | Means |
 | --- | --- |
@@ -119,5 +122,4 @@ Taken from what the best blogs do, in December 2026:
 - The Economist: the same small mark in the same place on every chart.
 - samwho.dev, ngrok, ciechanow.ski: one colour for one idea, all through a
   picture, and the reader controls the motion.
-- Josh Comeau: things with character. A weight on a spring has a face.
 - Wait But Why: a rough drawing with a point beats a tidy one without.
