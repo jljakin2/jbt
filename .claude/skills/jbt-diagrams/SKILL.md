@@ -1,6 +1,6 @@
 ---
 name: jbt-diagrams
-description: Draw a diagram or chart for a jeffbuildstech.com post in the site's own animated style. Use when the owner asks for a diagram, chart, graph, figure or animation for a post, or for one to share on social media.
+description: Draw a diagram or chart for a jeffbuildstech.com post in the site's own animated style. Use when the owner asks for a diagram, chart, graph, figure or animation for a post, or for one to share on social media. Also when he is planning, writing or editing a post and has not mentioned a picture: remind him this exists and name the point worth drawing.
 argument-hint: "[what the picture should explain]"
 ---
 

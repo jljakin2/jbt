@@ -45,7 +45,7 @@ The app uses Next.js 14 App Router with route groups to organize different secti
 ### Content Management
 
 - **Blog Posts**: Sanity documents of type `post` (title, slug, tag, publishedAt, summary, cover, Portable Text `body` with figure/diagram/code/pullQuote/callout/divider blocks and a sidenote inline), read via `sanity/queries.ts`, rendered by `components/post-body.tsx` (server, shiki) + `post-body-view.tsx` (client, component map). Editor at `/studio`. `content/blog/` is the pre-migration source and goes away once migrated
-- **Diagrams**: `components/diagrams/`, the site's own animated style, picked by name in the editor and shown together at `/diagrams` (unlinked, noindex). Load the `jbt-diagrams` skill before drawing or changing one
+- **Diagrams**: `components/diagrams/`, the site's own animated style, picked by name in the editor and shown together at `/diagrams` (unlinked, noindex). Load the `jbt-diagrams` skill before drawing or changing one. The owner asked to be reminded of it: whenever he is planning, writing or editing a post, say once which point would work as a diagram and offer to draw it with `/jbt-diagrams`
 - **Tutorial Docs**: MDX files in `content/docs/` with navigation metadata (prevTitle, prevSlug, nextTitle, nextSlug, topicTitle, topicSlug)
 - **MDX Utilities**: `components/mdx/utils.ts` provides `getBlogPosts()` and `getDocPages()` to read and parse MDX files
 - **Custom MDX Components**: Located in `components/mdx/` for enhanced content rendering (image modals, videos, tables, etc.)
