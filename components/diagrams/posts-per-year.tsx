@@ -1,4 +1,4 @@
-import { Label, Rover } from "./kit";
+import { Label, Mug, Rover } from "./kit";
 import { during, easeOut } from "./motion";
 import type { Scene } from "./types";
 
@@ -10,7 +10,7 @@ const YEARS = [
   { year: 2025, posts: 0 },
   { year: 2026, posts: 0 },
 ];
-const COLOURS = ["a", "b", "f", "d", "e", "c"].map((book) => `var(--d-book-${book})`);
+const COLOURS = ["var(--d-blue)", "var(--d-blue-deep)", "var(--d-blue-light)"];
 
 const THICK = 7.5;
 const START = 0.4;
@@ -30,8 +30,8 @@ export const PostsPerYear: Scene = ({ t, tall, width, height }) => {
         landed += posts;
         const falls = Array.from({ length: posts }, (_, n) => during(t, START + (first + n) * EVERY, DROP, easeOut));
         const settled = falls.filter((p) => p > 0.9).length;
-        // The label rides up on the stack. The last one stands clear of the rover.
-        const label = height - falls.reduce((sum, p) => sum + p, 0) * THICK - (i === YEARS.length - 1 ? 44 : 12);
+        // The label rides up on the stack, or stands clear of what is there instead.
+        const label = height - falls.reduce((sum, p) => sum + p, 0) * THICK - (posts ? 12 : 48);
         return (
           <g key={year}>
             {falls.map((p, n) => {
@@ -47,16 +47,17 @@ export const PostsPerYear: Scene = ({ t, tall, width, height }) => {
                   width={book - short}
                   height={THICK - 0.8}
                   rx={1.2}
-                  fill={latest ? "var(--d-blue)" : COLOURS[(n * 5 + i) % COLOURS.length]}
+                  fill={latest ? "var(--d-yellow)" : COLOURS[(n * 5 + (n >> 2) + i) % COLOURS.length]}
                   opacity={p}
                 />
               );
             })}
-            <Label x={middle} y={label - 18} size={18} anchor="middle" strong>{settled}</Label>
-            <Label x={middle} y={label} anchor="middle" soft>{year}</Label>
+            <Label x={middle} y={label - 18} size={18} anchor="middle" strong mono>{settled}</Label>
+            <Label x={middle} y={label} anchor="middle" soft mono>{year}</Label>
           </g>
         );
       })}
+      <Mug x={(width - column * YEARS.length) / 2 + column * 3.5} y={height} />
       <Rover x={width - (width - column * YEARS.length) / 2 - column / 2} y={height} facing={-1} />
     </>
   );

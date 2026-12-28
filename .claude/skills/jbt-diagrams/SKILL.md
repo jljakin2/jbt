@@ -6,32 +6,51 @@ argument-hint: "[what the picture should explain]"
 
 # Diagrams for jeffbuildstech.com
 
-Every diagram happens in the room on the homepage. A warm wall, the desk
-along the foot of it, and things from the room acting out the idea. Someone
-who has seen two of them should know the third is Jeff's with the name
-covered up.
+Every diagram happens on Jeff's desk: a plain wall, the desk along the foot
+of it, and his own things acting out the idea. Someone who has seen two of
+them should know the third is his with the name covered up.
 
-The four in `components/diagrams/` are the standard. Look at them on
+The ones in `components/diagrams/` are the standard. Look at them on
 `/diagrams` before drawing a new one.
+
+**Never draw Jeff.** Not his face, his head or a figure that stands for him.
+His things speak for him. The same goes for his family.
 
 ## What each thing means
 
 These meanings never change. That is what makes it a style and not a theme.
 
-| Thing | Means | From |
-| --- | --- | --- |
-| The desk | The ground. Bars, stacks and people stand on it. The site's name is on its front. | Homepage |
-| Blue | The one thing to look at. | His highlight colour |
-| The rover | Whatever moves: a request, a file, attention. Nothing else drives. | Bookcase |
-| Hatched blue | Where two things meet. | The logo |
-| A sheet of paper | A step, a place or a thing. | |
-| A shelf | Ground higher up. Two levels means two owners or two stages. | Bookcase |
-| Books | Things you can count. One book is one of them. | Bookcase |
-| Jeff | Jeff. Only when he does something in the picture. | Homepage |
-| Rust | What was lost, rejected or spent. | Book spines |
+| Thing | Means |
+| --- | --- |
+| The desk | The ground. Stacks and things stand on it. The site's name is on its front. |
+| Blue | The one thing to look at. |
+| The rover he built with his son | Whatever moves: a request, a file, attention. Nothing else drives. |
+| His laptop, with a speech bubble | Jeff asking, deciding or answering. |
+| His camera | Proof: photos, screenshots, records. It flashes when it takes one. |
+| The blog's typewriter | Writing. |
+| A mug | Waiting, or time off. |
+| Hatched blue | Where two things meet, as in the logo. |
+| A sheet of paper | A step, a place or a kind of thing. |
+| A shelf | Ground higher up. Two levels means two owners or two stages. |
+| Books | Things you can count. One book is one of them. |
 
-Need something new? Take it from the room first: mug, lamp, camera, globe,
-plant, window, chair. The kids and the dinosaur are for a post about them.
+Need something new? Take it from the homepage room first (lamp, globe,
+cactus, armchair, window) and move its drawing into a file both can use, as
+`rover-art.tsx` is.
+
+## Colour and type
+
+- Ink on paper, and four marker colours at full strength: blue leads, then
+  yellow, coral and mint. Coral also means lost, rejected or spent.
+- A single series is the three blues, with yellow for the one book or bar
+  worth pointing at. The four markers together are only for telling a few
+  things apart.
+- Never brown, beige, dusty or muted, on anything. He hates those most. What
+  matters less is grey, not a duller colour.
+- Light is a barely warm white. Dark is close to black, like the site.
+- Aspekta for titles and sentences. Geist Mono for names on things, numbers
+  and anything typed. A sentence is never mono.
+- The title carries the homepage's highlight.
 
 ## Before drawing
 
@@ -41,7 +60,7 @@ plant, window, chair. The kids and the dinosaur are for a post about them.
 2. If the title already says it all, stop. The post needs a sentence, not a
    picture.
 3. Pick the form from the idea, not from a list of chart types. What would
-   this look like if it happened on a desk? Counting is a stack of books. A
+   this look like if it happened on his desk? Counting is a stack of books. A
    handoff is a drive along a shelf. An overlap is the logo.
 4. Real numbers only, with a comment in the file on where they came from. If
    the data doesn't exist yet, say so and don't draw it.
@@ -57,7 +76,8 @@ plant, window, chair. The kids and the dinosaur are for a post about them.
   Rearrange for the phone; never shrink. Text is 13 or larger in both.
 - Build from `kit.tsx`. Something used in two diagrams belongs there.
 - Colours are the `--d-*` variables in `diagrams.module.css`, set for light
-  and dark. Flat fills. No outlines round things, gradients, shadows or glow.
+  and dark. Flat fills. Sheets and circles have an ink line, like the logo.
+  Objects don't. No gradients, shadows or glow.
 - Seven things or fewer. Take out anything the picture still works without.
 
 ## Moving

@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "../../lib/utils";
 import Logo from "../logo";
 import { Button } from "../ui/button";
+import { aspekta, geistMono } from "./fonts";
 import type { DiagramId } from "./catalog";
 import styles from "./diagrams.module.css";
 import { REGISTRY } from "./registry";
@@ -80,7 +81,7 @@ export default function Diagram({ id }: { id: DiagramId }) {
   const Icon = stopped ? Play : Pause;
 
   return (
-    <figure ref={figure} className={cn("not-prose my-10", styles.diagram)} data-diagram={id} data-loop={loop} data-still={still}>
+    <figure ref={figure} className={cn("not-prose my-10", aspekta.variable, geistMono.variable, styles.diagram)} data-diagram={id} data-loop={loop} data-still={still}>
       <figcaption className={styles.title}>
         {before}
         <mark className={styles.mark}>{mark}</mark>

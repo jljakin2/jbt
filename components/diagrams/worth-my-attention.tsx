@@ -7,7 +7,7 @@ const BLUE = "var(--d-blue-wash)";
 /** Each measure is the hatched part held against another part of the picture. */
 const MEASURES = [
   { name: "Attention precision", asks: ["Was it worth", "showing?"], against: "leftDisc", wash: BLUE },
-  { name: "Attention cost", asks: ["How much did I reject", "per useful one?"], against: "leftOnly", wash: "var(--d-rejected)" },
+  { name: "Attention cost", asks: ["How much did I reject", "per useful one?"], against: "leftOnly", wash: "var(--d-coral)" },
   { name: "Memory recall", asks: ["Did it surface what", "I’d forgotten?"], against: "rightDisc", wash: BLUE },
 ] as const;
 
@@ -30,7 +30,7 @@ export const WorthMyAttention: Scene = ({ t, tall, width, id }) => {
       <path d={big.rightDisc} stroke="var(--d-ink)" strokeWidth={3} />
       <Label x={big.left - r * 0.3} y={24} anchor="middle" strong>What Hone showed me</Label>
       <Label x={big.right + r * 0.3} y={24} anchor="middle" strong>Worth my attention</Label>
-      <Label x={(big.left - r + width / 2 - r * 0.373) / 2} y={cy + 5} anchor="middle">Rejected</Label>
+      <Label x={(big.left - r + width / 2 - r * 0.373) / 2} y={cy + 5} anchor="middle" onBlue={focus[1] > 0.5}>Rejected</Label>
       <Label x={(big.right + r + width / 2 + r * 0.373) / 2} y={cy + 5} anchor="middle">Missed</Label>
 
       {MEASURES.map(({ name, asks, against, wash }, i) => {

@@ -1,4 +1,4 @@
-import { Label, Line, Rover, Sheet } from "./kit";
+import { Label, Line, Rover, Sheet, Typewriter } from "./kit";
 import { along, during, easeOut, mix } from "./motion";
 import type { Scene } from "./types";
 
@@ -16,9 +16,9 @@ type Box = [number, number, number, number];
 /** The notes that make it, with where each sits at every step. The first is the idea the piece is about. */
 const KEPT: { colour: string; at: [Box, Box, Box, Box] }[] = [
   { colour: "var(--d-blue)", at: [[52, 66, 24, 17], [40, 50, 24, 17], [14, 34, 24, 17], [14, 36, 74, 8]] },
-  { colour: "var(--d-book-e)", at: [[14, 38, 24, 17], [68, 46, 24, 17], [14, 56, 24, 17], [14, 53, 100, 5]] },
-  { colour: "var(--d-book-d)", at: [[92, 82, 24, 17], [36, 74, 24, 17], [14, 78, 24, 17], [14, 73, 100, 5]] },
-  { colour: "var(--d-book-a)", at: [[18, 98, 24, 17], [66, 70, 24, 17], [14, 100, 24, 17], [14, 93, 100, 5]] },
+  { colour: "var(--d-coral)", at: [[14, 38, 24, 17], [68, 46, 24, 17], [14, 56, 24, 17], [14, 53, 100, 5]] },
+  { colour: "var(--d-mint)", at: [[92, 82, 24, 17], [36, 74, 24, 17], [14, 78, 24, 17], [14, 73, 100, 5]] },
+  { colour: "var(--d-yellow)", at: [[18, 98, 24, 17], [66, 70, 24, 17], [14, 100, 24, 17], [14, 93, 100, 5]] },
 ];
 /** The ones that stay behind. */
 const LEFT: Box[] = [[88, 34, 24, 17], [54, 104, 24, 17], [14, 68, 24, 17]];
@@ -38,7 +38,7 @@ export const FourSteps: Scene = ({ t, tall, width, height }) => {
       : { x: 27 + i * 146, y: 18 };
   const clearing = 1 - during(t, CLEAR, 0.5);
   const goingHome = t > CLEAR;
-  const stops = STEPS.map((_, i) => (tall ? 50 + i * 80 : sheetAt(i).x + SHEET.width / 2));
+  const stops = STEPS.map((_, i) => tall ? 50 + i * 66 : Math.min(sheetAt(i).x + SHEET.width / 2, 506));
   const rover = along(
     [
       { at: 0, x: stops[0], y: height },
@@ -123,7 +123,8 @@ export const FourSteps: Scene = ({ t, tall, width, height }) => {
           );
         }),
       )}
-      <Rover x={Math.min(rover.x, width - 30)} y={rover.y} facing={facing} />
+      <Typewriter x={width - 62} y={height} />
+      <Rover {...rover} facing={facing} />
     </>
   );
 };

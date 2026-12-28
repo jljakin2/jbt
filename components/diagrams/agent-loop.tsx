@@ -1,13 +1,13 @@
-import { Check, Jeff, Label, Line, Rover, Sheet, Shelf } from "./kit";
+import { Camera, Check, Label, Laptop, Line, Rover, Sheet, Shelf } from "./kit";
 import { along, during, easeOut, mix } from "./motion";
 import type { Scene } from "./types";
 
 const SHELF = 172;
 const LAYOUT = {
-  wide: { sheet: 108, gap: 22, left: 186, lifts: [156, 584], jeff: 72, request: { x: 24, y: 146 }, pull: { x: 392, width: 132 } },
-  tall: { sheet: 76, gap: 6, left: 50, lifts: [24, 316], jeff: 98, request: { x: 47, y: 196 }, pull: { x: 170, width: 118 } },
+  wide: { sheet: 108, gap: 22, left: 186, lifts: [156, 584], laptop: 72, request: { x: 21, y: 202 }, pull: { x: 392, width: 132, stop: 440 }, camera: 484 },
+  tall: { sheet: 80, gap: 4, left: 46, lifts: [21, 319], laptop: 104, request: { x: 53, y: 244 }, pull: { x: 172, width: 118, stop: 204 }, camera: 246 },
 };
-const LIFT = 44;
+const LIFT = 40;
 const SHEET_TOP = 18;
 const SHEET_HEIGHT = 98;
 
@@ -30,7 +30,7 @@ export const AgentLoop: Scene = ({ t, tall, height }) => {
   const [up, down] = at.lifts;
   const sheetX = (i: number) => at.left + i * (at.sheet + at.gap);
   const middle = (i: number) => sheetX(i) + at.sheet / 2;
-  const pull = at.pull.x + at.pull.width / 2;
+  const pull = at.pull.stop;
   const pullTop = height - 130;
 
   const rover = along(
@@ -93,7 +93,7 @@ export const AgentLoop: Scene = ({ t, tall, height }) => {
             width={width * inner * done(STOPS.builder.arrives + i * 0.28, 0.35)}
             height={4}
             rx={2}
-            fill={["var(--d-code-a)", "var(--d-code-b)", "var(--d-code-c)", "var(--d-code-a)"][i]}
+            fill={["var(--d-yellow)", "var(--d-mint)", "var(--d-coral)", "var(--d-yellow)"][i]}
           />
         ))}
       </Sheet>
@@ -113,7 +113,7 @@ export const AgentLoop: Scene = ({ t, tall, height }) => {
           <g key={x}>
             <rect x={x + 0.5} y={31.5} width={width} height={35} rx={3} stroke="var(--d-scribble)" />
             <g opacity={done(STOPS.pull.arrives + i * 0.35)}>
-              <rect x={x} y={31} width={width + 1} height={36} rx={3} fill="var(--d-book-a)" />
+              <rect x={x} y={31} width={width + 1} height={36} rx={3} fill="var(--d-blue)" />
               <rect x={x + 5} y={37} width={width * 0.55} height={4} rx={2} fill="var(--d-paper)" />
               <rect x={x + 5} y={45} width={width - 9} height={16} rx={2} fill="var(--d-paper)" opacity={0.6} />
             </g>
@@ -123,20 +123,21 @@ export const AgentLoop: Scene = ({ t, tall, height }) => {
 
       <Shelf x={at.left - 4} y={SHELF} width={3 * at.sheet + 2 * at.gap + 8} />
       {[[up, upLift], [down, downLift]].map(([x, y]) => (
-        <rect key={x} x={x - LIFT / 2} y={y} width={LIFT} height={6} rx={2} fill="var(--d-desk)" />
+        <rect key={x} x={x - LIFT / 2} y={y} width={LIFT} height={6} rx={2} fill="var(--d-shelf)" />
       ))}
 
-      <Jeff x={at.jeff} y={height} />
+      <Laptop x={at.laptop} y={height} />
       <g transform={`translate(${at.request.x} ${at.request.y})`}>
-        <path d="M10 0H92A8 8 0 0 1 100 8V22A8 8 0 0 1 92 30H57L51 38L45 30H10A8 8 0 0 1 2 22V8A8 8 0 0 1 10 0Z" fill="var(--d-paper)" />
+        <path d="M10 0H92A8 8 0 0 1 100 8V22A8 8 0 0 1 92 30H57L51 38L45 30H10A8 8 0 0 1 2 22V8A8 8 0 0 1 10 0Z" fill="var(--d-blue)" />
         <g opacity={1 - merged}>
-          <Label x={51} y={20} anchor="middle" strong>Build this</Label>
+          <Label x={51} y={20} anchor="middle" strong mono onBlue>Build this</Label>
         </g>
         <g opacity={merged}>
-          <Label x={51} y={20} anchor="middle" strong>Merge it</Label>
+          <Label x={51} y={20} anchor="middle" strong mono onBlue>Merge it</Label>
         </g>
       </g>
 
+      <Camera x={at.camera} y={height} flash={during(t, STOPS.pull.arrives, 0.5, easeOut)} />
       <Rover {...rover} facing={facing} loaded />
     </>
   );

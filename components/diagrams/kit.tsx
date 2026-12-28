@@ -1,5 +1,9 @@
+import { TypewriterIcon } from "../blog-mark";
+import { CameraArt } from "../hero-scene/backdrop/camera-art";
 import { RoverArt } from "../hero-scene/backdrop/rover-art";
-import { JeffFace } from "../hero-scene/jeff-face";
+import { Cup } from "../hero-scene/mug";
+import { STAGE } from "../hero-scene/geometry";
+import styles from "./diagrams.module.css";
 
 // The things a diagram is built from. All of them come from the room on the
 // homepage or from the logo. See .claude/skills/jbt-diagrams/SKILL.md for what
@@ -20,13 +24,12 @@ type SheetProps = {
 export function Sheet({ x, y, width, height, title, active = 0, children }: SheetProps) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect y={3} width={width} height={height} rx={6} fill="var(--d-paper-edge)" />
-      <rect width={width} height={height} rx={6} fill="var(--d-paper)" />
+      <rect width={width} height={height} rx={8} fill="var(--d-paper)" stroke="var(--d-line)" strokeWidth={1.5} />
       {active > 0 && (
-        <rect x={1} y={1} width={width - 2} height={height - 2} rx={5} stroke="var(--d-blue)" strokeWidth={2} opacity={active} />
+        <rect width={width} height={height} rx={8} stroke="var(--d-blue)" strokeWidth={3} opacity={active} />
       )}
       {title && (
-        <Label x={10} y={21} strong>
+        <Label x={9} y={21} strong mono>
           {title}
         </Label>
       )}
@@ -42,18 +45,23 @@ type LabelProps = {
   anchor?: "start" | "middle" | "end";
   strong?: boolean;
   soft?: boolean;
+  /** For a name on a thing, a number, or something typed. Sentences are never mono. */
+  mono?: boolean;
+  /** On blue or coral, where dark reads best in both themes. */
+  onBlue?: boolean;
   children: React.ReactNode;
 };
 
-export function Label({ x, y, size = 13, anchor = "start", strong, soft, children }: LabelProps) {
+export function Label({ x, y, size = 13, anchor = "start", strong, soft, mono, onBlue, children }: LabelProps) {
   return (
     <text
       x={x}
       y={y}
+      className={mono ? styles.mono : undefined}
       fontSize={size}
-      fontWeight={strong ? 650 : 450}
+      fontWeight={strong ? 650 : 400}
       textAnchor={anchor}
-      fill={soft ? "var(--d-ink-soft)" : "var(--d-ink)"}
+      fill={onBlue ? "var(--d-on-blue)" : soft ? "var(--d-ink-soft)" : "var(--d-ink)"}
     >
       {children}
     </text>
@@ -68,10 +76,7 @@ export function Line({ x, y, width, blue }: { x: number; y: number; width: numbe
 /** A shelf of the bookcase: the ground anything on the wall stands or drives on. */
 export function Shelf({ x, y, width }: { x: number; y: number; width: number }) {
   return (
-    <>
-      <rect x={x} y={y} width={width} height={6} rx={1.5} fill="var(--d-shelf)" />
-      <rect x={x + 2} y={y + 6} width={width - 4} height={3} fill="var(--d-shelf-edge)" />
-    </>
+    <rect x={x} y={y} width={width} height={6} rx={2} fill="var(--d-shelf)" />
   );
 }
 
@@ -103,15 +108,41 @@ export function Rover({ x, y, facing = 1, loaded }: RoverProps) {
   );
 }
 
-/** Jeff, from the chest up, standing at `y`. Width is about 92 at scale 1. */
-export function Jeff({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+/** Jeff's laptop from behind, standing at `y`, with his logo on its lid. It speaks for him: he is never drawn. */
+export function Laptop({ x, y }: { x: number; y: number }) {
+  const logo = circles(0, -36, 9.5);
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale * 0.62}) translate(-246 -204)`}>
-      <path d="M172 204C172 176 190 168 220 158L246 180L272 158C302 168 320 176 320 204Z" fill="var(--hero-ink)" />
-      <path d="M270.500 121L272 158L246 180L220 158L226.500 114Z" fill="var(--hero-skin)" />
-      <JeffFace />
-      <circle cx={260.8} cy={81.7} r={3.2} fill="var(--hero-eye)" />
-      <circle cx={230} cy={81.7} r={3.2} fill="var(--hero-eye)" />
+    <g transform={`translate(${x} ${y})`}>
+      <rect x={-48} y={-67} width={96} height={64} rx={7} fill="var(--d-laptop)" />
+      <path d={logo.lens} fill="var(--d-blue)" />
+      <path d={`${logo.leftDisc}${logo.rightDisc}`} stroke="var(--d-on-laptop)" strokeWidth={1.5} />
+      <rect x={-52} y={-6} width={104} height={6} rx={3} fill="var(--d-laptop-base)" />
+    </g>
+  );
+}
+
+/** His camera, for proof: photos, screenshots, records. `flash` runs from 0 to 1 as it takes one. */
+export function Camera({ x, y, flash = 0 }: { x: number; y: number; flash?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(1.2)`}>
+      <CameraArt />
+      <circle cx={17} cy={-14} r={12 + flash * 26} fill="var(--d-yellow)" opacity={flash > 0 ? 0.8 * (1 - flash) : 0} />
+    </g>
+  );
+}
+
+/** The blog's typewriter, for writing. */
+export function Typewriter({ x, y }: { x: number; y: number }) {
+  return <TypewriterIcon x={x} y={y - 40} width={40} height={40} fill="var(--d-ink)" />;
+}
+
+const MUG_SCALE = 0.75;
+
+/** A cup from his kitchen, for waiting and for time off. */
+export function Mug({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x + 4} ${y}) scale(${MUG_SCALE}) translate(0 ${-STAGE.deskTop - 2.4})`}>
+      <Cup design={0} />
     </g>
   );
 }
